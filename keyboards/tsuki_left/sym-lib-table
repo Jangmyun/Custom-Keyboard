@@ -2,4 +2,5 @@
   (version 7)
   (lib (name "Custom_MCU")(type "KiCad")(uri "/Users/chu-ingyu/projects/Custom-Keyboard/kicadLibrary/symbols/Custom_MCU.kicad_sym")(options "")(descr ""))
   (lib (name "ScottoKeebs")(type "KiCad")(uri "/Users/chu-ingyu/projects/Custom-Keyboard/kicadLibrary/symbols/ScottoKeebs.kicad_sym")(options "")(descr ""))
+  (lib (name "Seeed_Studio_XIAO_Series")(type "KiCad")(uri "/Users/chu-ingyu/projects/Custom-Keyboard/kicadLibrary/symbols/Seeed_Studio_XIAO_Series.kicad_sym")(options "")(descr ""))
 )

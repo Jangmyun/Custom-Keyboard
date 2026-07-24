@@ -1,1 +1,12 @@
 tmp/
+
+# KiCad transient / local files
+*.lck
+~*.lck
+*-backups/
+_autosave-*
+fp-info-cache
+*.kicad_prl
+
+# Editor local history
+.history/

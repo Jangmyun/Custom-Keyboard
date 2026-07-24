@@ -1728,6 +1728,719 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Connector:USB_C_Receptacle_USB2.0_16P"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 22.225 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "USB_C_Receptacle_USB2.0_16P"
+				(at 0 19.685 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 3.81 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.usb.org/sites/default/files/documents/usb_type-c.zip"
+				(at 3.81 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "USB 2.0-only 16P Type-C Receptacle connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "usb universal serial bus type-C USB2.0"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "USB*C*Receptacle*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "USB_C_Receptacle_USB2.0_16P_0_0"
+				(rectangle
+					(start -0.254 -17.78)
+					(end 0.254 -16.764)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 15.494)
+					(end 9.144 14.986)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 10.414)
+					(end 9.144 9.906)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 7.874)
+					(end 9.144 7.366)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 2.794)
+					(end 9.144 2.286)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 0.254)
+					(end 9.144 -0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 -2.286)
+					(end 9.144 -2.794)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 -4.826)
+					(end 9.144 -5.334)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 -12.446)
+					(end 9.144 -12.954)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 -14.986)
+					(end 9.144 -15.494)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "USB_C_Receptacle_USB2.0_16P_0_1"
+				(rectangle
+					(start -10.16 17.78)
+					(end 10.16 -17.78)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -8.89 -3.81) (xy -8.89 3.81)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -7.62 -3.81)
+					(end -6.35 3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start -7.62 3.81)
+					(mid -6.985 4.4423)
+					(end -6.35 3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -7.62 3.81)
+					(mid -6.985 4.4423)
+					(end -6.35 3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start -8.89 3.81)
+					(mid -6.985 5.7067)
+					(end -5.08 3.81)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -5.08 -3.81)
+					(mid -6.985 -5.7067)
+					(end -8.89 -3.81)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -6.35 -3.81)
+					(mid -6.985 -4.4423)
+					(end -7.62 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -6.35 -3.81)
+					(mid -6.985 -4.4423)
+					(end -7.62 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 3.81) (xy -5.08 -3.81)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center -2.54 1.143)
+					(radius 0.635)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 4.318) (xy 0 6.858) (xy 1.27 4.318) (xy -1.27 4.318)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -2.032) (xy 2.54 0.508) (xy 2.54 1.778)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -3.302) (xy -2.54 -0.762) (xy -2.54 0.508)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -5.842) (xy 0 4.318)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -5.842)
+					(radius 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(rectangle
+					(start 1.905 1.778)
+					(end 3.175 3.048)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "USB_C_Receptacle_USB2.0_16P_1_1"
+				(pin passive line
+					(at 0 -22.86 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 15.24 180)
+					(length 5.08)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 10.16 180)
+					(length 5.08)
+					(name "CC1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 -2.54 180)
+					(length 5.08)
+					(name "D+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 2.54 180)
+					(length 5.08)
+					(name "D-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 -12.7 180)
+					(length 5.08)
+					(name "SBU1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 15.24 180)
+					(length 5.08)
+					(hide yes)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -22.86 90)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -22.86 90)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 15.24 180)
+					(length 5.08)
+					(hide yes)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 7.62 180)
+					(length 5.08)
+					(name "CC2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 -5.08 180)
+					(length 5.08)
+					(name "D+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 0 180)
+					(length 5.08)
+					(name "D-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 -15.24 180)
+					(length 5.08)
+					(name "SBU2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 15.24 180)
+					(length 5.08)
+					(hide yes)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -22.86 90)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -22.86 90)
+					(length 5.08)
+					(name "SHIELD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "SH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(symbol
 		(lib_id "ScottoKeebs:Placeholder_Keyswitch")
@@ -1761,7 +2474,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 25.4 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -1841,7 +2554,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 32.385 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -1921,7 +2634,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 48.26 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -2001,7 +2714,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 55.245 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -2081,7 +2794,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 71.12 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -2161,7 +2874,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 78.105 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -2241,7 +2954,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 93.98 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -2321,7 +3034,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 100.965 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -2401,7 +3114,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 116.84 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -2481,7 +3194,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 123.825 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -2561,7 +3274,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 139.7 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -2641,7 +3354,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 146.685 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -2721,7 +3434,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 162.56 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -2801,7 +3514,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 169.545 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -2881,7 +3594,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 185.42 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -2961,7 +3674,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 192.405 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3041,7 +3754,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 208.28 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -3121,7 +3834,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 215.265 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3201,7 +3914,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 231.14 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -3281,7 +3994,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 238.125 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3361,7 +4074,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 254 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -3441,7 +4154,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 260.985 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3741,7 +4454,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 25.4 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -3821,7 +4534,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 32.385 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -3901,7 +4614,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 48.26 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -3981,7 +4694,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 55.245 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -4061,7 +4774,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 71.12 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -4141,7 +4854,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 78.105 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -4221,7 +4934,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 93.98 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -4301,7 +5014,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 100.965 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -4381,7 +5094,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 116.84 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -4461,7 +5174,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 123.825 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -4541,7 +5254,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 139.7 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -4621,7 +5334,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 146.685 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -4701,7 +5414,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 162.56 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -4781,7 +5494,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 169.545 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -4861,7 +5574,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 185.42 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -4941,7 +5654,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 192.405 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5021,7 +5734,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 208.28 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -5101,7 +5814,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 215.265 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5181,7 +5894,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 231.14 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -5261,7 +5974,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 238.125 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5341,7 +6054,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 254 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -5421,7 +6134,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 260.985 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5721,7 +6434,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 25.4 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -5801,7 +6514,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 32.385 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -5881,7 +6594,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 48.26 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -5961,7 +6674,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 55.245 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -6041,7 +6754,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 71.12 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -6121,7 +6834,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 78.105 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -6201,7 +6914,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 93.98 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -6281,7 +6994,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 100.965 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -6361,7 +7074,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 116.84 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -6441,7 +7154,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 123.825 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -6521,7 +7234,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 139.7 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -6601,7 +7314,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 146.685 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -6681,7 +7394,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 162.56 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -6761,7 +7474,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 169.545 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -6841,7 +7554,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 185.42 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -6921,7 +7634,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 192.405 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7001,7 +7714,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 208.28 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -7081,7 +7794,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 215.265 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7161,7 +7874,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 231.14 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -7241,7 +7954,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 238.125 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7321,7 +8034,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
 			(at 254 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -7401,7 +8114,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Keebio-Parts:D_SOD123"
 			(at 260.985 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7700,7 +8413,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Custom_MCU:XIAO-nRF52840"
 			(at 39.37 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -7821,7 +8534,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
 			(at 100.33 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -7942,7 +8655,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
 			(at 160.02 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -8063,7 +8776,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Connector_JST:JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal"
 			(at 219.71 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -8142,7 +8855,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Button_Switch_SMD:SW_SPDT_PCM12"
 			(at 219.71 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -8185,91 +8898,6 @@
 			(project "tsuki_left"
 				(path "/67f389d8-0ef9-41e3-8bb4-210dec772fbd"
 					(reference "SW_PWR")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector_Generic:Conn_01x04")
-		(at 219.71 199.39 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "498f6c6f-6807-4138-b62e-81af0d2effe1")
-		(property "Reference" "J2"
-			(at 219.71 193.04 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "SPLIT_USB-C"
-			(at 219.71 191.76999999999998 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 219.71 199.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 219.71 199.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 219.71 199.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "26b15e6f-28e5-4518-a761-4d11f8e0d0af")
-		)
-		(pin "2"
-			(uuid "2c761837-f39a-46c2-81e6-f775209187b6")
-		)
-		(pin "3"
-			(uuid "40c3245b-77c2-4dc7-ae00-83426ca88503")
-		)
-		(pin "4"
-			(uuid "6037ba85-4984-4739-a4ef-8de81a0d0320")
-		)
-		(instances
-			(project "tsuki_left"
-				(path "/67f389d8-0ef9-41e3-8bb4-210dec772fbd"
-					(reference "J2")
 					(unit 1)
 				)
 			)
@@ -8828,46 +9456,6 @@
 		(uuid "18e74311-6deb-472c-881e-1f40fc6faf77")
 	)
 	(label "GND"
-		(at 214.63 196.85 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "4ea06faf-ca43-412c-b62c-a500f974eb00")
-	)
-	(label "SPLIT_TX"
-		(at 214.63 199.39 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "49619b76-b48c-4101-b32e-f3afcdf48931")
-	)
-	(label "SPLIT_RX"
-		(at 214.63 201.92999999999998 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "afda9677-711a-4e00-abb3-440bb844bc55")
-	)
-	(label "VCC"
-		(at 214.63 204.47 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f87f5d26-548b-4165-91d2-ffe4c0e9fe17")
-	)
-	(label "GND"
 		(at 275.59 139.7 90)
 		(effects
 			(font
@@ -8946,6 +9534,216 @@
 			(justify left bottom)
 		)
 		(uuid "36d0494f-8368-4b67-ac40-5b119a80e876")
+	)
+	(symbol
+		(lib_id "Connector:USB_C_Receptacle_USB2.0_16P")
+		(at 234.95 195.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2db71024-8be8-4abb-bc34-83b05b4a68f0")
+		(property "Reference" "J2"
+			(at 234.95 177.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "USB-C_Split"
+			(at 234.95 220.98 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+			(at 238.76 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.usb.org/sites/default/files/documents/usb_type-c.zip"
+			(at 238.76 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "USB 2.0-only 16P Type-C Receptacle connector"
+			(at 234.95 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "A1"
+			(uuid "34faca3c-b0dd-4f6c-bea1-526e27224536")
+		)
+		(pin "A12"
+			(uuid "5dc1ea36-15cf-4426-8bcf-3039f4b316c0")
+		)
+		(pin "A4"
+			(uuid "ddf8fb9f-604f-4aac-b7cc-2a8ed1e51678")
+		)
+		(pin "A5"
+			(uuid "242148bf-cb11-4ecd-b790-ff61e1ab39d9")
+		)
+		(pin "A6"
+			(uuid "d5b0fdb3-6b75-47be-890d-b483f691933d")
+		)
+		(pin "A7"
+			(uuid "d0e4ac19-18c0-47cc-b54b-3e00dd5f8552")
+		)
+		(pin "A8"
+			(uuid "9051e13a-d635-4cb1-8e3b-4faae1da2ce4")
+		)
+		(pin "A9"
+			(uuid "e0e49e81-62f2-4395-9b07-7203b75624ef")
+		)
+		(pin "B1"
+			(uuid "ee5f10d5-7c47-4085-ba79-4fa9148c1626")
+		)
+		(pin "B12"
+			(uuid "01bc47f4-ae67-4d48-be19-74f4482c14ac")
+		)
+		(pin "B4"
+			(uuid "d0c34eaa-fdb9-4b74-99a4-fe02177fb0e8")
+		)
+		(pin "B5"
+			(uuid "93a88989-201c-4bc7-bcc1-0f61463b4fe6")
+		)
+		(pin "B6"
+			(uuid "b12ae4a8-451f-4206-9171-b7be3ecc6664")
+		)
+		(pin "B7"
+			(uuid "175f1fe5-39b0-492d-8009-fca71677fcfc")
+		)
+		(pin "B8"
+			(uuid "4b8b8e40-6d27-46aa-a7f9-50e3a83f15ed")
+		)
+		(pin "B9"
+			(uuid "d3fe4beb-a4f5-4ade-beb0-e614797a7610")
+		)
+		(pin "SH"
+			(uuid "c189cb08-4ff3-4385-847a-cb647d0fce04")
+		)
+		(instances
+			(project "tsuki_left"
+				(path "/67f389d8-0ef9-41e3-8bb4-210dec772fbd"
+					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "GND"
+		(at 234.95 218.44 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c3b5fcbe-9174-4568-90ae-7f00f1564264")
+	)
+	(label "GND"
+		(at 227.32999999999998 218.44 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "547bd340-5198-4e6e-9d81-f5564c96c666")
+	)
+	(label "VCC"
+		(at 250.19 180.34 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "45ef729d-89ff-465f-86b6-01f9c49c4ebf")
+	)
+	(label "SPLIT_TX"
+		(at 250.19 198.12 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f1deab1b-9b09-4431-a8d8-ea8f03f22f97")
+	)
+	(label "SPLIT_TX"
+		(at 250.19 200.66000000000003 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2d7aeb92-796a-4161-9410-7bdeec76ae28")
+	)
+	(label "SPLIT_RX"
+		(at 250.19 193.04000000000002 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f899901e-b545-4205-a3e5-36ca8367f23c")
+	)
+	(label "SPLIT_RX"
+		(at 250.19 195.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "b3caa35a-d4b1-4685-ba37-5752980e8813")
+	)
+	(no_connect
+		(at 250.19 185.42000000000002)
+		(uuid "6a68511a-b34d-479b-9305-7cde1563177f")
+	)
+	(no_connect
+		(at 250.19 187.96)
+		(uuid "fd32163a-64aa-43e1-a4b5-13be6ee928c4")
+	)
+	(no_connect
+		(at 250.19 208.28)
+		(uuid "7dc102d1-b030-4d73-ba57-566a43a24efa")
+	)
+	(no_connect
+		(at 250.19 210.82000000000002)
+		(uuid "8bf96cb8-5f91-4aef-8f5b-f772e8bde05a")
 	)
 	(sheet_instances
 		(path "/"

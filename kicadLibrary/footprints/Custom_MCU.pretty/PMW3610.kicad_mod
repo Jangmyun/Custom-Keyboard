@@ -1,0 +1,108 @@
+(footprint "PMW3610"
+  (version 20241229)
+  (generator "kicad-mcp")
+  (generator_version "9.0")
+  (layer "F.Cu")
+  (descr "PMW3610 trackball sensor breakout, 1x7 castellated pads (VDD,GND,SDIO,SCLK,NCS,MOTION,NRESET). Ball/lens aperture at center - verify vs breakout datasheet")
+  (tags "PMW3610 trackball optical sensor breakout")
+
+  (property "Reference" "REF**" (at 0 -1.27 0)
+    (layer "F.SilkS")
+    (uuid "9743d347-5818-4498-b471-1b40ad9cd28e")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (property "Value" "PMW3610" (at 0 1.27 0)
+    (layer "F.Fab")
+    (uuid "606d4d69-86a8-4615-a785-d1bdcd394e34")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+  (property "Datasheet" "" (at 0 0 0)
+    (layer "F.Fab")
+    (uuid "66d89b3f-366e-4c3d-b815-90b7282141d3")
+    (effects (font (size 1 1) (thickness 0.15)))
+  )
+
+  (fp_rect
+    (start -8.75 -8.25)
+    (end 8.75 7.75)
+    (stroke (width 0.05) (type default))
+    (fill none)
+    (layer "F.CrtYd")
+    (uuid "64072fbb-7e3c-453c-a3ec-19623e804e51")
+  )
+
+  (fp_rect
+    (start -8.5 -8)
+    (end 8.5 7.5)
+    (stroke (width 0.15) (type default))
+    (fill none)
+    (layer "F.SilkS")
+    (uuid "0bb3400b-dbed-41dc-b5f4-8a8af0c5fd86")
+  )
+
+  (fp_rect
+    (start -8.5 -8)
+    (end 8.5 7.5)
+    (stroke (width 0.1) (type default))
+    (fill none)
+    (layer "F.Fab")
+    (uuid "e248bb02-4624-471e-b543-4ab2025b80a2")
+  )
+
+  (pad "1" smd roundrect
+    (at -7.62 6)
+    (size 1.6 2)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (roundrect_rratio 0.25)
+    (uuid "e14b28da-e9ec-4d22-a19d-a6cab8496d69")
+  )
+
+  (pad "2" smd roundrect
+    (at -5.08 6)
+    (size 1.6 2)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (roundrect_rratio 0.25)
+    (uuid "7baf2689-f03b-457a-a44e-8b95587a9e7c")
+  )
+
+  (pad "3" smd roundrect
+    (at -2.54 6)
+    (size 1.6 2)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (roundrect_rratio 0.25)
+    (uuid "506183d6-4d22-43cc-95de-79a0b910bce2")
+  )
+
+  (pad "4" smd roundrect
+    (at 0 6)
+    (size 1.6 2)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (roundrect_rratio 0.25)
+    (uuid "5b3c7dfb-c770-4bcc-b3a0-e8b33d33c879")
+  )
+
+  (pad "5" smd roundrect
+    (at 2.54 6)
+    (size 1.6 2)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (roundrect_rratio 0.25)
+    (uuid "b29e3018-094f-45d9-8202-bc1faf331e36")
+  )
+
+  (pad "6" smd roundrect
+    (at 5.08 6)
+    (size 1.6 2)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (roundrect_rratio 0.25)
+    (uuid "e011b478-166f-432a-86e7-6a0f449f9a35")
+  )
+
+  (pad "7" smd roundrect
+    (at 7.62 6)
+    (size 1.6 2)
+    (layers "F.Cu" "F.Paste" "F.Mask")
+    (roundrect_rratio 0.25)
+    (uuid "e682a65d-b591-4aee-a653-82e2b0f3d212")
+  )
+
+)

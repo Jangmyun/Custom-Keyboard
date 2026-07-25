@@ -4437,7 +4437,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 208.28 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -4837,7 +4837,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 71.12 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -4917,7 +4917,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 185.42 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -5077,7 +5077,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 93.98 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -5237,7 +5237,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 139.7 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -5477,7 +5477,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 116.84 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -5651,7 +5651,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 162.56 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -5731,7 +5731,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 139.7 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -5892,7 +5892,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 162.56 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -6051,7 +6051,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 208.28 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -6131,7 +6131,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 93.98 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -6211,7 +6211,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 71.12 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -6291,7 +6291,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 93.98 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -6451,7 +6451,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 25.4 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -6683,7 +6683,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 116.84 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -6763,7 +6763,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 71.12 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -7003,7 +7003,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 185.42 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -7323,7 +7323,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 208.28 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -7403,7 +7403,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 231.14 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -7803,7 +7803,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 48.26 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -7883,7 +7883,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 48.26 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -7963,7 +7963,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 116.84 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -8123,7 +8123,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 231.14 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -8602,7 +8602,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 162.56 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -8762,7 +8762,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 25.4 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -8922,7 +8922,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 48.26 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -9123,7 +9123,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 185.42 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -9203,7 +9203,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 231.14 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -9283,7 +9283,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 139.7 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -9523,7 +9523,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 254 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -9804,7 +9804,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_Choc:Choc_V1V2_1.00u"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_Choc_V1V2_1.00u"
 			(at 25.4 38.1 0)
 			(hide yes)
 			(show_name no)

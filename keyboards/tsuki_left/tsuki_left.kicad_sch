@@ -3031,7 +3031,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 32.385 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3191,7 +3191,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 55.245 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3351,7 +3351,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 78.105 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3511,7 +3511,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 100.965 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3671,7 +3671,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 123.825 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3831,7 +3831,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 146.685 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -3991,7 +3991,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 169.545 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -4151,7 +4151,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 192.405 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -4311,7 +4311,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 215.265 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -4471,7 +4471,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 238.125 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -4631,7 +4631,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 260.985 44.45 0)
 			(hide yes)
 			(show_name no)
@@ -5011,7 +5011,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 32.385 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5171,7 +5171,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 55.245 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5331,7 +5331,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 78.105 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5491,7 +5491,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 100.965 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5651,7 +5651,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 123.825 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5811,7 +5811,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 146.685 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -5971,7 +5971,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 169.545 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -6131,7 +6131,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 192.405 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -6291,7 +6291,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 215.265 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -6451,7 +6451,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 238.125 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -6611,7 +6611,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 260.985 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -6991,7 +6991,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 32.385 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7151,7 +7151,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 55.245 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7311,7 +7311,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 78.105 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7471,7 +7471,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 100.965 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7631,7 +7631,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 123.825 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7791,7 +7791,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 146.685 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -7951,7 +7951,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 169.545 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -8111,7 +8111,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 192.405 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -8271,7 +8271,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 215.265 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -8431,7 +8431,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 238.125 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -8591,7 +8591,7 @@
 				(hide yes)
 			)
 		)
-		(property "Footprint" "Keebio-Parts:D_SOD123"
+		(property "Footprint" "Diode_SMD:D_SOD-523"
 			(at 260.985 95.25 0)
 			(hide yes)
 			(show_name no)

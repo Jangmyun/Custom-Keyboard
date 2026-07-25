@@ -472,7 +472,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "tsuki_left.kicad_pro",
+    "filename": "tsukiyo.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -627,9 +627,9 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "tsuki_left.kicad_sch",
-        "name": "tsuki_left",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "filename": "tsukiyo.kicad_sch",
+        "name": "tsukiyo",
+        "uuid": "29c355bf-f0fb-4043-9dea-0aade6f7df3c"
       }
     ],
     "used_designators": "",
@@ -637,8 +637,16 @@
   },
   "sheets": [
     [
-      "67f389d8-0ef9-41e3-8bb4-210dec772fbd",
-      "Root"
+      "29c355bf-f0fb-4043-9dea-0aade6f7df3c",
+      "tsukiyo"
+    ],
+    [
+      "5be9fab2-2b84-49f2-8672-32ad11db0cf0",
+      "Left"
+    ],
+    [
+      "453c7b63-542d-4251-ada5-ec581405c24c",
+      "Right"
     ]
   ],
   "text_variables": {},

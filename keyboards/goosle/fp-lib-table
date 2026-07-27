@@ -1,0 +1,9 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ScottoKeebs_MCU")(type "KiCad")(uri "/Users/chu-ingyu/projects/Custom-Keyboard/kicadLibrary/footprints/ScottoKeebs_MCU.pretty")(options "")(descr "RP2040 Pico module footprints"))
+  (lib (name "ScottoKeebs_MX")(type "KiCad")(uri "/Users/chu-ingyu/projects/Custom-Keyboard/kicadLibrary/footprints/ScottoKeebs_MX.pretty")(options "")(descr "MX switch footprints"))
+  (lib (name "ScottoKeebs_Components")(type "KiCad")(uri "/Users/chu-ingyu/projects/Custom-Keyboard/kicadLibrary/footprints/ScottoKeebs_Components.pretty")(options "")(descr "Diodes and keyboard components"))
+  (lib (name "PMW3360DM-T2QU")(type "KiCad")(uri "/Users/chu-ingyu/projects/Custom-Keyboard/kicadLibrary/footprints/PMW3360DM-T2QU.pretty")(options "")(descr "PMW3360 optical sensor footprint"))
+  (lib (name "Goosle_Parts")(type "KiCad")(uri "/Users/chu-ingyu/projects/Custom-Keyboard/kicadLibrary/footprints/Goosle_Parts.pretty")(options "")(descr "Goosle-specific module interface footprints"))
+  (lib (name "Keebio-Parts")(type "KiCad")(uri "/Users/chu-ingyu/projects/Custom-Keyboard/kicadLibrary/footprints/Keebio-Parts.pretty")(options "")(descr "Auxiliary connectors and passives"))
+)

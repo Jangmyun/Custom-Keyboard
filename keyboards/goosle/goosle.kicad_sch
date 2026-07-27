@@ -5,229 +5,6 @@
 	(uuid "88f04964-88b4-463f-87f0-7e04752d97c6")
 	(paper "A3")
 	(lib_symbols
-		(symbol "Goosle_Parts:PMW3360_Module_8Pin"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 12.7 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "PMW3360_Module_8Pin"
-				(at 0 -12.7 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Goosle_Parts:PMW3360_Module_1x08_P2.54mm"
-				(at 0 -15.24 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 -17.78 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "8-pin interface for complete PMW3360 + LM19-LSI module: VDD, GND, SCLK, MOSI, MISO, NCS, MOTION, RESET"
-				(at 0 -20.32 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "PMW3360_Module_8Pin_0_1"
-				(rectangle
-					(start -10.16 10.16)
-					(end 10.16 -10.16)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-			)
-			(symbol "PMW3360_Module_8Pin_1_1"
-				(pin power_in line
-					(at 0 12.7 270)
-					(length 2.54)
-					(name "VDD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at 0 -12.7 90)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input clock
-					(at -12.7 5.08 0)
-					(length 2.54)
-					(name "SCLK"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -12.7 2.54 0)
-					(length 2.54)
-					(name "MOSI"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at -12.7 0 0)
-					(length 2.54)
-					(name "MISO"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -12.7 -2.54 0)
-					(length 2.54)
-					(name "NCS"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 12.7 -2.54 180)
-					(length 2.54)
-					(name "MOTION"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at 12.7 2.54 180)
-					(length 2.54)
-					(name "RESET"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "PMW3360DM-T2QU:PMW3360DM-T2QU"
 			(pin_names
 				(offset 1.016)
@@ -2057,12 +1834,9 @@
 			)
 			(embedded_fonts no)
 		)
-	
 		(symbol "Goosle_Parts:PWR_FLAG"
 			(pin_names
-				(offset 0)
-				hide
-			)
+				(offset 0) hide)
 			(exclude_from_sim yes)
 			(in_bom no)
 			(on_board no)
@@ -2144,8 +1918,126 @@
 						(effects
 							(font
 								(size 1.27 1.27)
+							) hide)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							) hide)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Regulator_Linear:AP2112K-1.8"
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at -5.08 5.715 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "AP2112K-1.8"
+				(at 0 5.715 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+				(at 0 8.255 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "600mA low dropout linear regulator, with enable pin, 2.5V-6V input voltage range, 1.8V fixed positive output, SOT-23-5"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "linear regulator ldo fixed positive"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23?5*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "AP2112K-1.8_0_1"
+				(rectangle
+					(start -5.08 4.445)
+					(end 5.08 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "AP2112K-1.8_1_1"
+				(pin power_in line
+					(at -7.62 2.54 0)
+					(length 2.54)
+					(name "VIN"
+						(effects
+							(font
+								(size 1.27 1.27)
 							)
-							hide
 						)
 					)
 					(number "1"
@@ -2153,13 +2045,86 @@
 							(font
 								(size 1.27 1.27)
 							)
-							hide
+						)
+					)
+				)
+				(pin power_in line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 0 0)
+					(length 2.54)
+					(name "EN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 5.08 0 180)
+					(length 2.54)
+					(hide yes)
+					(name "NC"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_out line
+					(at 7.62 2.54 180)
+					(length 2.54)
+					(name "VOUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
 						)
 					)
 				)
 			)
 			(embedded_fonts no)
-		))
+		)
+	)
 	(junction
 		(at 78.74 201.93)
 		(diameter 0)
@@ -3028,16 +2993,6 @@
 	)
 	(wire
 		(pts
-			(xy 373.38 173.99) (xy 384.81 173.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2abeea21-2762-46bb-a4bc-890e692b664d")
-	)
-	(wire
-		(pts
 			(xy 129.54 67.31) (xy 162.56 67.31)
 		)
 		(stroke
@@ -3165,16 +3120,6 @@
 			(type default)
 		)
 		(uuid "43e4994b-d65b-423f-93fb-dc5337f1c02a")
-	)
-	(wire
-		(pts
-			(xy 347.98 171.45) (xy 336.55 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "459964d4-5b0d-47dd-b967-951a92984375")
 	)
 	(wire
 		(pts
@@ -3628,16 +3573,6 @@
 	)
 	(wire
 		(pts
-			(xy 360.68 163.83) (xy 360.68 156.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7a97e4d3-af5e-4a70-b23e-0313bdef2671")
-	)
-	(wire
-		(pts
 			(xy 144.78 86.36) (xy 144.78 110.49)
 		)
 		(stroke
@@ -3808,16 +3743,6 @@
 	)
 	(wire
 		(pts
-			(xy 373.38 179.07) (xy 384.81 179.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "98f84596-3217-48b4-b3ff-e4b6fdb0965b")
-	)
-	(wire
-		(pts
 			(xy 129.54 207.01) (xy 162.56 207.01)
 		)
 		(stroke
@@ -3895,26 +3820,6 @@
 			(type default)
 		)
 		(uuid "a55dfd9f-077a-4201-95c2-f0afcc5b8c4a")
-	)
-	(wire
-		(pts
-			(xy 347.98 179.07) (xy 336.55 179.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a677cfe2-bda5-4dd4-a2b5-e23b6b78f61a")
-	)
-	(wire
-		(pts
-			(xy 347.98 176.53) (xy 336.55 176.53)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a874c098-7f20-4bcd-9112-bfe3593050a8")
 	)
 	(wire
 		(pts
@@ -4098,16 +4003,6 @@
 	)
 	(wire
 		(pts
-			(xy 345.44 59.69) (xy 358.14 59.69)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c6d13af3-aba5-490e-94e1-f9f708bbe66c")
-	)
-	(wire
-		(pts
 			(xy 177.8 250.19) (xy 177.8 284.48)
 		)
 		(stroke
@@ -4265,16 +4160,6 @@
 			(type default)
 		)
 		(uuid "db7ebd75-5778-4984-9935-313fb1e6583f")
-	)
-	(wire
-		(pts
-			(xy 347.98 173.99) (xy 336.55 173.99)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dd13f441-4ea5-4ee1-afbb-1330623b0dcd")
 	)
 	(wire
 		(pts
@@ -4458,16 +4343,6 @@
 	)
 	(wire
 		(pts
-			(xy 360.68 189.23) (xy 360.68 196.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f7319557-b09f-4b10-b761-2e134195833f")
-	)
-	(wire
-		(pts
 			(xy 299.72 113.03) (xy 281.94 113.03)
 		)
 		(stroke
@@ -4545,16 +4420,6 @@
 			(justify right bottom)
 		)
 		(uuid "062b9f9e-5605-4f66-b932-082c5283945d")
-	)
-	(label "+3V3"
-		(at 281.94 115.57 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "0b47f5b5-2d83-4495-9bcb-83908f8dd2f7")
 	)
 	(label "ROW1"
 		(at 306.07 36.83 180)
@@ -4726,16 +4591,6 @@
 		)
 		(uuid "2e249119-c7c9-4f42-9e98-9f1315fc9d60")
 	)
-	(label "PMW_RESET"
-		(at 384.81 173.99 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3107fd1e-aca1-4b28-8859-a4e7b3256959")
-	)
 	(label "GND"
 		(at 306.07 64.77 180)
 		(effects
@@ -4755,16 +4610,6 @@
 			(justify right bottom)
 		)
 		(uuid "330027c3-c50a-4658-a7e8-b66b1bf2defc")
-	)
-	(label "PMW_SCK"
-		(at 336.55 171.45 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3520dd8a-63bc-4123-9e96-f3cf29bf65e3")
 	)
 	(label "ROW5"
 		(at 260.35 137.16 180)
@@ -4886,16 +4731,6 @@
 		)
 		(uuid "56e087f5-f885-4436-a1dd-77a1e41561f3")
 	)
-	(label "PMW_MISO"
-		(at 336.55 176.53 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "583cf45f-7efd-4088-b391-2ae2724c921d")
-	)
 	(label "RCOL3"
 		(at 144.78 171.45 270)
 		(effects
@@ -4946,16 +4781,6 @@
 		)
 		(uuid "6aac60ed-704f-4d18-8270-90e57fc3df36")
 	)
-	(label "+3V3"
-		(at 360.68 156.21 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "6bc07660-b28d-4016-9ec6-6d5c8537a266")
-	)
 	(label "GND"
 		(at 306.07 77.47 180)
 		(effects
@@ -4995,16 +4820,6 @@
 			(justify right bottom)
 		)
 		(uuid "764e088d-f230-4f24-8569-abf51ac22ceb")
-	)
-	(label "PMW_MOTION"
-		(at 384.81 179.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "76ac80ce-61f5-4219-85fd-5e0571d293bd")
 	)
 	(label "GND"
 		(at 358.14 64.77 180)
@@ -5056,16 +4871,6 @@
 		)
 		(uuid "85d1fdea-05b1-4779-a238-6df6f9fc2097")
 	)
-	(label "GND"
-		(at 360.68 196.85 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "87ef52a7-490d-435c-81a2-b58ba64c0ef9")
-	)
 	(label "ROW4"
 		(at 306.07 46.99 180)
 		(effects
@@ -5076,16 +4881,6 @@
 		)
 		(uuid "886ab663-619e-458d-96cc-ab4fe156afdb")
 	)
-	(label "PMW_MOTION"
-		(at 358.14 59.69 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "913a75fc-50ef-4b47-bb6a-4514c54bb80e")
-	)
 	(label "LCOL4"
 		(at 281.94 173.99 270)
 		(effects
@@ -5095,16 +4890,6 @@
 			(justify right bottom)
 		)
 		(uuid "917bef24-9133-4b61-a589-c70ec6c70b07")
-	)
-	(label "PMW_CS"
-		(at 336.55 179.07 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "93ddb964-db3b-41ae-a4bf-e5fa7e431eb1")
 	)
 	(label "LCOL1"
 		(at 248.92 149.86 270)
@@ -5125,16 +4910,6 @@
 			(justify right bottom)
 		)
 		(uuid "9a67883e-fa26-430d-882e-cd117114089a")
-	)
-	(label "+3V3"
-		(at 281.94 110.49 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "a0206c36-45a7-4204-945d-f2eaa4d13bf5")
 	)
 	(label "PMW_CS"
 		(at 347.98 123.19 180)
@@ -5286,16 +5061,6 @@
 		)
 		(uuid "d7a83f53-cfeb-4eb3-87ca-97e0f48cabc3")
 	)
-	(label "PMW_MOSI"
-		(at 336.55 173.99 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "da59e3f3-845d-4675-b093-749d9a3b2f42")
-	)
 	(label "RCOL1"
 		(at 306.07 74.93 180)
 		(effects
@@ -5305,16 +5070,6 @@
 			(justify right bottom)
 		)
 		(uuid "dab5ecef-551b-473b-9996-6e916fee7890")
-	)
-	(label "+3V3"
-		(at 281.94 118.11 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "db6e703f-fedc-46aa-b154-cd086d6d81ac")
 	)
 	(label "RCOL5"
 		(at 210.82 171.45 270)
@@ -5375,7 +5130,6 @@
 			(justify right bottom)
 		)
 		(uuid "fc805b72-969c-4530-ab0c-eab9bba8066a")
-
 	)
 	(symbol
 		(lib_id "keyboard_parts:KEYSW")
@@ -5408,7 +5162,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -5487,7 +5241,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 250.19 0)
 			(hide yes)
 			(show_name no)
@@ -6040,7 +5794,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -6119,7 +5873,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 241.3 156.21 0)
 			(hide yes)
 			(show_name no)
@@ -6198,7 +5952,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 274.32 156.21 0)
 			(hide yes)
 			(show_name no)
@@ -6435,7 +6189,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 284.48 0)
 			(hide yes)
 			(show_name no)
@@ -6672,7 +6426,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 203.2 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -6909,7 +6663,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -6988,7 +6742,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 62.23 0)
 			(hide yes)
 			(show_name no)
@@ -7225,7 +6979,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -7268,103 +7022,6 @@
 			(project "goosle"
 				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
 					(reference "K37")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Goosle_Parts:PMW3360_Module_8Pin")
-		(at 360.68 176.53 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "2b05b583-24ed-4679-abc4-936a6f284887")
-		(property "Reference" "J1"
-			(at 360.68 161.29 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PMW3360 module 8-pin header"
-			(at 360.68 194.31 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Goosle_Parts:PMW3360_Module_1x08_P2.54mm"
-			(at 360.68 176.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 360.68 176.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Generic connector, single row, 01x08, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 360.68 176.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "91365868-4fb0-401a-b119-b6ed9ec933ad")
-		)
-		(pin "2"
-			(uuid "acb3e9e7-6f6e-4dc2-a459-0990a8ddad25")
-		)
-		(pin "3"
-			(uuid "9f99d404-e5ed-44d2-a887-cef51343d473")
-		)
-		(pin "4"
-			(uuid "c1a6c273-079c-4f2c-a22b-0dcd11aec2bc")
-		)
-		(pin "5"
-			(uuid "bbaac8cf-b9b2-4f84-8832-a4dae4105bc7")
-		)
-		(pin "6"
-			(uuid "86b93ba9-ad28-4118-9de2-600e4f7d4c8d")
-		)
-		(pin "7"
-			(uuid "fe5128ed-4c2a-4ac8-a032-7356272b8ebb")
-		)
-		(pin "8"
-			(uuid "110dc8b3-b87e-48ea-b919-a6aac72227d3")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "J1")
 					(unit 1)
 				)
 			)
@@ -7480,7 +7137,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -7717,7 +7374,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -7796,7 +7453,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 250.19 0)
 			(hide yes)
 			(show_name no)
@@ -7954,7 +7611,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -8218,7 +7875,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -8376,7 +8033,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -8455,7 +8112,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 203.2 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -8613,7 +8270,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -8929,7 +8586,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -9087,7 +8744,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -9166,7 +8823,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 203.2 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -9484,7 +9141,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -9563,7 +9220,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 274.32 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -9642,7 +9299,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -10116,7 +9773,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -10195,7 +9852,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 274.32 180.34 0)
 			(hide yes)
 			(show_name no)
@@ -10274,7 +9931,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -10353,7 +10010,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 284.48 0)
 			(hide yes)
 			(show_name no)
@@ -10511,7 +10168,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 250.19 0)
 			(hide yes)
 			(show_name no)
@@ -10748,7 +10405,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -10827,7 +10484,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 62.23 0)
 			(hide yes)
 			(show_name no)
@@ -10906,7 +10563,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 250.19 0)
 			(hide yes)
 			(show_name no)
@@ -11064,7 +10721,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 307.34 156.21 0)
 			(hide yes)
 			(show_name no)
@@ -11143,7 +10800,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -11222,7 +10879,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -11301,7 +10958,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 203.2 62.23 0)
 			(hide yes)
 			(show_name no)
@@ -11380,7 +11037,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -11538,7 +11195,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -11617,7 +11274,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 284.48 0)
 			(hide yes)
 			(show_name no)
@@ -11775,7 +11432,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -11854,7 +11511,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 201.93 0)
 			(hide yes)
 			(show_name no)
@@ -12014,7 +11671,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 284.48 0)
 			(hide yes)
 			(show_name no)
@@ -12172,7 +11829,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 203.2 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -12251,7 +11908,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 62.23 0)
 			(hide yes)
 			(show_name no)
@@ -12488,7 +12145,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 284.48 0)
 			(hide yes)
 			(show_name no)
@@ -12567,7 +12224,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 62.23 0)
 			(hide yes)
 			(show_name no)
@@ -12725,7 +12382,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 203.2 250.19 0)
 			(hide yes)
 			(show_name no)
@@ -12804,7 +12461,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 250.19 0)
 			(hide yes)
 			(show_name no)
@@ -13085,7 +12742,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -13322,7 +12979,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 203.2 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -13559,7 +13216,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -13638,7 +13295,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -13796,7 +13453,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -13954,7 +13611,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 104.14 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -14033,7 +13690,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 62.23 0)
 			(hide yes)
 			(show_name no)
@@ -14112,7 +13769,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -14349,7 +14006,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -14665,7 +14322,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 203.2 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -14823,7 +14480,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -14902,7 +14559,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 71.12 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -15613,7 +15270,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 137.16 38.1 0)
 			(hide yes)
 			(show_name no)
@@ -15771,7 +15428,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 38.1 110.49 0)
 			(hide yes)
 			(show_name no)
@@ -15850,7 +15507,7 @@
 				)
 			)
 		)
-		(property "Footprint" "ScottoKeebs_MX:MX_PCB"
+		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 			(at 170.18 177.8 0)
 			(hide yes)
 			(show_name no)
@@ -15988,18 +15645,6 @@
 	(no_connect
 		(at 345.44 41.91)
 		(uuid "107b1896-b9c7-4319-99eb-5eea04c5e93c")
-	)
-	(no_connect
-		(at 345.44 67.31)
-		(uuid "9ae5eacf-c56e-4126-af93-f81aadb7e343")
-	)
-	(no_connect
-		(at 345.44 69.85)
-		(uuid "7da8fba7-3b55-4dbb-9731-88d25fd183e9")
-	)
-	(no_connect
-		(at 345.44 72.39)
-		(uuid "9b812d07-0b47-497b-8270-d8a725d6ed1e")
 	)
 	(no_connect
 		(at 345.44 34.29)
@@ -16259,6 +15904,537 @@
 	(no_connect
 		(at 345.44 57.15)
 		(uuid "a7ea78ab-4822-4d00-9d2c-8e6dc71d608c")
+	)
+	(wire
+		(pts
+			(xy 345.44 72.39) (xy 358.14 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "04c9d663-ec75-4320-8f66-7bb16ce269c6")
+	)
+	(wire
+		(pts
+			(xy 345.44 69.85) (xy 358.14 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "52236a63-90e2-4cc0-aec7-574ff532d444")
+	)
+	(wire
+		(pts
+			(xy 345.44 67.31) (xy 358.14 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0bd4b4cb-64e6-4aaa-9df6-66be1aadf129")
+	)
+	(label "RCOL4"
+		(at 358.14 72.39 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "460c9467-be7c-40cf-bb1f-8fc071e9ee59")
+	)
+	(label "RCOL5"
+		(at 358.14 69.85 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d203b658-b1c5-4802-8301-116549b67028")
+	)
+	(label "PMW_MOTION"
+		(at 358.14 67.31 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3db9a966-4bce-4800-b0fc-e9f2050329a6")
+	)
+	(no_connect
+		(at 345.44 59.690000000000005)
+		(uuid "7913af36-827a-43bb-b196-657afb8c5bb5")
+	)
+	(label "PMW_VDD"
+		(at 281.94 110.49 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6433183e-f7ef-42e0-bf1b-a885ba91e104")
+	)
+	(label "PMW_VDD"
+		(at 281.94 115.57 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "68f9c40a-7bec-4828-89de-ae84c73c14ff")
+	)
+	(label "PMW_VDD"
+		(at 281.94 118.11 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2ac1591f-9390-4b3b-adcb-7f524208cf4a")
+	)
+	(symbol
+		(lib_id "Regulator_Linear:AP2112K-1.8")
+		(at 250.19 100.33 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6c0fad25-e9e5-4f26-aacd-7b13881f948d")
+		(property "Reference" "U3"
+			(at 245.11 106.045 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "AP2112K-1.8"
+			(at 250.19 106.045 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
+			(at 250.19 108.585 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+			(at 250.19 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "600mA low dropout linear regulator, with enable pin, 2.5V-6V input voltage range, 1.8V fixed positive output, SOT-23-5"
+			(at 250.19 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7c71838b-24f7-4c40-ad3f-b67049c9c7e7")
+		)
+		(pin "2"
+			(uuid "25a21373-ef45-4596-885b-c0c408848fe9")
+		)
+		(pin "3"
+			(uuid "4c5c8729-7204-4b0b-aa03-c6db9a5eb2d9")
+		)
+		(pin "4"
+			(uuid "e236fc26-163d-423a-9006-f6dd52a47f51")
+		)
+		(pin "5"
+			(uuid "01a74b09-b1be-4949-917b-340473b727d8")
+		)
+		(instances
+			(project "goosle"
+				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
+					(reference "U3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "keyboard_parts:C")
+		(at 236.22 119.38 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "422044cd-1149-4fa1-a726-2c22ca2dc2e2")
+		(property "Reference" "C3"
+			(at 237.49 121.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1u"
+			(at 237.49 116.84 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 236.22 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 236.22 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 236.22 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7c856dda-4965-413e-b4f0-3d49ff7c71e6")
+		)
+		(pin "2"
+			(uuid "5ea9e2a6-3fdc-4786-bbb9-d4ed687eda54")
+		)
+		(instances
+			(project "goosle"
+				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
+					(reference "C3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "keyboard_parts:C")
+		(at 264.16 119.38 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f896f0e0-8767-4caa-a534-8457d25e3f22")
+		(property "Reference" "C4"
+			(at 265.43 121.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 265.43 116.84 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 264.16 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 264.16 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 264.16 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "99c7c5c1-1a3e-4666-99fc-f753502a269a")
+		)
+		(pin "2"
+			(uuid "41628fc2-430f-4825-8a05-528466b935f5")
+		)
+		(instances
+			(project "goosle"
+				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
+					(reference "C4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "keyboard_parts:C")
+		(at 278.13 119.38 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2aff83e2-0e74-4111-993e-874efdf06597")
+		(property "Reference" "C5"
+			(at 279.4 121.92 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100n"
+			(at 279.4 116.84 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 278.13 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 278.13 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 278.13 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b45fdc92-e91a-466d-a97b-172957350f84")
+		)
+		(pin "2"
+			(uuid "b67e2a50-311a-4112-a83d-0aae39c16719")
+		)
+		(instances
+			(project "goosle"
+				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
+					(reference "C5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "+3V3"
+		(at 242.57 97.78999999999999 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "73436936-8e1b-4b3c-b177-cb0e2883bc05")
+	)
+	(label "+3V3"
+		(at 242.57 100.33 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "41f1779c-c855-4f15-92fb-f24a43fc79c2")
+	)
+	(label "GND"
+		(at 250.19 107.95 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "46eb82d6-4aca-4d91-8518-634ec29d3e92")
+	)
+	(label "PMW_VDD"
+		(at 257.81 97.78999999999999 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "07bba9b0-7095-4081-a1d1-55bcb34f9297")
+	)
+	(no_connect
+		(at 255.27 100.33)
+		(uuid "54b3a69b-def3-40a9-8fff-0df479c8c025")
+	)
+	(label "PMW_VDD"
+		(at 236.22 114.3 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e98263a3-6e23-48aa-80fc-bc5372310bd5")
+	)
+	(label "GND"
+		(at 236.22 124.46 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "970a9445-4183-4a86-885f-c0372245fddc")
+	)
+	(label "PMW_VDD"
+		(at 264.16 114.3 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c83cdf8a-aab6-4b2f-8417-424f888ab699")
+	)
+	(label "GND"
+		(at 264.16 124.46 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "36cc37be-e9da-40be-b294-11669b337a77")
+	)
+	(label "+3V3"
+		(at 278.13 114.3 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f620399e-d9b0-4e19-9663-3a032999d61c")
+	)
+	(label "GND"
+		(at 278.13 124.46 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a5a0727a-12a5-4a7c-8b13-2b2c48c6d055")
 	)
 	(sheet_instances
 		(path "/"

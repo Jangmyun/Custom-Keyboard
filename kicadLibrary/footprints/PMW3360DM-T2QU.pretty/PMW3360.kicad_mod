@@ -64,4 +64,8 @@
   (fp_line (start 4.445 -7.9375) (end 4.445 7.9375) (layer Edge.Cuts) (width 0.01))
   (fp_line (start 4.445 7.9375) (end -4.445 7.9375) (layer Edge.Cuts) (width 0.01))
   (fp_line (start -4.445 7.9375) (end -4.445 -7.9375) (layer Edge.Cuts) (width 0.01))
+  (fp_line (start -6.2 -8.3) (end 6.2 -8.3) (layer F.CrtYd) (width 0.05))
+  (fp_line (start 6.2 -8.3) (end 6.2 8.3) (layer F.CrtYd) (width 0.05))
+  (fp_line (start 6.2 8.3) (end -6.2 8.3) (layer F.CrtYd) (width 0.05))
+  (fp_line (start -6.2 8.3) (end -6.2 -8.3) (layer F.CrtYd) (width 0.05))
 )

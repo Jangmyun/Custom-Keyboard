@@ -1,0 +1,33 @@
+SnapEDA / SnapMagic — parts library terms
+https://www.snapeda.com/
+
+Applies to the following libraries in this repository:
+  - PMW3360DM-T2QU  (symbol + footprint)   part manufacturer: PixArt
+  - SKQGAFE010      (symbol + footprint)   part manufacturer: ALPS
+
+------------------------------------------------------------------------------
+Summary of terms (as stated by SnapEDA)
+------------------------------------------------------------------------------
+
+Parts downloaded from SnapEDA are provided under the Creative Commons
+Attribution-ShareAlike 4.0 International license (CC-BY-SA 4.0), see
+CC-BY-SA-4.0.LICENSE in this folder.
+
+Practical consequences for redistribution:
+
+  * You may freely use SnapEDA parts inside your own PCB design, and you may
+    publish that design under any license of your choosing. Using a part in a
+    design does not, by itself, impose CC-BY-SA on your design files.
+
+  * If you redistribute the SnapEDA library files THEMSELVES (as here, bundled
+    in a library collection), you must:
+      - credit SnapEDA (attribution), and
+      - keep the redistribution to fewer than 10 SnapEDA library files,
+        unless you obtain separate permission from SnapEDA.
+
+This repository redistributes 2 SnapEDA parts (well under the 10-file limit)
+and credits SnapEDA here and in the top-level README. No commercial resale of
+the library is intended.
+
+Reference: https://www.snapeda.com/about/FAQ/  and
+           https://www.snapeda.com/questions/question/clarification-on-licensing/

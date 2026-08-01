@@ -1,0 +1,41 @@
+ScottoKeebs — Joe Scotto
+https://github.com/joe-scotto/scottokeebs
+
+==============================================================================
+IMPORTANT — TWO DIFFERENT LICENSES APPLY IN THE UPSTREAM REPOSITORY
+==============================================================================
+
+1) The keyboard *designs* at the repository root are licensed under
+   CC BY-NC-SA 4.0 (Attribution — NonCommercial — ShareAlike).
+
+   Verbatim notice from the upstream LICENSE.md:
+
+     "Keyboards by Joe Scotto is licensed under CC BY-NC-SA 4.0.
+      If you plan on converting a ScottoKeeb to a PCB, I would prefer you
+      don't release the production or design files publically in order to
+      prevent people from stealing and selling my designs."
+
+2) The KiCad *library* (Extras/ScottoKicad — the symbols/footprints/3D models
+   reused in this repository as the `ScottoKeebs_*` libraries) is a collection
+   that aggregates several upstream open-source libraries. Per its own README:
+
+     "Please refer to each library in order to understand the license it uses,
+      most are Creative Commons CC-BY-SA 4.0."
+
+   Aggregated upstream sources and their licenses:
+     - Keyswitch Library  (kiswitch/kiswitch)        — MIT / CC-BY-SA 4.0
+     - Raspberry Pi Pico  (ncarandini/KiCad-RP-Pico) — CC-BY-SA 4.0 (TPCWare)
+     - Arduino Pro Micro  (g200kg/kicad-lib-arduino) — CC0-1.0
+     - Marbastlib         (ebastler/marbastlib)      — CERN-OHL-P-2.0
+     - Kleeb              (crides/kleeb)             — MIT
+     - Keebio             (keebio/Keebio-Parts.pretty) — MIT
+     - Adafruit           (adafruit/Adafruit_CAD_Parts) — MIT
+
+==============================================================================
+
+The `ScottoKeebs_*` KiCad libraries in this repository are used and
+redistributed under CC-BY-SA 4.0 (see CC-BY-SA-4.0.LICENSE). Files have been
+reorganized/flattened and format-converted from the originals; these are
+modified versions. This repository redistributes only the KiCad library
+component, not the keyboard design files. No commercial use of the underlying
+designs is intended.

@@ -6,7 +6,7 @@
 		(thickness 1.6)
 		(legacy_teardrops no)
 	)
-	(paper "A4")
+	(paper "A3")
 	(title_block
 		(title "goosle")
 		(date "2026-07-26")
@@ -94,7 +94,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "03bb5302-c0b9-50ff-8336-2d7f97ae8d89")
-		(at 294.163 202)
+		(at 247 181)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D62"
@@ -406,7 +406,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "0462dfc6-7252-5ca9-8f1a-b4fa4157830d")
-		(at 307.308 92.3181 -60)
+		(at 233.308 120.8181 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D31"
@@ -688,14 +688,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "3b1cc896-6dc3-4c20-b471-413986104587")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -717,7 +717,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "04ab81cc-64ae-56d6-89f7-fffb1e7b9d17")
-		(at 331.308 133.887 -60)
+		(at 257.308 162.387 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D49"
@@ -999,14 +999,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "e4ec38bf-14c3-48dc-ac5d-6589caa40bcc")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -1028,7 +1028,7 @@
 	(footprint "Keebio-Parts:C_0603"
 		(layer "F.Cu")
 		(uuid "05e26d4a-955b-55a2-9582-c9e8d86876a1")
-		(at 283 129)
+		(at 185.75 180)
 		(descr "SMT, 1608, 0603")
 		(tags "SMT, 1608, 0603")
 		(property "Reference" "C1"
@@ -1148,7 +1148,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "083c330d-e746-5a04-9256-460885fae95d")
-		(at 244.266 142.691 60)
+		(at 170.266 171.191 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D24"
@@ -1430,14 +1430,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "a4a7f10d-a039-4a9e-a8cc-74d264b59dea")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -1459,7 +1459,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "089718be-7c9b-539c-9dca-8f5e532e27a4")
-		(at 261.018 106.175 60)
+		(at 187.018 134.675 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D8"
@@ -1741,14 +1741,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "f601eb14-61e2-4279-9fb2-e65b9bc748cd")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -1770,7 +1770,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "0a269fd6-e2b6-5a74-909a-1babbd0b3c4c")
-		(at 253.018 120.031 60)
+		(at 179.018 148.531 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D14"
@@ -2052,14 +2052,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "f6779d7d-3f32-4a89-aa06-5de3f886ec09")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -2081,7 +2081,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "0be5ca37-3cec-520f-8b7d-5d6d354423bb")
-		(at 369.782 125.429 30)
+		(at 295.782 153.929 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K50"
@@ -2724,7 +2724,7 @@
 			(uuid "2e789a2f-5864-4a6c-a774-1b02a5005772")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -2732,7 +2732,7 @@
 			(uuid "8e1d9f54-7276-4deb-929e-f128f24ab4d5")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -2755,7 +2755,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "0c4d1e80-a6f1-5eb5-bcd3-049794dc4049")
-		(at 181.534 135.615 -30)
+		(at 107.534 164.115 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K26"
@@ -3398,7 +3398,7 @@
 			(uuid "440903a0-59f2-4d7a-9686-99a2dc4afdb8")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -3406,7 +3406,7 @@
 			(uuid "4745dad5-3f38-4abc-963f-7de08a84bb19")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -3429,7 +3429,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "0f65b2b2-3de9-533b-a93f-3b67abd6b576")
-		(at 237.771 138.941 60)
+		(at 163.771 167.441 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D22"
@@ -3711,14 +3711,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "f7e79c95-521e-4562-bdc5-eb098536790a")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -3740,7 +3740,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "0f9bc870-4135-52d9-9adc-4f48f51e77a3")
-		(at 214.856 160.94 -44)
+		(at 140.856 189.44 -44)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K28"
@@ -4383,7 +4383,7 @@
 			(uuid "cfd3c0dc-5bce-4f6a-8d9e-15046def5e41")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54 333)
+			(at -7.085 -2.54 316)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -4391,7 +4391,7 @@
 			(uuid "2a374057-65bf-4442-b7ef-37d8b7e6826c")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.079999 333)
+			(at 5.842 -5.079999 316)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -4414,7 +4414,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "1113d2d7-002d-54ef-9e31-c3de28e6116e")
-		(at 330.555 125.084 -60)
+		(at 256.555 153.584 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D45"
@@ -4696,14 +4696,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "992196b1-8be2-482e-a69c-9955924006c8")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -4725,7 +4725,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "1317338a-daad-5633-8822-1f59929db6ca")
-		(at 192.426 111.779 -30)
+		(at 118.426 140.279 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K19"
@@ -5368,7 +5368,7 @@
 			(uuid "3d9928a5-38e8-4873-8af6-7ee5d06a5607")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -5376,7 +5376,7 @@
 			(uuid "d553aaba-829c-4088-8270-e88d1f40ba1e")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -5399,7 +5399,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "16f88164-6201-5e25-b612-bd964976784f")
-		(at 257.018 113.103 60)
+		(at 183.018 141.603 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D11"
@@ -5681,14 +5681,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "9412e476-2b66-429b-a99e-2f93f2b1c9ae")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -5710,7 +5710,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "181af870-5487-54d0-a9de-649df639f8a9")
-		(at 328.06 135.762 -60)
+		(at 254.06 164.262 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D50"
@@ -5992,7 +5992,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -6000,7 +6000,7 @@
 			(uuid "8835ade3-8955-423c-91dd-d29e9456f3e3")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -6022,7 +6022,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "1ac2398b-8882-5618-90f6-0d7e1468c98c")
-		(at 221.001 62.2861 -30)
+		(at 147.001 90.7861 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K1"
@@ -6665,7 +6665,7 @@
 			(uuid "69580901-9f34-4d5e-88c7-360e2bd7a943")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -6673,7 +6673,7 @@
 			(uuid "d5889d79-68a2-4143-b1d8-398b60189300")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -6693,10 +6693,66 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_2.2mm"
+		(layer "F.Cu")
+		(uuid "1bef0a2b-d23e-4a84-b89f-5716ca9cf32a")
+		(at 272 216.5)
+		(property "Reference" "MH13"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "08922efa-3359-4db1-b025-d1dfc978ed09")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "9d7258e0-a15f-4c5a-80af-f8e04712e4fd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "24d33daa-fb25-4091-bbc1-2205a3a2bc4b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4b289517-53a3-44d0-9f07-8af5fd92e112")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "96fbd0f6-b650-41d0-8af9-c292c5ddc21c")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "2059e396-d0e7-54d8-a9ce-201f7f6dfc7d")
-		(at 339.308 147.744 -60)
+		(at 265.308 176.244 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D55"
@@ -6978,7 +7034,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -6986,7 +7042,7 @@
 			(uuid "ff991ec2-ec37-4b7f-9de8-4459f4ae0d78")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -7008,7 +7064,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "2275d2e1-8d29-54d1-959c-93a56ad19a5c")
-		(at 394.792 135.615 30)
+		(at 320.792 164.115 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K55"
@@ -7651,7 +7707,7 @@
 			(uuid "b1bef2c2-878d-45a5-b6c7-d69d794e6f6a")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -7659,7 +7715,7 @@
 			(uuid "30a661aa-8b2e-4b20-88a7-bc7b171afa00")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -7682,7 +7738,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "22e82da1-1fc2-5fb9-805a-876fd9c0ddc2")
-		(at 192.597 73.3829 -30)
+		(at 118.597 101.8829 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K8"
@@ -8325,7 +8381,7 @@
 			(uuid "9a4f7d9f-7f7f-4489-b1ee-77ba265ceaf1")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -8333,7 +8389,7 @@
 			(uuid "04cc5f21-04a3-47dc-b610-3e20a557e4f9")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -8356,7 +8412,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "29c6f11e-215e-5b11-b412-1c1e757c2ea4")
-		(at 374.374 95.2821 30)
+		(at 300.374 123.7821 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K42"
@@ -8999,7 +9055,7 @@
 			(uuid "ebcb2803-5918-4631-b8ce-f6cad90fd368")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -9007,7 +9063,7 @@
 			(uuid "6ec11e10-058d-4cf9-a7f8-f5c096b89bfc")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -9030,7 +9086,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "2c83f4dd-33be-59d4-8de7-729038fa1c46")
-		(at 223.041 134.953 -30)
+		(at 149.041 163.453 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K22"
@@ -9673,7 +9729,7 @@
 			(uuid "f067e732-c7c8-4456-b412-02074be1a0b4")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -9681,7 +9737,7 @@
 			(uuid "9c212411-26f7-4b23-9646-3de6ac81b79e")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -9704,7 +9760,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "2eeea83e-70e0-5ce2-a906-5e1d2623bfa2")
-		(at 265.771 90.4431 60)
+		(at 191.771 118.9431 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D1"
@@ -9986,14 +10042,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "96c568a0-d0c0-4b2a-b452-7dce0c66fdc7")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -10015,7 +10071,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "3359f7e4-f31d-5fdc-bba8-20f438a341b9")
-		(at 327.308 126.959 -60)
+		(at 253.308 155.459 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D46"
@@ -10297,14 +10353,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "c04f521a-b789-439f-a4e4-c89579addc7e")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -10326,7 +10382,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "35eada2e-478b-5c46-8471-f9370f398555")
-		(at 260.266 114.978 60)
+		(at 186.266 143.478 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D12"
@@ -10608,14 +10664,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "5a2436f4-3025-4cdd-8403-3e363ba45a0e")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -10637,7 +10693,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "371eb799-bb6c-50fc-a637-99d2cc12e820")
-		(at 360.258 108.932 30)
+		(at 286.258 137.432 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K44"
@@ -11280,7 +11336,7 @@
 			(uuid "60bbc34a-7e7e-4a64-bab3-a38922137df1")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -11288,7 +11344,7 @@
 			(uuid "5707f9fd-524e-4e1f-920b-498af658dcea")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -11311,7 +11367,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "3818c96f-62ae-50cb-a34b-d597dab00600")
-		(at 395.463 55.6095 30)
+		(at 321.463 84.1095 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K35"
@@ -11954,7 +12010,7 @@
 			(uuid "47fafaed-bc0e-46b4-9a2e-7ed5580aca26")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -11962,7 +12018,7 @@
 			(uuid "7ab45f40-2ed5-4217-b7f5-30d81560723f")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -11985,7 +12041,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "3eb5535a-86e0-5adf-a4ee-db0b1c2e62af")
-		(at 276.163 202)
+		(at 229 181)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D59"
@@ -12297,7 +12353,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "3f1cb311-a2c2-53e0-b5f7-2fb063a39565")
-		(at 171.337 72.1076 -30)
+		(at 97.337 100.6076 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K12"
@@ -12940,7 +12996,7 @@
 			(uuid "eeb00504-9ebd-440a-b4a5-227155ff3bd7")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -12948,7 +13004,7 @@
 			(uuid "ea1befbf-7f29-419a-8327-aa16d9427de7")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -12971,7 +13027,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "3f3e9ec4-e21b-5556-82fa-dbb38b5e7f55")
-		(at 265.018 99.2463 60)
+		(at 191.018 127.7463 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D5"
@@ -13253,14 +13309,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "44db6cb3-f2a6-4232-98d3-640609df6013")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -13282,7 +13338,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "4ab11fb5-5e2a-5875-a089-d02eee589b99")
-		(at 312.06 108.05 -60)
+		(at 238.06 136.55 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D38"
@@ -13564,14 +13620,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "082efcfa-fe66-44c1-96d9-00d053df6dbb")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -13593,7 +13649,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "4b055eb2-f0f6-5643-a9be-394839c21885")
-		(at 308.06 101.121 -60)
+		(at 234.06 129.621 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D35"
@@ -13875,14 +13931,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "26d9b735-6b47-486f-b069-b7b71e72b77d")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -13904,7 +13960,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "4e703ebc-5de6-58e4-80f4-d48d12df006a")
-		(at 304.06 94.1931 -60)
+		(at 230.06 122.6931 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D32"
@@ -14186,14 +14242,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "671c606d-189d-400a-8921-0e5740d60be1")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -14212,10 +14268,66 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_2.2mm"
+		(layer "F.Cu")
+		(uuid "53cc5b23-2a39-4055-90ac-0067706dd2cc")
+		(at 79.33 75.5)
+		(property "Reference" "MH6"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "4faf0265-9237-4877-baaa-83cb0b59d783")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "21216ae0-28c2-4dd2-94f1-872d20c32e63")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "395bcddf-c734-4850-9f1c-0ba3690e6ef4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4c2c1dc4-7672-4a56-b974-173be45c2c81")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "497b28c7-db68-4b8a-92d2-35381d7a31ee")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "54bc42d4-6ce8-534d-8778-b5d7656cafb2")
-		(at 198.95 147.264 -37)
+		(at 124.95 175.764 -37)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K27"
@@ -14858,7 +14970,7 @@
 			(uuid "16d2eb3e-d386-499a-a2fa-136d063a24c5")
 		)
 		(pad "1" smd roundrect
-			(at -7.085001 -2.54 346)
+			(at -7.085001 -2.54 323)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -14866,7 +14978,7 @@
 			(uuid "18cb7f23-e8e0-431f-a6b3-e97ee3556051")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08 346)
+			(at 5.842 -5.08 323)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -14889,7 +15001,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "5ab77cb4-8042-5613-91c4-22a48e18a26f")
-		(at 311.308 99.2463 -60)
+		(at 237.308 127.7463 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D34"
@@ -15171,14 +15283,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "e34c82db-11c4-4362-8456-f73c554cdedd")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -15200,7 +15312,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "5b33bbf9-7c97-50da-b8fc-356c44d1f156")
-		(at 145.314 79.0804 -30)
+		(at 71.314 107.5804 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K17"
@@ -15843,7 +15955,7 @@
 			(uuid "27d48502-8eb1-4be0-bfec-9eee0c090074")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -15851,7 +15963,7 @@
 			(uuid "9224e099-9363-4262-bd4b-e2959290eb7d")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -15874,7 +15986,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "5b54e344-a89e-530a-b899-34158539f358")
-		(at 232.565 118.457 -30)
+		(at 158.565 146.957 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K16"
@@ -16517,7 +16629,7 @@
 			(uuid "6200057c-d809-4c00-bf6e-8b0129338059")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -16525,7 +16637,7 @@
 			(uuid "903cfaae-3afa-4ff3-84e0-8a694a574e98")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -16548,7 +16660,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "5c039eed-c095-5aa5-b4ac-f0d069c29890")
-		(at 252.266 128.834 60)
+		(at 178.266 157.334 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D18"
@@ -16830,14 +16942,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "17ecc52d-3f48-4242-aeb8-70eeb368be80")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -16859,7 +16971,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "5d3f64ce-0ac2-5e6e-aa12-9834284702c8")
-		(at 383.728 73.3834 30)
+		(at 309.728 101.8834 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K37"
@@ -17502,7 +17614,7 @@
 			(uuid "1fc6a9b7-096c-4e44-bf7c-d79148a93632")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -17510,7 +17622,7 @@
 			(uuid "585cc53f-c3ae-4986-9f33-9b060aa1e21f")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -17533,7 +17645,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "5fe6fe26-8b78-5877-a61a-c7aa2bc9d0dc")
-		(at 341.208 75.9364 30)
+		(at 267.208 104.4364 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K32"
@@ -18176,7 +18288,7 @@
 			(uuid "c938ff11-7f0d-41e1-9f7d-824a8e6ff6e6")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -18184,7 +18296,7 @@
 			(uuid "ddd3b70b-3265-4725-8f45-77baeafeb76f")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -18207,7 +18319,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "613de932-0fe9-539c-8b54-184395db73a6")
-		(at 353.284 134.954 30)
+		(at 279.284 163.454 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K51"
@@ -18850,7 +18962,7 @@
 			(uuid "19d24c53-65d4-4b8f-9bb8-1d2382d0617c")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -18858,7 +18970,7 @@
 			(uuid "6ddb7b57-c1bf-443c-8d5c-c095eb46d185")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -18881,7 +18993,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "61694064-43a8-53d2-9cda-7d2725314940")
-		(at 374.203 56.8864 30)
+		(at 300.203 85.3864 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K31"
@@ -19524,7 +19636,7 @@
 			(uuid "847043bf-dfdf-4a1a-a043-64703929b2b9")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -19532,7 +19644,7 @@
 			(uuid "143ad856-c049-448e-975e-88282ac9d8cd")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -19555,7 +19667,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "6192963c-b0ed-52ca-a7fa-59cc52d403a5")
-		(at 256.266 121.906 60)
+		(at 182.266 150.406 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D15"
@@ -19837,14 +19949,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "eb651395-1f5f-46d7-9846-cb83b2c4ab0c")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -19866,7 +19978,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "65a5c14f-d3e6-59b4-a8b6-bac4e3e8858d")
-		(at 361.47 160.94 44)
+		(at 287.47 189.44 44)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K57"
@@ -20509,7 +20621,7 @@
 			(uuid "cfb7d13e-8953-4282-ae12-33fd4f212d5b")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.540001)
+			(at -7.085 -2.540001 44)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -20517,7 +20629,7 @@
 			(uuid "cea0c83a-9dc4-46ea-bacd-ada97ddabf83")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.079999)
+			(at 5.842 -5.079999 44)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -20540,7 +20652,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "65f22cd4-218e-5952-ae39-f70d26ce57ec")
-		(at 350.732 92.4334 30)
+		(at 276.732 120.9334 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K38"
@@ -21183,7 +21295,7 @@
 			(uuid "82009878-0692-4c46-9c5b-d3e56436cb36")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -21191,7 +21303,7 @@
 			(uuid "4757b514-d1f8-4158-9f23-c4702fcffbed")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -21214,7 +21326,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "6a2d77fd-21a8-54b3-83f6-e808d1acb968")
-		(at 248.266 135.762 60)
+		(at 174.266 164.262 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D21"
@@ -21496,14 +21608,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "1f7091a3-9598-44ef-bee8-2fee3812d201")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -21525,7 +21637,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "6b00c9f6-b007-50e2-8478-65aa6eb19146")
-		(at 288.163 186.1)
+		(at 214.163 214.6)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K63"
@@ -22199,7 +22311,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "6b4eaf44-37c0-5097-b3d7-bfa4b2a92b61")
-		(at 404.988 72.1081 30)
+		(at 330.988 100.6081 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K41"
@@ -22842,7 +22954,7 @@
 			(uuid "ebe65871-2fcf-455c-bfbd-9f0f9c1ec223")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -22850,7 +22962,7 @@
 			(uuid "afb31218-0f46-4d01-80b2-f2f445ebba6a")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -22873,7 +22985,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "6b79b2b7-42d7-52d3-b702-1c6f78b6accc")
-		(at 355.324 62.2866 30)
+		(at 281.324 90.7866 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K30"
@@ -23516,7 +23628,7 @@
 			(uuid "2368c572-3da2-47a5-bf61-2351dc518a5f")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -23524,7 +23636,7 @@
 			(uuid "ca0cab3f-0d0e-4af4-bca4-61577d4c0ee6")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -23544,10 +23656,66 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_2.2mm"
+		(layer "F.Cu")
+		(uuid "6c891a7f-fc20-4452-aede-51c3278e6354")
+		(at 156.33 216.5)
+		(property "Reference" "MH14"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "ec452070-73d9-4089-9bf5-6b8f41aebb0c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "935b2e52-b652-4bb6-87eb-2a1962dba26b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f83dd2d0-3abe-4993-84bb-3df7ad070c39")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "49fac04c-6490-497d-8101-25d83bb69811")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "6fa10d64-025a-4158-a01a-b68c9fc7a30c")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "6e452600-340e-5d6a-ad5d-555ab65f4247")
-		(at 152.287 105.103 -30)
+		(at 78.287 133.603 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K24"
@@ -24190,7 +24358,7 @@
 			(uuid "d92d6c99-2bbf-4bda-aa27-8cb0ffeb6ba7")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -24198,7 +24366,7 @@
 			(uuid "412f1f0d-ee9d-40e3-b00f-2c87745d7a68")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -24221,7 +24389,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "72255918-8da8-5a10-806b-78f2b998595d")
-		(at 393.253 89.882 30)
+		(at 319.253 118.382 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K43"
@@ -24864,7 +25032,7 @@
 			(uuid "734f8f78-a8c6-4fe6-b67a-e5cb567b6711")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -24872,7 +25040,7 @@
 			(uuid "1530b164-bd76-43d6-9c92-05389014c6aa")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -24895,7 +25063,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "7342be9b-a6b1-5988-83bc-3cb603bfca83")
-		(at 332.06 142.691 -60)
+		(at 258.06 171.191 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D53"
@@ -25177,7 +25345,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -25185,7 +25353,7 @@
 			(uuid "6520848e-6db1-4f41-bd2e-449414f492c6")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -25207,7 +25375,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "739532cf-9155-5d08-9d50-8058f9fe2f4d")
-		(at 180.862 55.609 -30)
+		(at 106.862 84.109 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K6"
@@ -25850,7 +26018,7 @@
 			(uuid "95e84fb9-fc7a-4ad3-a920-63b99fed81c9")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -25858,7 +26026,7 @@
 			(uuid "a5aea051-c1aa-4dbf-8ed0-fe31f4be48e3")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -25881,7 +26049,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "742349f7-078b-50be-92f4-d177820ba7ed")
-		(at 229.771 152.797 60)
+		(at 155.771 181.297 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D28"
@@ -26163,14 +26331,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "8d065df7-03f8-4237-bb0f-60d646a01255")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -26192,7 +26360,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "75746fdb-a1ac-584a-b4f9-d345f644e689")
-		(at 251.615 85.4609 -30)
+		(at 177.615 113.9609 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K4"
@@ -26835,7 +27003,7 @@
 			(uuid "46398e72-4f1a-4ddb-b107-4a624641f9a8")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -26843,7 +27011,7 @@
 			(uuid "df34c542-f75d-44ca-a7a0-40b5b5049c1f")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -26866,7 +27034,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "7818a801-e9c5-5fa3-9a9e-59d1eff9fd0d")
-		(at 241.771 132.012 60)
+		(at 167.771 160.512 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D19"
@@ -27148,14 +27316,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "82fa257b-a152-49ff-a5f6-3079620888aa")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -27177,7 +27345,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "7983f8c0-c4a4-522d-8734-20bfc657aa68")
-		(at 421.486 62.5831 30)
+		(at 347.486 91.0831 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K40"
@@ -27820,7 +27988,7 @@
 			(uuid "71069477-dba7-4ee0-98a8-207d224dc76d")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -27828,7 +27996,7 @@
 			(uuid "b3d5b60b-2a1b-4dda-b61d-5063d5e469b5")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -27851,7 +28019,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "7a46bb0b-4bb3-5a18-9076-3f8d1dd2219f")
-		(at 173.547 106.378 -30)
+		(at 99.547 134.878 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K20"
@@ -28494,7 +28662,7 @@
 			(uuid "702d301c-4a49-41fb-9f10-1c03699aada1")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -28502,7 +28670,7 @@
 			(uuid "8f14ecef-15fa-47e0-8ac9-261611b995bb")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -28525,7 +28693,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "7b7f8944-6047-5da8-b1eb-617078b9d942")
-		(at 249.018 126.959 60)
+		(at 175.018 155.459 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D17"
@@ -28807,14 +28975,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "9859bda1-45f6-4e16-aa3f-0894ae60b91a")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -28833,10 +29001,66 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_2.2mm"
+		(layer "F.Cu")
+		(uuid "7b809d5e-3f2f-43ee-9837-fbd1937930cd")
+		(at 197 210)
+		(property "Reference" "MH12"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "7a8dd65d-ba01-4ba3-add8-843c2394fec8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "167f014b-0955-4d65-bee0-c6b0a0bc23f9")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d753a242-cf19-4ff0-a9ae-903f488232a7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "935b43ba-7236-42fb-9a61-055349cf72c1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "a328b1ab-7078-493c-8aad-a2d631778881")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "822cd39c-e87d-5a6c-ae61-eaa5e69b3c40")
-		(at 314.555 97.3713 -60)
+		(at 240.555 125.8713 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D33"
@@ -29118,14 +29342,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "a20f3277-4a35-4945-bbe2-947b9404139b")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -29147,7 +29371,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "85785520-ce28-51ea-b144-da92a2a0bc22")
-		(at 165.036 126.09 -30)
+		(at 91.036 154.59 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K25"
@@ -29790,7 +30014,7 @@
 			(uuid "037c4764-1d70-4608-a122-a161fc4fd2af")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -29798,7 +30022,7 @@
 			(uuid "59e129ea-0ade-4fab-852a-dd95f6d0270f")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -29821,7 +30045,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "85fbacaf-c988-5daf-80ff-227e3aeb8647")
-		(at 237.018 147.744 60)
+		(at 163.018 176.244 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D26"
@@ -30103,14 +30327,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "24a9cf56-a21d-43e2-bc62-38289978041b")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -30132,7 +30356,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "8749403d-9720-5e5e-b928-86fad1b480ec")
-		(at 253.771 111.228 60)
+		(at 179.771 139.728 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D10"
@@ -30414,14 +30638,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "f0797233-60ba-43e6-844a-dc49616a5429")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -30443,7 +30667,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "885ec978-f97b-5136-aed7-bbbe9815f297")
-		(at 288.163 167.05)
+		(at 214.163 195.55)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K61"
@@ -31117,7 +31341,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "8a87b4fe-3365-56d7-b753-c8e5952c10ac")
-		(at 288.163 148)
+		(at 214.163 176.5)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K59"
@@ -31791,7 +32015,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "8af43233-05cc-5fc0-b301-72e5ecc97d7e")
-		(at 261.771 97.3713 60)
+		(at 187.771 125.8713 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D4"
@@ -32073,14 +32297,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "f05f5339-6616-40a8-808f-b019f34a0d05")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -32102,7 +32326,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "8dce6347-6501-58c9-bf85-dd799bd9bddc")
-		(at 320.06 121.906 -60)
+		(at 246.06 150.406 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D44"
@@ -32384,14 +32608,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "70edc440-4d00-4eb1-a61a-7e9231ca07c8")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -32410,30 +32634,27 @@
 			)
 		)
 	)
-	(footprint "PMW3360DM-T2QU:PMW3360"
+	(footprint "MountingHole:MountingHole_2.2mm"
 		(layer "F.Cu")
-		(uuid "8dede951-4816-5f55-b940-70a5a83a541e")
-		(at 288.163 116)
-		(descr "<b>PMW3360</b><br>")
-		(property "Reference" "U2"
-			(at 0 -3 0)
-			(layer "F.Fab")
-			(uuid "0c84c72a-20ca-5c3e-b836-ec844e5ed957")
+		(uuid "8f76b290-6560-42dd-94b3-751a1fab5cfb")
+		(at 231.33 210)
+		(property "Reference" "MH11"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "61a1f6ce-045d-4a54-a197-4cd23292874a")
 			(effects
 				(font
-					(size 1 1)
-					(thickness 0.15)
+					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "PMW3360DM-T2QU + LM19-LSI module reference"
-			(at 0 3 0)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "7114914a-bb24-5b13-b8a3-227f524c7165")
+			(uuid "2bc64908-8aff-4c63-b14b-a6e2f2ff67fe")
 			(effects
 				(font
-					(size 1 1)
-					(thickness 0.15)
+					(size 1.27 1.27)
 				)
 			)
 		)
@@ -32441,7 +32662,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "1e6ccd48-4229-4e5e-8b54-00171361e037")
+			(uuid "73fb7f10-07ad-4772-a4a7-e17c4babac10")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -32452,396 +32673,27 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "b02be296-d658-45c3-9017-a68c0f139961")
+			(uuid "64d2b75b-ce03-47e5-aa84-612519b9e3c9")
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(path "/d5e0f4b6-0f23-59ee-873f-7b0000000002")
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -4.55 -8.1)
-			(end -4.55 8.1)
-			(stroke
-				(width 0.2)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1301bec3-63c4-4058-bde6-40282b529378")
-		)
-		(fp_line
-			(start -4.55 8.1)
-			(end 4.55 8.1)
-			(stroke
-				(width 0.2)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2ddc3ada-f2da-4570-aabf-2161f2bbe42d")
-		)
-		(fp_line
-			(start 4.55 -8.1)
-			(end -4.55 -8.1)
-			(stroke
-				(width 0.2)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "aea4444d-94c0-4f65-9da0-9fa3cc7b25ba")
-		)
-		(fp_line
-			(start 4.55 8.1)
-			(end 4.55 -8.1)
-			(stroke
-				(width 0.2)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "76ca7156-0a6a-4a7b-8b01-a6de45d6a042")
-		)
-		(fp_circle
-			(center -6.313 -7.904)
-			(end -5.894313 -7.904)
-			(stroke
-				(width 0.2)
-				(type solid)
-			)
-			(fill no)
-			(layer "Dwgs.User")
-			(uuid "5fc2088b-fbaf-4107-8be4-f1bfbfe635ce")
-		)
-		(fp_line
-			(start -4.445 -7.9375)
-			(end 4.445 -7.9375)
-			(stroke
-				(width 0.01)
-				(type solid)
-			)
-			(layer "Edge.Cuts")
-			(uuid "06f9e8e7-7a95-4130-80c8-ff74a2a994a8")
-		)
-		(fp_line
-			(start -4.445 7.9375)
-			(end -4.445 -7.9375)
-			(stroke
-				(width 0.01)
-				(type solid)
-			)
-			(layer "Edge.Cuts")
-			(uuid "4962a8f4-46a6-48b5-979f-3c49020174a9")
-		)
-		(fp_line
-			(start 4.445 -7.9375)
-			(end 4.445 7.9375)
-			(stroke
-				(width 0.01)
-				(type solid)
-			)
-			(layer "Edge.Cuts")
-			(uuid "e02770c1-66e9-449a-8203-5db1c441d0da")
-		)
-		(fp_line
-			(start 4.445 7.9375)
-			(end -4.445 7.9375)
-			(stroke
-				(width 0.01)
-				(type solid)
-			)
-			(layer "Edge.Cuts")
-			(uuid "b05823e1-f071-42ac-9366-e019facf23b0")
-		)
-		(fp_line
-			(start -6.2 -8.3)
-			(end 6.2 -8.3)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c1000001-0000-4000-8000-000000000001")
-		)
-		(fp_line
-			(start -6.2 8.3)
-			(end -6.2 -8.3)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c1000001-0000-4000-8000-000000000004")
-		)
-		(fp_line
-			(start 6.2 -8.3)
-			(end 6.2 8.3)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c1000001-0000-4000-8000-000000000002")
-		)
-		(fp_line
-			(start 6.2 8.3)
-			(end -6.2 8.3)
-			(stroke
-				(width 0.05)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "c1000001-0000-4000-8000-000000000003")
-		)
-		(fp_line
-			(start -4.55 -8.1)
-			(end 4.55 -8.1)
-			(stroke
-				(width 0.2)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "5c55299f-3880-44f4-89d1-f7d9a93460e1")
-		)
-		(fp_line
-			(start -4.55 8.1)
-			(end -4.55 -8.1)
-			(stroke
-				(width 0.2)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "3bb5d906-2560-44aa-a36e-0d1e596c8867")
-		)
-		(fp_line
-			(start 4.55 -8.1)
-			(end 4.55 8.1)
-			(stroke
-				(width 0.2)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "ede043bb-2bc6-4357-9a82-fae77aa45018")
-		)
-		(fp_line
-			(start 4.55 8.1)
-			(end -4.55 8.1)
-			(stroke
-				(width 0.2)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "cdcf9fd6-fadf-4fcb-8176-d3cc8ea75cd1")
-		)
-		(pad "1" thru_hole circle
-			(at -5.35 -6.675)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "a8a26793-168c-4196-850f-e0dd2a955e5c")
-		)
-		(pad "2" thru_hole circle
-			(at -5.35 -4.895)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "dfbfe0b1-9d59-4935-ac89-a7b5d57f9e3d")
-		)
-		(pad "3" thru_hole circle
-			(at -5.35 -3.115)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "5a942970-5e11-4fed-beb0-a95d123cd19d")
-		)
-		(pad "4" thru_hole circle
-			(at -5.35 -1.335)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "c044e043-64b6-486b-9c09-bd1f53d7a6a8")
-		)
-		(pad "5" thru_hole circle
-			(at -5.35 0.445)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "4d9ba722-6cce-4b1e-aa7e-4c4d29de89cf")
-		)
-		(pad "6" thru_hole circle
-			(at -5.35 2.225)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "d5ed741d-a06e-4fa3-9846-9c5afc781cc0")
-		)
-		(pad "7" thru_hole circle
-			(at -5.35 4.005)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "61fd7408-8a5d-4324-8896-e33eaf6941c8")
-		)
-		(pad "8" thru_hole circle
-			(at -5.35 5.785)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "1e2a867e-626f-48b1-8bd5-91314227017b")
-		)
-		(pad "9" thru_hole circle
-			(at 5.35 6.675)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "c66afae0-2062-4548-be69-1653331a50a6")
-		)
-		(pad "10" thru_hole circle
-			(at 5.35 4.895)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "b9567bb3-0519-43db-ab6b-93178058c0fb")
-		)
-		(pad "11" thru_hole circle
-			(at 5.35 3.115)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "f903fcd1-4b89-4687-b530-150f34d966fb")
-		)
-		(pad "12" thru_hole circle
-			(at 5.35 1.335)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "df7c9be1-75b7-4cd9-8e6a-be3e97c0768f")
-		)
-		(pad "13" thru_hole circle
-			(at 5.35 -0.445)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "4dd7a0ab-c801-4209-bb75-d577f6b0d076")
-		)
-		(pad "14" thru_hole circle
-			(at 5.35 -2.225)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "b6d86ebc-eed2-40ad-bbda-b22df1e62c5b")
-		)
-		(pad "15" thru_hole circle
-			(at 5.35 -4.005)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "676d96de-e393-4f57-a8b8-f2a31cc50fc9")
-		)
-		(pad "16" thru_hole circle
-			(at 5.35 -5.785)
-			(size 1.3 1.3)
-			(drill 0.7)
-			(layers "*.Cu" "*.Mask")
-			(remove_unused_layers no)
-			(solder_mask_margin 0.102)
-			(uuid "20e9f654-4a23-4290-ad60-eb04dd422b88")
-		)
-		(zone
-			(layer "F.Cu")
-			(uuid "2a0f221e-f15d-4b85-a8b2-62508fcce961")
-			(hatch full 0.508)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.127)
-			(keepout
-				(tracks not_allowed)
-				(vias not_allowed)
-				(pads not_allowed)
-				(copperpour not_allowed)
-				(footprints allowed)
-			)
-			(placement
-				(enabled no)
-				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.508)
-				(thermal_bridge_width 0.508)
-				(island_removal_mode 0)
-			)
-			(polygon
-				(pts
-					(xy -4.445 -7.9375) (xy 4.445 -7.9375) (xy 4.445 7.9375) (xy -4.445 7.9375)
-				)
-			)
-		)
-		(zone
-			(layer "B.Cu")
-			(uuid "3fc184c7-7d19-40e7-8f50-d118cbacf33a")
-			(hatch full 0.508)
-			(connect_pads
-				(clearance 0)
-			)
-			(min_thickness 0.127)
-			(keepout
-				(tracks not_allowed)
-				(vias not_allowed)
-				(pads not_allowed)
-				(copperpour not_allowed)
-				(footprints allowed)
-			)
-			(placement
-				(enabled no)
-				(sheetname "")
-			)
-			(fill
-				(thermal_gap 0.508)
-				(thermal_bridge_width 0.508)
-				(island_removal_mode 0)
-			)
-			(polygon
-				(pts
-					(xy -4.445 -7.9375) (xy 4.445 -7.9375) (xy 4.445 7.9375) (xy -4.445 7.9375)
-				)
-			)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "754ce481-7207-42a3-ae31-0921f79346cb")
 		)
 		(embedded_fonts no)
 	)
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "90601e1d-b1a4-57e9-a47c-75f510242d32")
-		(at 241.018 140.816 60)
+		(at 167.018 169.316 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D23"
@@ -33123,14 +32975,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "2b5f8aab-39f2-4281-8658-ddca91102c5b")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -33149,66 +33001,10 @@
 			)
 		)
 	)
-	(footprint "MountingHole:MountingHole_2.2mm"
-		(layer "F.Cu")
-		(uuid "91070c6a-7d43-46ae-b60b-c8f5d6a63f1b")
-		(at 310.68 129)
-		(property "Reference" "MH3"
-			(at 0 0 0)
-			(layer "F.SilkS")
-			(uuid "192cb634-05fb-46b9-b010-f8ad74c4a9e5")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MountingHole_2.2mm"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(uuid "9627d548-2cc5-4c7b-a162-15c347a77a9a")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "f8e2761d-8cc2-4135-8591-8273256f082b")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "ec60d758-e029-4230-b918-99a0759540dd")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(duplicate_pad_numbers_are_jumpers no)
-		(pad "" np_thru_hole circle
-			(at 0 0)
-			(size 3.2 3.2)
-			(drill 2.2)
-			(layers "*.Mask")
-			(uuid "8f50ec77-da8d-434b-9b70-1642560db50e")
-		)
-		(embedded_fonts no)
-	)
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "921aa340-dfb2-5ddc-8fd9-b452fd8fd841")
-		(at 154.839 62.5826 -30)
+		(at 80.839 91.0826 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K11"
@@ -33851,7 +33647,7 @@
 			(uuid "e8be65b0-977b-4de8-bed4-702105b3fdfb")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -33859,7 +33655,7 @@
 			(uuid "e7cbf602-a6a8-4ed8-a9b9-7322d1d0a5d5")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -33882,7 +33678,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "93a91467-03e9-5257-8796-a56b49554853")
-		(at 272.266 94.1931 60)
+		(at 198.266 122.6931 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D3"
@@ -34164,14 +33960,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "dbdfb46b-2e4a-47b6-8a83-0d1c63a4f9fc")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -34190,10 +33986,66 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_2.2mm"
+		(layer "F.Cu")
+		(uuid "97580251-c8f0-4c40-bdb8-9c43ca0097be")
+		(at 66.83 135.5)
+		(property "Reference" "MH10"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "f96eed34-fb69-45fe-af61-0cd9784a210b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "5c14a45b-da31-4071-ba17-769e804ec305")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "c4d068db-d15f-40ee-9e72-944a31a5f7de")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d5b6f36b-4522-4775-9625-c75fb2b67e9e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "51de1afb-ad07-4d56-a2a4-487bf0dad72b")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "97af00d5-3053-5094-899f-0dca93c2c02d")
-		(at 323.308 120.031 -60)
+		(at 249.308 148.531 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D43"
@@ -34475,14 +34327,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "bfcb9d1a-6f57-4efb-8f41-b895d2a4a9ff")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -34504,7 +34356,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "9a3f8897-6e90-5478-89a0-ed6c275d4410")
-		(at 264.266 108.05 60)
+		(at 190.266 136.55 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D9"
@@ -34786,14 +34638,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "d67840b1-1bf9-4cd7-88e7-8ccf95d33364")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -34815,7 +34667,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "9bc0fafc-1a65-57c6-896a-fa61b36d4fc3")
-		(at 377.376 147.264 37)
+		(at 303.376 175.764 37)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K56"
@@ -35458,7 +35310,7 @@
 			(uuid "e3a58b80-2ad1-42d4-93b2-c5036a2366af")
 		)
 		(pad "1" smd roundrect
-			(at -7.084999 -2.540001)
+			(at -7.084999 -2.540001 37)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -35466,7 +35318,7 @@
 			(uuid "98925db0-e16f-46fd-9c3a-7e2deb9f3c22")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 37)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -35489,7 +35341,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "9c6204ec-aded-57de-a470-ca308e9f7973")
-		(at 326.555 118.156 -60)
+		(at 252.555 146.656 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D42"
@@ -35771,14 +35623,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "913cba69-1fd3-4dab-a245-e2a509f8cf72")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -35800,7 +35652,7 @@
 	(footprint "Keebio-Parts:R_0603"
 		(layer "F.Cu")
 		(uuid "9d451d10-fe92-594c-87bd-6a57b8904826")
-		(at 283 134)
+		(at 190.75 180)
 		(descr "SMT, 1608, 0603")
 		(tags "SMT, 1608, 0603")
 		(property "Reference" "R1"
@@ -35920,7 +35772,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "9dca539f-2e18-5898-8718-1756b129f6b7")
-		(at 440.536 95.5787 30)
+		(at 366.536 124.0787 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K52"
@@ -36563,7 +36415,7 @@
 			(uuid "96ed6322-66b2-4c3f-b864-3a63aae4119d")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -36571,7 +36423,7 @@
 			(uuid "0682e34b-2d19-464b-8213-ad969d91f7dd")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -36594,7 +36446,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "9f410378-ee6c-5a7e-8487-2fd535bc01e3")
-		(at 315.308 106.175 -60)
+		(at 241.308 134.675 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D37"
@@ -36876,14 +36728,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "c884b42d-c54f-4277-bc82-2636ff838979")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -36905,7 +36757,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "a0d329c9-2c03-5073-aaf5-6dc642802167")
-		(at 319.308 113.103 -60)
+		(at 245.308 141.603 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D40"
@@ -37187,14 +37039,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "e9e0bf3b-a5ce-4079-b576-5d93da3c6542")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -37216,7 +37068,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "a40c3d70-5f58-5ff5-a105-aa86c9f8e4b7")
-		(at 249.771 118.156 60)
+		(at 175.771 146.656 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D13"
@@ -37498,14 +37350,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "6b675187-d3bd-4f27-b7da-c2f58dcc024b")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -37524,66 +37376,10 @@
 			)
 		)
 	)
-	(footprint "MountingHole:MountingHole_2.2mm"
-		(layer "F.Cu")
-		(uuid "a42af23e-f7fb-475c-896c-cb7574178480")
-		(at 265.646 129)
-		(property "Reference" "MH2"
-			(at 0 0 0)
-			(layer "F.SilkS")
-			(uuid "aecb616d-9814-4a23-843a-a17b92da66ef")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MountingHole_2.2mm"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(uuid "19bac542-8ce4-4498-8705-fc5bca3f6ad1")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "1511a55c-725e-4e50-b1e9-dd9d9deb41b0")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "0c995d3a-10c5-466c-8efb-095c39499fd2")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(duplicate_pad_numbers_are_jumpers no)
-		(pad "" np_thru_hole circle
-			(at 0 0)
-			(size 3.2 3.2)
-			(drill 2.2)
-			(layers "*.Mask")
-			(uuid "75da3718-681b-479b-9e58-7d3e2f3c8e02")
-		)
-		(embedded_fonts no)
-	)
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "a539dc9a-004a-585f-ab11-13fba51b94a3")
-		(at 334.234 101.958 30)
+		(at 260.234 130.458 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K39"
@@ -38226,7 +38022,7 @@
 			(uuid "001b4880-6f04-4552-bd33-bc34451ad5d2")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -38234,7 +38030,7 @@
 			(uuid "c958fe07-c381-4215-84e4-8897b93a442e")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -38257,7 +38053,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "a9da6d00-2cc1-53a5-b8b1-780df5ae524d")
-		(at 383.899 111.78 30)
+		(at 309.899 140.28 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K48"
@@ -38900,7 +38696,7 @@
 			(uuid "f874fed6-b0b6-4543-b5f2-7b796c502751")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -38908,7 +38704,7 @@
 			(uuid "a6e3faad-f9ac-439e-a1f4-b9bb33083e7b")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -38931,7 +38727,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "a9f2c6fc-1acd-56bc-ae4e-2333f8dcb7f6")
-		(at 240.266 149.619 60)
+		(at 166.266 178.119 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D27"
@@ -39213,14 +39009,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "81fc46fe-f90a-4fff-9589-2fcf8e4909ea")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -39242,7 +39038,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "aac4efd0-0382-54d3-b3ac-fbcd73d5bacd")
-		(at 229.134 176.583 -51)
+		(at 155.134 205.083 -51)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K29"
@@ -39885,7 +39681,7 @@
 			(uuid "3d34c62d-878f-4780-8c47-88f6c55db44d")
 		)
 		(pad "1" smd roundrect
-			(at -7.084999 -2.54 320)
+			(at -7.084999 -2.54 309)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -39893,7 +39689,7 @@
 			(uuid "1f10f464-f556-4b42-b6b5-54a10c0eb7b1")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.080001 320)
+			(at 5.842 -5.080001 309)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -39916,7 +39712,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "ac33b7ba-b3d1-5622-a34e-4ea33ed991d4")
-		(at 161.812 88.6054 -30)
+		(at 87.812 117.1054 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K18"
@@ -40559,7 +40355,7 @@
 			(uuid "5950d5e6-837c-452e-9937-aad2969c2ea4")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -40567,7 +40363,7 @@
 			(uuid "03cc5515-179e-497d-bb6e-bc14809842e9")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -40590,7 +40386,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "ac3ce614-db2b-51de-8cbb-b2ce9dcf5df2")
-		(at 402.778 106.379 30)
+		(at 328.778 134.879 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K49"
@@ -41233,7 +41029,7 @@
 			(uuid "8c58aa20-2de5-41e1-b110-3d8965f96398")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -41241,7 +41037,7 @@
 			(uuid "f7e2e652-aa64-4aa1-8261-77adeac57b8b")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -41264,7 +41060,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "adb54de9-d310-5654-932f-f4f0b8c19815")
-		(at 336.06 149.619 -60)
+		(at 262.06 178.119 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D56"
@@ -41546,7 +41342,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -41554,7 +41350,7 @@
 			(uuid "c17ff01e-2c99-4efc-ae8a-c3ed2a882614")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -41576,7 +41372,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "aecfc3b8-c143-574d-8137-991c37fa1820")
-		(at 316.06 114.978 -60)
+		(at 242.06 143.478 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D41"
@@ -41858,14 +41654,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "2c282a05-90cc-4e6e-8083-11698e1f477d")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -41887,7 +41683,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "b4311634-e810-5ecc-a8d6-dc622d90ecfa")
-		(at 183.072 89.8815 -30)
+		(at 109.072 118.3815 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K14"
@@ -42530,7 +42326,7 @@
 			(uuid "41774813-1e06-4ef1-925e-aa695fdc0ddf")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -42538,7 +42334,7 @@
 			(uuid "bc515c1f-b2d4-4494-bffc-a326123f4f7b")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -42561,7 +42357,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "b616cc42-945c-5c56-8981-38d34cb4d7d5")
-		(at 202.122 56.8859 -30)
+		(at 128.122 85.3859 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K2"
@@ -43204,7 +43000,7 @@
 			(uuid "dde7501f-45a3-4969-81e4-6f42cb538ddc")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -43212,7 +43008,7 @@
 			(uuid "df31392f-e02e-43cd-94a1-58eacb6de847")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -43235,7 +43031,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "ba0a6bd6-4e68-5465-8433-253208864f23")
-		(at 411.29 126.09 30)
+		(at 337.29 154.59 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K54"
@@ -43878,7 +43674,7 @@
 			(uuid "a5eb3509-27d8-480c-87ed-f6ea9f3668f0")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -43886,7 +43682,7 @@
 			(uuid "3c2fe589-da44-4040-a894-4686daffdf0e")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -43909,7 +43705,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "ba1cf6d7-4b94-522f-a4dc-5f3de072ce55")
-		(at 318.555 104.3 -60)
+		(at 244.555 132.8 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D36"
@@ -44191,14 +43987,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "9bc7973e-2775-434d-9667-1e3fbd3659a7")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -44220,7 +44016,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "bb813269-02f0-5e79-a970-cb36b1271e5e")
-		(at 364.849 78.7844 30)
+		(at 290.849 107.2844 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K36"
@@ -44863,7 +44659,7 @@
 			(uuid "907f434b-ec4e-4976-8fb2-cc559a107eac")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -44871,7 +44667,7 @@
 			(uuid "c268ba68-98f9-4657-bc97-93d73b9d075e")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -44894,7 +44690,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "bbd13ba7-a875-5def-97b9-3da89e52fdb4")
-		(at 335.308 140.816 -60)
+		(at 261.308 169.316 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D52"
@@ -45176,7 +44972,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -45184,7 +44980,7 @@
 			(uuid "983854e2-8684-4af2-a19b-a87802f6fc3a")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -45203,66 +44999,10 @@
 			)
 		)
 	)
-	(footprint "MountingHole:MountingHole_2.2mm"
-		(layer "F.Cu")
-		(uuid "bbf23a50-78d1-42a0-9e1e-7c1209c691d4")
-		(at 288.163 90)
-		(property "Reference" "MH1"
-			(at 0 0 0)
-			(layer "F.SilkS")
-			(uuid "48262320-5b19-42be-9af1-201900c81ac1")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MountingHole_2.2mm"
-			(at 0 0 0)
-			(layer "F.Fab")
-			(uuid "be067686-267a-48c4-836d-73940106e874")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "c3096c2e-3986-4bc6-a4fb-fe2df73bb3ca")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 0 0 0)
-			(layer "F.Fab")
-			(hide yes)
-			(uuid "8bec8d98-3aaf-4e21-b232-4d259a79cd4e")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(duplicate_pad_numbers_are_jumpers no)
-		(pad "" np_thru_hole circle
-			(at 0 0)
-			(size 3.2 3.2)
-			(drill 2.2)
-			(layers "*.Mask")
-			(uuid "0e559d72-3f7f-46f4-8fb6-eeb041bd7e4c")
-		)
-		(embedded_fonts no)
-	)
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "be0a6ca6-c5de-5f0c-9dff-76788a6843a5")
-		(at 245.018 133.887 60)
+		(at 171.018 162.387 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D20"
@@ -45544,14 +45284,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "6bf81651-2d19-44fc-b37d-f31d6fc46107")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -45573,7 +45313,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "bfc8e7e5-d5de-5bf0-8862-c7c43002d928")
-		(at 307.213 167.05)
+		(at 233.213 195.55)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K62"
@@ -46244,10 +45984,66 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_2.2mm"
+		(layer "F.Cu")
+		(uuid "c01ae04f-4864-452a-98d0-01c6fa163953")
+		(at 361.52 135.63)
+		(property "Reference" "MH9"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "c52c6169-f5e4-46a3-853e-1b8cba0b42fe")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "b7e2e969-d874-4361-97e7-51f3b03ddffa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "681cf058-92f1-4960-9959-dd379404984d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "df143fc4-00eb-476a-8893-46d5166ed167")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "4ca564d1-10e7-4476-9d57-bac15accf91a")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "c05bc9b6-94db-5892-ae02-acf8254f2189")
-		(at 206.543 125.428 -30)
+		(at 132.543 153.928 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K21"
@@ -46890,7 +46686,7 @@
 			(uuid "92642f62-6133-43b2-93f0-c5830972f889")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -46898,7 +46694,7 @@
 			(uuid "55c2ab52-a282-4511-991e-dab025c222d1")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -46921,7 +46717,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "c2221569-3151-55eb-bc14-415098538254")
-		(at 282.163 202)
+		(at 235 181)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D60"
@@ -47233,7 +47029,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "c55af829-59f9-50a3-a1b8-5feff830801b")
-		(at 343.76 118.457 30)
+		(at 269.76 146.957 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K45"
@@ -47876,7 +47672,7 @@
 			(uuid "2bd4679c-37f4-455c-8089-726890abd499")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -47884,7 +47680,7 @@
 			(uuid "a7ab8aa6-cf1e-423c-becd-778a27d29e66")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -47907,7 +47703,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "c718c5cc-2912-5f13-bdc9-3f0cdec9ce74")
-		(at 431.011 79.0809 30)
+		(at 357.011 107.5809 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K46"
@@ -48550,7 +48346,7 @@
 			(uuid "0bccb608-f083-4dc6-8f49-df42c1b22852")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -48558,7 +48354,7 @@
 			(uuid "ed974834-9b84-4c9f-a908-9bbc59d2eec0")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -48578,10 +48374,66 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_2.2mm"
+		(layer "F.Cu")
+		(uuid "c839ff84-b8d0-4bc2-bb08-17d88ec1dcc4")
+		(at 349 75.5)
+		(property "Reference" "MH5"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "9ebf8f6e-bad4-4586-ae95-fd29166e53ab")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "3b94c46e-f184-4a29-9ed6-eda60e89c312")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b482fec0-1198-4b9f-8320-9c1a6f95e3f5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "06900f83-121b-4586-98a9-0a7c188ab086")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "dcf3ca8f-07a5-414b-8991-ca1b5d5003a2")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "c854bfb8-5df0-5229-b76e-9d544fae8d5b")
-		(at 269.018 92.3181 60)
+		(at 195.018 120.8181 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D2"
@@ -48863,14 +48715,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "085808b6-c566-47bd-85f9-365f207a4723")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -48892,7 +48744,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "c9ca5687-6443-5337-8155-d51e6d0bfdad")
-		(at 411.961 46.0845 30)
+		(at 337.961 74.5845 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K34"
@@ -49535,7 +49387,7 @@
 			(uuid "275733cd-96d1-43ff-b995-c76114c167c6")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -49543,7 +49395,7 @@
 			(uuid "c1781b88-760f-43d0-a98f-93b5e2f99123")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -49563,10 +49415,66 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_2.2mm"
+		(layer "F.Cu")
+		(uuid "ca5ed448-f603-455b-9d47-1455825776c9")
+		(at 278 79.5)
+		(property "Reference" "MH7"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "cd1f0426-4412-45d0-94f7-2396aa48d252")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "d87838cd-fc9d-4911-989f-50b42ec21c8f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4c9a53d2-0829-434e-aa23-a772180723ef")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8437c6b9-86af-476c-9bf1-a5f7e0533284")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "ffaef868-bf2d-43fc-8ac9-55990cff837d")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "cb15e11e-6d6d-5cac-bed1-6c6be1359ba3")
-		(at 334.555 132.012 -60)
+		(at 260.555 160.512 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D48"
@@ -49848,14 +49756,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "809521b5-fdb2-4466-a465-5909bf7715df")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -49877,7 +49785,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "cb44db2f-93c9-557f-b262-2d59cb12df4d")
-		(at 245.771 125.084 60)
+		(at 171.771 153.584 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D16"
@@ -50159,14 +50067,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "501e421f-880e-4aaf-8612-7c26f8b45ed2")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -50188,7 +50096,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "ccf236ff-4346-55fc-8796-895b590b8c38")
-		(at 300.163 202)
+		(at 253 181)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D63"
@@ -50500,7 +50408,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "cd5455bf-2cf4-551b-8d5b-367dbdb005c8")
-		(at 201.951 95.2816 -30)
+		(at 127.951 123.7816 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K13"
@@ -51143,7 +51051,7 @@
 			(uuid "94762192-ce11-4aaf-ab97-c1ff676789df")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -51151,7 +51059,7 @@
 			(uuid "c180d40b-49f3-4fea-9c23-eb2563fa4f0c")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -51174,7 +51082,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "cd677672-573e-55ab-872d-d10ef4318b22")
-		(at 343.308 154.672 -60)
+		(at 269.308 183.172 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D58"
@@ -51456,7 +51364,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -51464,7 +51372,7 @@
 			(uuid "95e36333-3450-489d-9203-25dc16a5c401")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -51486,7 +51394,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "ce3d7dc9-e632-5bf5-b166-377b074b0a15")
-		(at 233.771 145.869 60)
+		(at 159.771 174.369 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D25"
@@ -51768,14 +51676,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "1963c714-c9c9-4eb1-b336-2c3b05bfcdd0")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -51797,7 +51705,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "ce4a70bf-12a5-54d0-b342-3631f9a14fec")
-		(at 310.555 90.4431 -60)
+		(at 236.555 118.9431 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D30"
@@ -52079,14 +51987,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "e7a44871-8ad7-4a41-8400-5609e8484737")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -52108,7 +52016,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "cec5c296-7015-577a-9736-dbcc5cd79a53")
-		(at 257.771 104.3 60)
+		(at 183.771 132.8 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D7"
@@ -52390,14 +52298,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "de3a6464-96aa-4244-9eb6-64a9547cf6ec")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -52419,7 +52327,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "d3b3f897-d612-5c59-accf-e34c8a346bde")
-		(at 322.555 111.228 -60)
+		(at 248.555 139.728 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D39"
@@ -52701,14 +52609,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "75b51a5a-5a71-4ad0-ad22-73a3443cc122")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -52730,7 +52638,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "d752642c-fe97-586d-90f7-2bc745885e3d")
-		(at 216.067 108.932 -30)
+		(at 142.067 137.432 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K15"
@@ -53373,7 +53281,7 @@
 			(uuid "1cc9be96-b954-45ff-a790-dfb6c22a0544")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -53381,7 +53289,7 @@
 			(uuid "64b57d85-314d-4aae-9220-83dbaf386096")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -53404,7 +53312,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "d773d69c-41c2-5a42-a25e-50bbf4041275")
-		(at 235.117 75.9359 -30)
+		(at 161.117 104.4359 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K3"
@@ -54047,7 +53955,7 @@
 			(uuid "3cfe5f30-3339-488b-b34c-42caf70c2d64")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -54055,7 +53963,7 @@
 			(uuid "5a1c2170-bfaa-4588-b50f-2a1b9bda4302")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -54078,7 +53986,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "df1e2194-974c-5f89-964d-6ccc69bb30ed")
-		(at 324.71 85.4614 30)
+		(at 250.71 113.9614 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K33"
@@ -54721,7 +54629,7 @@
 			(uuid "b25e42bd-e5fe-4d67-9f6f-5e2c08f69cbf")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -54729,7 +54637,7 @@
 			(uuid "ea40cc06-b2e4-4f36-b76e-b6aa42ca8047")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -54752,7 +54660,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "e0302295-b264-5b2b-8804-bfe3edb2a20e")
-		(at 414.513 88.6059 30)
+		(at 340.513 117.1059 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K47"
@@ -55395,7 +55303,7 @@
 			(uuid "34810418-c033-4ff1-b78e-dbf542985c7a")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -55403,7 +55311,7 @@
 			(uuid "f671bbae-63a4-44db-a96b-da6951439ee4")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -55426,7 +55334,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "e366ef32-a04f-5ba4-8c62-8bdfc3d4fb0e")
-		(at 424.038 105.104 30)
+		(at 350.038 133.604 30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K53"
@@ -56069,7 +55977,7 @@
 			(uuid "96a14e60-7c52-4207-8494-c552acc123eb")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -56077,7 +55985,7 @@
 			(uuid "e4a835d4-677a-493b-9d4d-91bc825db494")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 30)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -56100,7 +56008,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "e3fcad60-5412-548d-896e-5c3f301f166b")
-		(at 135.789 95.5782 -30)
+		(at 61.789 124.0782 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K23"
@@ -56743,7 +56651,7 @@
 			(uuid "b6cbdcc7-0a49-4d03-b0d8-dc5953a8be4c")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -56751,7 +56659,7 @@
 			(uuid "5857744d-6ad2-4daf-b4c4-d4b93f2ddee4")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -56774,7 +56682,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "e62165f7-40cd-5a36-ade7-4b32ab29904f")
-		(at 338.555 138.941 -60)
+		(at 264.555 167.441 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D51"
@@ -57056,7 +56964,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -57064,7 +56972,7 @@
 			(uuid "1d4a7329-1ee9-4857-a824-a929396121ab")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -57086,9 +56994,9 @@
 	(footprint "ScottoKeebs_MCU:Raspberry_Pi_Pico"
 		(layer "F.Cu")
 		(uuid "e8882e1d-468e-5bb6-bc97-e6433d553dd5")
-		(at 284 58 55)
+		(at 214.610001 135.73)
 		(property "Reference" "U1"
-			(at 0 -3 55)
+			(at 0 -3 0)
 			(layer "F.Fab")
 			(uuid "7b5cf4d7-f0b4-5648-9761-9c10cdd71f96")
 			(effects
@@ -57099,7 +57007,7 @@
 			)
 		)
 		(property "Value" "Raspberry Pi Pico Type-C RP2040"
-			(at 0 3 55)
+			(at 0 3 0)
 			(layer "F.Fab")
 			(uuid "559780b6-8af1-54f9-8e10-31df5394f7da")
 			(effects
@@ -57110,7 +57018,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 0 0 55)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "ed91640a-ae17-5c2b-836f-8cd1ce12d9a5")
 			(effects
@@ -57121,7 +57029,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 0 0 55)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(uuid "f4bc9593-67a2-5713-b7f7-fbcabff94c24")
 			(effects
@@ -57136,16 +57044,6 @@
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -10.500001 -25.5)
-			(end 10.5 -25.500001)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3457afc5-3e4f-4220-81d1-b079f653a722")
-		)
-		(fp_line
-			(start -10.500001 -25.5)
 			(end -10.5 25.500001)
 			(stroke
 				(width 0.15)
@@ -57153,6 +57051,16 @@
 			)
 			(layer "F.SilkS")
 			(uuid "ca56e1ad-54bf-4df5-a4f7-99f5d61d0de9")
+		)
+		(fp_line
+			(start -10.500001 -25.5)
+			(end 10.5 -25.500001)
+			(stroke
+				(width 0.15)
+				(type solid)
+			)
+			(layer "F.SilkS")
+			(uuid "3457afc5-3e4f-4220-81d1-b079f653a722")
 		)
 		(fp_line
 			(start -10.5 -22.833)
@@ -57205,6 +57113,26 @@
 			(uuid "0ae73dc6-68df-4046-b991-777c06834943")
 		)
 		(fp_line
+			(start -10.5 25.500001)
+			(end 10.500001 25.5)
+			(stroke
+				(width 0.15)
+				(type solid)
+			)
+			(layer "B.SilkS")
+			(uuid "430d254e-96e0-4563-b2c4-23d2761afe86")
+		)
+		(fp_line
+			(start 7.492999 -22.832999)
+			(end 7.493 -25.499999)
+			(stroke
+				(width 0.15)
+				(type solid)
+			)
+			(layer "B.SilkS")
+			(uuid "1363be7c-89c6-4793-8449-ec8490a163e6")
+		)
+		(fp_line
 			(start 10.5 -25.500001)
 			(end -10.500001 -25.5)
 			(stroke
@@ -57225,16 +57153,6 @@
 			(uuid "4b7988b0-3ba2-4cd8-b9d7-f7aa2f3bc34f")
 		)
 		(fp_line
-			(start 7.492999 -22.832999)
-			(end 7.493 -25.499999)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "B.SilkS")
-			(uuid "1363be7c-89c6-4793-8449-ec8490a163e6")
-		)
-		(fp_line
 			(start 10.5 -22.832998)
 			(end 7.492999 -22.832999)
 			(stroke
@@ -57243,40 +57161,6 @@
 			)
 			(layer "B.SilkS")
 			(uuid "c3a50ae7-d3b2-43c1-87aa-135cc19aca67")
-		)
-		(fp_line
-			(start -10.5 25.500001)
-			(end 10.500001 25.5)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "B.SilkS")
-			(uuid "430d254e-96e0-4563-b2c4-23d2761afe86")
-		)
-		(fp_poly
-			(pts
-				(xy 3.7 -20.199999) (xy -3.7 -20.2) (xy -3.7 -24.900002) (xy 3.7 -24.9)
-			)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill yes)
-			(layer "Dwgs.User")
-			(uuid "b9d4de74-d246-495d-8b63-12ab2133d6d6")
-		)
-		(fp_poly
-			(pts
-				(xy -1.499999 -16.5) (xy -3.5 -16.5) (xy -3.5 -18.5) (xy -1.5 -18.5)
-			)
-			(stroke
-				(width 0.1)
-				(type solid)
-			)
-			(fill yes)
-			(layer "Dwgs.User")
-			(uuid "022502e0-e724-4b75-bc35-3c5984dbeb76")
 		)
 		(fp_poly
 			(pts
@@ -57302,6 +57186,30 @@
 			(layer "Dwgs.User")
 			(uuid "9f969b13-1795-4747-8326-93bdc304ed56")
 		)
+		(fp_poly
+			(pts
+				(xy -1.499999 -16.5) (xy -3.5 -16.5) (xy -3.5 -18.5) (xy -1.5 -18.5)
+			)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill yes)
+			(layer "Dwgs.User")
+			(uuid "022502e0-e724-4b75-bc35-3c5984dbeb76")
+		)
+		(fp_poly
+			(pts
+				(xy 3.7 -20.199999) (xy -3.7 -20.2) (xy -3.7 -24.900002) (xy 3.7 -24.9)
+			)
+			(stroke
+				(width 0.1)
+				(type solid)
+			)
+			(fill yes)
+			(layer "Dwgs.User")
+			(uuid "b9d4de74-d246-495d-8b63-12ab2133d6d6")
+		)
 		(fp_line
 			(start -11 -26)
 			(end 11 -26)
@@ -57313,16 +57221,6 @@
 			(uuid "9208ea78-8dde-4b3d-91e9-5755ab5efd9a")
 		)
 		(fp_line
-			(start 11 -26)
-			(end 11 26)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.CrtYd")
-			(uuid "58390862-1833-41dd-9c4e-98073ea0da33")
-		)
-		(fp_line
 			(start -11 26)
 			(end -11 -26)
 			(stroke
@@ -57331,6 +57229,16 @@
 			)
 			(layer "F.CrtYd")
 			(uuid "e86e4fae-9ca7-4857-a93c-bc6a3048f887")
+		)
+		(fp_line
+			(start 11 -26)
+			(end 11 26)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.CrtYd")
+			(uuid "58390862-1833-41dd-9c4e-98073ea0da33")
 		)
 		(fp_line
 			(start 11 26)
@@ -57353,6 +57261,16 @@
 			(uuid "966ee9ec-860e-45bb-af89-30bda72b2032")
 		)
 		(fp_line
+			(start -10.5 25.500001)
+			(end -10.500001 -25.5)
+			(stroke
+				(width 0.12)
+				(type solid)
+			)
+			(layer "F.Fab")
+			(uuid "e45aa7d8-0254-4176-afd9-766820762e19")
+		)
+		(fp_line
 			(start -10.499999 -24.2)
 			(end -9.200001 -25.5)
 			(stroke
@@ -57373,16 +57291,6 @@
 			(uuid "247ebffd-2cb6-4379-ba6e-21861fea3913")
 		)
 		(fp_line
-			(start -10.5 25.500001)
-			(end -10.500001 -25.5)
-			(stroke
-				(width 0.12)
-				(type solid)
-			)
-			(layer "F.Fab")
-			(uuid "e45aa7d8-0254-4176-afd9-766820762e19")
-		)
-		(fp_line
 			(start 10.500001 25.5)
 			(end -10.5 25.500001)
 			(stroke
@@ -57392,10 +57300,10 @@
 			(layer "F.Fab")
 			(uuid "94d24676-7ae3-483c-8bd6-88d31adf00b4")
 		)
-		(fp_text user "GP0"
-			(at -6.04 -24.13 55)
+		(fp_text user "GP9"
+			(at -6.040002 3.809999 0)
 			(layer "F.SilkS")
-			(uuid "51cc007a-3378-4ce3-909c-71e94822f8d1")
+			(uuid "49b5f540-e128-4e08-bb09-f321f8e64056")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -57404,7 +57312,7 @@
 			)
 		)
 		(fp_text user "GP1"
-			(at -6.040001 -21.6 55)
+			(at -6.040001 -21.6 0)
 			(layer "F.SilkS")
 			(uuid "db6412d3-e6c3-4bdd-abf4-a8f55d56df31")
 			(effects
@@ -57414,8 +57322,41 @@
 				)
 			)
 		)
+		(fp_text user "GP3"
+			(at -6.040001 -13.97 0)
+			(layer "F.SilkS")
+			(uuid "5576cd03-3bad-40c5-9316-1d286895d52a")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP5"
+			(at -6.040001 -8.89 0)
+			(layer "F.SilkS")
+			(uuid "4ce9470f-5633-41bf-89ac-74a810939893")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP0"
+			(at -6.04 -24.13 0)
+			(layer "F.SilkS")
+			(uuid "51cc007a-3378-4ce3-909c-71e94822f8d1")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
 		(fp_text user "GND"
-			(at -6.04 -19.05 55)
+			(at -6.04 -19.05 0)
 			(layer "F.SilkS")
 			(uuid "5e6153e6-2c19-46de-9a8e-b310a2a07861")
 			(effects
@@ -57426,7 +57367,7 @@
 			)
 		)
 		(fp_text user "GP2"
-			(at -6.04 -16.509999 55)
+			(at -6.04 -16.509999 0)
 			(layer "F.SilkS")
 			(uuid "96ef76a5-90c3-4767-98ba-2b61887e28d3")
 			(effects
@@ -57436,85 +57377,8 @@
 				)
 			)
 		)
-		(fp_text user "VBUS"
-			(at 5.79 -24.13 55)
-			(layer "F.SilkS")
-			(uuid "0f0f7bb5-ade7-4a81-82b4-43be6a8ad05c")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP3"
-			(at -6.040001 -13.97 55)
-			(layer "F.SilkS")
-			(uuid "5576cd03-3bad-40c5-9316-1d286895d52a")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "VSYS"
-			(at 5.79 -21.59 55)
-			(layer "F.SilkS")
-			(uuid "cb1a49ef-0a06-4f40-9008-61d1d1c36198")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP4"
-			(at -6.039999 -11.43 55)
-			(layer "F.SilkS")
-			(uuid "1cacb878-9da4-41fc-aa80-018bc841e19a")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
 		(fp_text user "GND"
-			(at 6.04 -19.05 55)
-			(layer "F.SilkS")
-			(uuid "0fb27e11-fde6-4a25-adbb-e9684771b369")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP5"
-			(at -6.040001 -8.89 55)
-			(layer "F.SilkS")
-			(uuid "4ce9470f-5633-41bf-89ac-74a810939893")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "3V3_EN"
-			(at 5.040001 -16.51 55)
-			(layer "F.SilkS")
-			(uuid "2f3fba7a-cf45-4bd8-9035-07e6fa0b4732")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GND"
-			(at -6.04 -6.35 55)
+			(at -6.04 -6.35 0)
 			(layer "F.SilkS")
 			(uuid "4346fe55-f906-453a-b81a-1c013104a598")
 			(effects
@@ -57524,41 +57388,8 @@
 				)
 			)
 		)
-		(fp_text user "3V3"
-			(at 6.04 -13.97 55)
-			(layer "F.SilkS")
-			(uuid "319c683d-aed6-4e7d-aee2-ff9871746d52")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "ADC_VREF"
-			(at 4.289999 -11.429999 55)
-			(layer "F.SilkS")
-			(uuid "162e5bdd-61a8-46a3-8485-826b5d58e1a1")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP6"
-			(at -6.039999 -3.81 55)
-			(layer "F.SilkS")
-			(uuid "aa23bfe3-454b-4a2b-bfe1-101c747eb84e")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
 		(fp_text user "GP7"
-			(at -6.04 -1.300001 55)
+			(at -6.04 -1.300001 0)
 			(layer "F.SilkS")
 			(uuid "1de61170-5337-44c5-ba28-bd477db4bff1")
 			(effects
@@ -57568,63 +57399,8 @@
 				)
 			)
 		)
-		(fp_text user "GP28"
-			(at 5.539999 -8.889999 55)
-			(layer "F.SilkS")
-			(uuid "456c5e47-d71e-4708-b061-1e61634d8648")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP8"
-			(at -6.039999 1.27 55)
-			(layer "F.SilkS")
-			(uuid "3a1a39fc-8030-4c93-9d9c-d79ba6824099")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "AGND"
-			(at 5.54 -6.35 55)
-			(layer "F.SilkS")
-			(uuid "08ec951f-e7eb-41cf-9589-697107a98e88")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP9"
-			(at -6.040002 3.81 55)
-			(layer "F.SilkS")
-			(uuid "49b5f540-e128-4e08-bb09-f321f8e64056")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP27"
-			(at 5.539999 -3.8 55)
-			(layer "F.SilkS")
-			(uuid "ffa442c7-cbef-461f-8613-c211201cec06")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
 		(fp_text user "GND"
-			(at -6.04 6.35 55)
+			(at -6.04 6.35 0)
 			(layer "F.SilkS")
 			(uuid "c512fed3-9770-476b-b048-e781b4f3cd72")
 			(effects
@@ -57634,10 +57410,10 @@
 				)
 			)
 		)
-		(fp_text user "GP26"
-			(at 5.54 -1.269999 55)
+		(fp_text user "GP4"
+			(at -6.039999 -11.43 0)
 			(layer "F.SilkS")
-			(uuid "2b25e886-ded1-450a-ada1-ece4208052e4")
+			(uuid "1cacb878-9da4-41fc-aa80-018bc841e19a")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -57645,10 +57421,10 @@
 				)
 			)
 		)
-		(fp_text user "GP10"
-			(at -5.689999 8.89 55)
+		(fp_text user "GP6"
+			(at -6.039999 -3.81 0)
 			(layer "F.SilkS")
-			(uuid "dd70858b-2f9a-4b3f-9af5-ead3a9ba57e9")
+			(uuid "aa23bfe3-454b-4a2b-bfe1-101c747eb84e")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -57656,43 +57432,10 @@
 				)
 			)
 		)
-		(fp_text user "RUN"
-			(at 5.89 1.269999 55)
+		(fp_text user "GP8"
+			(at -6.039999 1.27 0)
 			(layer "F.SilkS")
-			(uuid "f6a5c856-f2b5-40eb-a958-b666a0d408a0")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP11"
-			(at -5.69 11.43 55)
-			(layer "F.SilkS")
-			(uuid "000b46d6-b833-4804-8f56-56d539f76d09")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP22"
-			(at 5.540001 3.81 55)
-			(layer "F.SilkS")
-			(uuid "c15b2f75-2e10-4b71-bebb-e2b872171b92")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP12"
-			(at -5.69 13.97 55)
-			(layer "F.SilkS")
-			(uuid "ceb12634-32ca-4cbf-9ff5-5e8b53ab18ad")
+			(uuid "3a1a39fc-8030-4c93-9d9c-d79ba6824099")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -57701,40 +57444,7 @@
 			)
 		)
 		(fp_text user "GND"
-			(at 5.889999 6.35 55)
-			(layer "F.SilkS")
-			(uuid "41c18011-40db-4384-9ba4-c0158d0d9d6a")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP13"
-			(at -5.69 16.51 55)
-			(layer "F.SilkS")
-			(uuid "113ffcdf-4c54-4e37-81dc-f91efa934ba7")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GP21"
-			(at 5.54 8.899999 55)
-			(layer "F.SilkS")
-			(uuid "b2b363dd-8e47-4a76-a142-e00e28334875")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "GND"
-			(at -6.04 19.05 55)
+			(at -6.039999 19.05 0)
 			(layer "F.SilkS")
 			(uuid "56d2bc5d-fd72-4542-ab0f-053a5fd60efa")
 			(effects
@@ -57744,10 +57454,32 @@
 				)
 			)
 		)
-		(fp_text user "GP20"
-			(at 5.539999 11.43 55)
+		(fp_text user "GP11"
+			(at -5.69 11.43 0)
 			(layer "F.SilkS")
-			(uuid "62f15a9a-9893-486e-9ad0-ea43f88fc9e7")
+			(uuid "000b46d6-b833-4804-8f56-56d539f76d09")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP12"
+			(at -5.69 13.97 0)
+			(layer "F.SilkS")
+			(uuid "ceb12634-32ca-4cbf-9ff5-5e8b53ab18ad")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP13"
+			(at -5.69 16.51 0)
+			(layer "F.SilkS")
+			(uuid "113ffcdf-4c54-4e37-81dc-f91efa934ba7")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -57756,7 +57488,7 @@
 			)
 		)
 		(fp_text user "GP14"
-			(at -5.69 21.59 55)
+			(at -5.69 21.59 0)
 			(layer "F.SilkS")
 			(uuid "c7cd39db-931a-4d86-96b8-57e6b39f58f9")
 			(effects
@@ -57766,30 +57498,8 @@
 				)
 			)
 		)
-		(fp_text user "GP19"
-			(at 5.54 13.969999 55)
-			(layer "F.SilkS")
-			(uuid "7273dd21-e834-41d3-b279-d7de727709ca")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
-		(fp_text user "SWCLK"
-			(at -2.54 20.25 145)
-			(layer "F.SilkS")
-			(uuid "2eea20e6-112c-411a-b615-885ae773135a")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-			)
-		)
 		(fp_text user "GP15"
-			(at -5.69 24.13 55)
+			(at -5.69 24.13 0)
 			(layer "F.SilkS")
 			(uuid "2102c637-9f11-48f1-aae6-b4139dc22be2")
 			(effects
@@ -57799,10 +57509,21 @@
 				)
 			)
 		)
-		(fp_text user "GP18"
-			(at 5.540001 16.51 55)
+		(fp_text user "GP10"
+			(at -5.689999 8.89 0)
 			(layer "F.SilkS")
-			(uuid "a3fab380-991d-404b-95d5-1c209b047b6e")
+			(uuid "dd70858b-2f9a-4b3f-9af5-ead3a9ba57e9")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "SWCLK"
+			(at -2.54 20.25 90)
+			(layer "F.SilkS")
+			(uuid "2eea20e6-112c-411a-b615-885ae773135a")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -57811,7 +57532,7 @@
 			)
 		)
 		(fp_text user "GND"
-			(at 0 21 145)
+			(at 0 21 90)
 			(layer "F.SilkS")
 			(uuid "a390e0db-0d6d-4fa3-ae42-e65f1db2e8d5")
 			(effects
@@ -57822,7 +57543,7 @@
 			)
 		)
 		(fp_text user "SWDIO"
-			(at 2.540001 20.25 145)
+			(at 2.540001 20.25 90)
 			(layer "F.SilkS")
 			(uuid "49fec31e-3712-4229-8142-b191d90a97d0")
 			(effects
@@ -57832,10 +57553,98 @@
 				)
 			)
 		)
-		(fp_text user "GND"
-			(at 5.889999 19.05 55)
+		(fp_text user "ADC_VREF"
+			(at 4.289999 -11.429999 0)
 			(layer "F.SilkS")
-			(uuid "09bbea88-8bd7-48ec-baae-1b4a9a11a40e")
+			(uuid "162e5bdd-61a8-46a3-8485-826b5d58e1a1")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "3V3_EN"
+			(at 5.040001 -16.51 0)
+			(layer "F.SilkS")
+			(uuid "2f3fba7a-cf45-4bd8-9035-07e6fa0b4732")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP28"
+			(at 5.539999 -8.889999 0)
+			(layer "F.SilkS")
+			(uuid "456c5e47-d71e-4708-b061-1e61634d8648")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP27"
+			(at 5.539999 -3.8 0)
+			(layer "F.SilkS")
+			(uuid "ffa442c7-cbef-461f-8613-c211201cec06")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP20"
+			(at 5.539999 11.43 0)
+			(layer "F.SilkS")
+			(uuid "62f15a9a-9893-486e-9ad0-ea43f88fc9e7")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "AGND"
+			(at 5.54 -6.35 0)
+			(layer "F.SilkS")
+			(uuid "08ec951f-e7eb-41cf-9589-697107a98e88")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP26"
+			(at 5.54 -1.269999 0)
+			(layer "F.SilkS")
+			(uuid "2b25e886-ded1-450a-ada1-ece4208052e4")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP21"
+			(at 5.54 8.899999 0)
+			(layer "F.SilkS")
+			(uuid "b2b363dd-8e47-4a76-a142-e00e28334875")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP19"
+			(at 5.54 13.969999 0)
+			(layer "F.SilkS")
+			(uuid "7273dd21-e834-41d3-b279-d7de727709ca")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -57844,7 +57653,7 @@
 			)
 		)
 		(fp_text user "GP17"
-			(at 5.54 21.59 55)
+			(at 5.54 21.59 0)
 			(layer "F.SilkS")
 			(uuid "272c2a78-b5f5-4b61-aed3-ec69e0e92729")
 			(effects
@@ -57855,7 +57664,7 @@
 			)
 		)
 		(fp_text user "GP16"
-			(at 5.54 24.130001 55)
+			(at 5.54 24.130001 0)
 			(layer "F.SilkS")
 			(uuid "3f2a6679-91d7-4b6c-bf5c-c4d5abb2bc44")
 			(effects
@@ -57865,10 +57674,109 @@
 				)
 			)
 		)
-		(fp_text user "GP0"
-			(at -6.04 -24.13 55)
+		(fp_text user "GP22"
+			(at 5.540001 3.81 0)
+			(layer "F.SilkS")
+			(uuid "c15b2f75-2e10-4b71-bebb-e2b872171b92")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP18"
+			(at 5.540001 16.51 0)
+			(layer "F.SilkS")
+			(uuid "a3fab380-991d-404b-95d5-1c209b047b6e")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "VBUS"
+			(at 5.79 -24.13 0)
+			(layer "F.SilkS")
+			(uuid "0f0f7bb5-ade7-4a81-82b4-43be6a8ad05c")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "VSYS"
+			(at 5.79 -21.59 0)
+			(layer "F.SilkS")
+			(uuid "cb1a49ef-0a06-4f40-9008-61d1d1c36198")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GND"
+			(at 5.889999 6.35 0)
+			(layer "F.SilkS")
+			(uuid "41c18011-40db-4384-9ba4-c0158d0d9d6a")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GND"
+			(at 5.889999 19.05 0)
+			(layer "F.SilkS")
+			(uuid "09bbea88-8bd7-48ec-baae-1b4a9a11a40e")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "RUN"
+			(at 5.89 1.269999 0)
+			(layer "F.SilkS")
+			(uuid "f6a5c856-f2b5-40eb-a958-b666a0d408a0")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GND"
+			(at 6.039999 -19.05 0)
+			(layer "F.SilkS")
+			(uuid "0fb27e11-fde6-4a25-adbb-e9684771b369")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "3V3"
+			(at 6.04 -13.97 0)
+			(layer "F.SilkS")
+			(uuid "319c683d-aed6-4e7d-aee2-ff9871746d52")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+			)
+		)
+		(fp_text user "GP9"
+			(at -6.040002 3.809999 0)
 			(layer "B.SilkS")
-			(uuid "762c05fa-66e0-4561-bb22-cdcb67240ed5")
+			(uuid "6ea502d2-1841-4e68-9234-6cfa412da4ed")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -57878,7 +57786,7 @@
 			)
 		)
 		(fp_text user "GP1"
-			(at -6.040001 -21.6 55)
+			(at -6.040001 -21.6 0)
 			(layer "B.SilkS")
 			(uuid "84ba8c1c-2e6c-4e66-8c8a-c402e5260828")
 			(effects
@@ -57889,8 +57797,44 @@
 				(justify mirror)
 			)
 		)
+		(fp_text user "GP3"
+			(at -6.040001 -13.97 0)
+			(layer "B.SilkS")
+			(uuid "00160f56-ccdb-434c-b9e4-4416ea0c2380")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP5"
+			(at -6.040001 -8.89 0)
+			(layer "B.SilkS")
+			(uuid "5fc87da1-0899-4f74-b7f5-c4a4026cec11")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP0"
+			(at -6.04 -24.13 0)
+			(layer "B.SilkS")
+			(uuid "762c05fa-66e0-4561-bb22-cdcb67240ed5")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(fp_text user "GND"
-			(at -6.04 -19.05 55)
+			(at -6.04 -19.05 0)
 			(layer "B.SilkS")
 			(uuid "b9124ee0-a7cd-463d-9e4b-9de39352ccf1")
 			(effects
@@ -57902,7 +57846,7 @@
 			)
 		)
 		(fp_text user "GP2"
-			(at -6.04 -16.509999 55)
+			(at -6.04 -16.509999 0)
 			(layer "B.SilkS")
 			(uuid "a66d63ea-f5ac-45d1-8b13-40abf62bdd37")
 			(effects
@@ -57913,92 +57857,8 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "VBUS"
-			(at 5.79 -24.13 55)
-			(layer "B.SilkS")
-			(uuid "aa4e75bf-b16d-4d6e-8b08-f84d3f92f8ae")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP3"
-			(at -6.040001 -13.97 55)
-			(layer "B.SilkS")
-			(uuid "00160f56-ccdb-434c-b9e4-4416ea0c2380")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "VSYS"
-			(at 5.79 -21.59 55)
-			(layer "B.SilkS")
-			(uuid "30c86d58-1c65-4e89-a5d6-288e2f7448f9")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP4"
-			(at -6.039999 -11.43 55)
-			(layer "B.SilkS")
-			(uuid "44a27cb5-c68f-4413-af19-b5b00ed28c07")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
 		(fp_text user "GND"
-			(at 6.04 -19.05 55)
-			(layer "B.SilkS")
-			(uuid "915272d2-e94d-4372-bbb4-3e2f18b4895f")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP5"
-			(at -6.040001 -8.89 55)
-			(layer "B.SilkS")
-			(uuid "5fc87da1-0899-4f74-b7f5-c4a4026cec11")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "3V3_EN"
-			(at 5.040001 -16.51 55)
-			(layer "B.SilkS")
-			(uuid "dec14c4f-6e08-4a78-a68d-619405a9f974")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GND"
-			(at -6.04 -6.35 55)
+			(at -6.04 -6.35 0)
 			(layer "B.SilkS")
 			(uuid "3a3bd206-e8af-4d11-ac60-1d64e933589a")
 			(effects
@@ -58009,44 +57869,8 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "3V3"
-			(at 6.04 -13.97 55)
-			(layer "B.SilkS")
-			(uuid "0ddd7b37-f87f-4be2-b9b4-ff0317cf1777")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "ADC_VREF"
-			(at 4.289999 -11.429999 55)
-			(layer "B.SilkS")
-			(uuid "21fec6ec-350f-4d5d-adfd-f99da7831459")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP6"
-			(at -6.039999 -3.81 55)
-			(layer "B.SilkS")
-			(uuid "ba12a88f-6991-49e6-a1c4-94095c438c39")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
 		(fp_text user "GP7"
-			(at -6.04 -1.300001 55)
+			(at -6.04 -1.300001 0)
 			(layer "B.SilkS")
 			(uuid "d0a8e1a9-f936-4a7e-a696-9454eafce85d")
 			(effects
@@ -58057,68 +57881,8 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "GP28"
-			(at 5.539999 -8.889999 55)
-			(layer "B.SilkS")
-			(uuid "7355e9e0-2f71-4908-a7d6-71b12f3d3459")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP8"
-			(at -6.039999 1.27 55)
-			(layer "B.SilkS")
-			(uuid "2d040f03-a64e-4145-a346-a9909623edb2")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "AGND"
-			(at 5.54 -6.35 55)
-			(layer "B.SilkS")
-			(uuid "6c95c95d-9665-4d4f-a29f-591597a1da37")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP9"
-			(at -6.040002 3.81 55)
-			(layer "B.SilkS")
-			(uuid "6ea502d2-1841-4e68-9234-6cfa412da4ed")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP27"
-			(at 5.539999 -3.8 55)
-			(layer "B.SilkS")
-			(uuid "67315df9-c72a-40aa-84c0-b4e476722137")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
 		(fp_text user "GND"
-			(at -6.04 6.35 55)
+			(at -6.04 6.35 0)
 			(layer "B.SilkS")
 			(uuid "7f4c3295-9553-4099-a16a-b09a2edb0e0b")
 			(effects
@@ -58129,10 +57893,10 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "GP26"
-			(at 5.54 -1.269999 55)
+		(fp_text user "GP4"
+			(at -6.039999 -11.43 0)
 			(layer "B.SilkS")
-			(uuid "a7c6a2c8-2eab-4a81-8c09-dd5392d9ab19")
+			(uuid "44a27cb5-c68f-4413-af19-b5b00ed28c07")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -58141,10 +57905,10 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "GP10"
-			(at -5.689999 8.89 55)
+		(fp_text user "GP6"
+			(at -6.039999 -3.81 0)
 			(layer "B.SilkS")
-			(uuid "0a499042-5612-412a-b945-f51901f5fbf0")
+			(uuid "ba12a88f-6991-49e6-a1c4-94095c438c39")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -58153,46 +57917,10 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "RUN"
-			(at 5.89 1.269999 55)
+		(fp_text user "GP8"
+			(at -6.039999 1.27 0)
 			(layer "B.SilkS")
-			(uuid "d36fb166-714a-4644-bca9-3048eda50920")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP11"
-			(at -5.69 11.43 55)
-			(layer "B.SilkS")
-			(uuid "06c475d5-8d7c-4790-a3dc-7201ade02c92")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP22"
-			(at 5.540001 3.81 55)
-			(layer "B.SilkS")
-			(uuid "8f876b5d-cce8-40dc-8a6b-21ea8a60c6e5")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP12"
-			(at -5.69 13.97 55)
-			(layer "B.SilkS")
-			(uuid "a088c89b-595d-4c39-8d98-6edce2cb4ab7")
+			(uuid "2d040f03-a64e-4145-a346-a9909623edb2")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -58202,43 +57930,7 @@
 			)
 		)
 		(fp_text user "GND"
-			(at 5.889999 6.35 55)
-			(layer "B.SilkS")
-			(uuid "3603b1ee-8579-4423-9e58-dc003c4414c2")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP13"
-			(at -5.69 16.51 55)
-			(layer "B.SilkS")
-			(uuid "9f3f378d-c03d-4ecc-9c6b-2b54357d38ca")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GP21"
-			(at 5.54 8.899999 55)
-			(layer "B.SilkS")
-			(uuid "8f74b77d-55af-4d82-842a-7dec064a8dad")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "GND"
-			(at -6.04 19.05 55)
+			(at -6.039999 19.05 0)
 			(layer "B.SilkS")
 			(uuid "f211e50c-9a5b-402c-9678-582ccea30aa4")
 			(effects
@@ -58249,10 +57941,34 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "GP20"
-			(at 5.539999 11.43 55)
+		(fp_text user "GP11"
+			(at -5.69 11.43 0)
 			(layer "B.SilkS")
-			(uuid "baa77f2a-b877-4cca-b3ee-143d985c02c2")
+			(uuid "06c475d5-8d7c-4790-a3dc-7201ade02c92")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP12"
+			(at -5.69 13.97 0)
+			(layer "B.SilkS")
+			(uuid "a088c89b-595d-4c39-8d98-6edce2cb4ab7")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP13"
+			(at -5.69 16.51 0)
+			(layer "B.SilkS")
+			(uuid "9f3f378d-c03d-4ecc-9c6b-2b54357d38ca")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -58262,7 +57978,7 @@
 			)
 		)
 		(fp_text user "GP14"
-			(at -5.69 21.59 55)
+			(at -5.69 21.59 0)
 			(layer "B.SilkS")
 			(uuid "b1b6c4e7-174c-4ba9-a674-a7eba44bd163")
 			(effects
@@ -58273,32 +57989,8 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "GP19"
-			(at 5.54 13.969999 55)
-			(layer "B.SilkS")
-			(uuid "7e8801bb-128c-4806-97ae-18d5413a83bf")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
-		(fp_text user "SWCLK"
-			(at -2.54 20.25 145)
-			(layer "B.SilkS")
-			(uuid "7d020860-6013-4b87-b468-c375a36bf4b2")
-			(effects
-				(font
-					(size 0.8 0.8)
-					(thickness 0.15)
-				)
-				(justify mirror)
-			)
-		)
 		(fp_text user "GP15"
-			(at -5.69 24.13 55)
+			(at -5.69 24.13 0)
 			(layer "B.SilkS")
 			(uuid "f4bfe64d-de6a-47ed-b77e-583075caaeb1")
 			(effects
@@ -58309,10 +58001,22 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "GP18"
-			(at 5.540001 16.51 55)
+		(fp_text user "GP10"
+			(at -5.689999 8.89 0)
 			(layer "B.SilkS")
-			(uuid "d0c6412c-e926-446c-b2bf-63234eb0e447")
+			(uuid "0a499042-5612-412a-b945-f51901f5fbf0")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "SWCLK"
+			(at -2.54 20.25 90)
+			(layer "B.SilkS")
+			(uuid "7d020860-6013-4b87-b468-c375a36bf4b2")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -58322,7 +58026,7 @@
 			)
 		)
 		(fp_text user "GND"
-			(at 0 21 145)
+			(at 0 21 90)
 			(layer "B.SilkS")
 			(uuid "283f5fe6-a3fa-4022-b0d2-3efff4dd3d0a")
 			(effects
@@ -58334,7 +58038,7 @@
 			)
 		)
 		(fp_text user "SWDIO"
-			(at 2.540001 20.25 145)
+			(at 2.540001 20.25 90)
 			(layer "B.SilkS")
 			(uuid "b51cf18b-9824-436d-b5e4-4c729be96b41")
 			(effects
@@ -58345,10 +58049,106 @@
 				(justify mirror)
 			)
 		)
-		(fp_text user "GND"
-			(at 5.889999 19.05 55)
+		(fp_text user "ADC_VREF"
+			(at 4.289999 -11.429999 0)
 			(layer "B.SilkS")
-			(uuid "9210698d-c662-4079-ae9c-fdde2673ff1b")
+			(uuid "21fec6ec-350f-4d5d-adfd-f99da7831459")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "3V3_EN"
+			(at 5.040001 -16.51 0)
+			(layer "B.SilkS")
+			(uuid "dec14c4f-6e08-4a78-a68d-619405a9f974")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP28"
+			(at 5.539999 -8.889999 0)
+			(layer "B.SilkS")
+			(uuid "7355e9e0-2f71-4908-a7d6-71b12f3d3459")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP27"
+			(at 5.539999 -3.8 0)
+			(layer "B.SilkS")
+			(uuid "67315df9-c72a-40aa-84c0-b4e476722137")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP20"
+			(at 5.539999 11.43 0)
+			(layer "B.SilkS")
+			(uuid "baa77f2a-b877-4cca-b3ee-143d985c02c2")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "AGND"
+			(at 5.54 -6.35 0)
+			(layer "B.SilkS")
+			(uuid "6c95c95d-9665-4d4f-a29f-591597a1da37")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP26"
+			(at 5.54 -1.269999 0)
+			(layer "B.SilkS")
+			(uuid "a7c6a2c8-2eab-4a81-8c09-dd5392d9ab19")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP21"
+			(at 5.54 8.899999 0)
+			(layer "B.SilkS")
+			(uuid "8f74b77d-55af-4d82-842a-7dec064a8dad")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP19"
+			(at 5.54 13.969999 0)
+			(layer "B.SilkS")
+			(uuid "7e8801bb-128c-4806-97ae-18d5413a83bf")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -58358,7 +58158,7 @@
 			)
 		)
 		(fp_text user "GP17"
-			(at 5.54 21.59 55)
+			(at 5.54 21.59 0)
 			(layer "B.SilkS")
 			(uuid "feb58ddc-38d1-4ffe-8164-c2b33343db30")
 			(effects
@@ -58370,7 +58170,7 @@
 			)
 		)
 		(fp_text user "GP16"
-			(at 5.54 24.130001 55)
+			(at 5.54 24.130001 0)
 			(layer "B.SilkS")
 			(uuid "cc753717-21e6-46fe-b1e6-18eacb6cbb5a")
 			(effects
@@ -58381,8 +58181,116 @@
 				(justify mirror)
 			)
 		)
+		(fp_text user "GP22"
+			(at 5.540001 3.81 0)
+			(layer "B.SilkS")
+			(uuid "8f876b5d-cce8-40dc-8a6b-21ea8a60c6e5")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GP18"
+			(at 5.540001 16.51 0)
+			(layer "B.SilkS")
+			(uuid "d0c6412c-e926-446c-b2bf-63234eb0e447")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "VBUS"
+			(at 5.79 -24.13 0)
+			(layer "B.SilkS")
+			(uuid "aa4e75bf-b16d-4d6e-8b08-f84d3f92f8ae")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "VSYS"
+			(at 5.79 -21.59 0)
+			(layer "B.SilkS")
+			(uuid "30c86d58-1c65-4e89-a5d6-288e2f7448f9")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GND"
+			(at 5.889999 6.35 0)
+			(layer "B.SilkS")
+			(uuid "3603b1ee-8579-4423-9e58-dc003c4414c2")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GND"
+			(at 5.889999 19.05 0)
+			(layer "B.SilkS")
+			(uuid "9210698d-c662-4079-ae9c-fdde2673ff1b")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "RUN"
+			(at 5.89 1.269999 0)
+			(layer "B.SilkS")
+			(uuid "d36fb166-714a-4644-bca9-3048eda50920")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "GND"
+			(at 6.039999 -19.05 0)
+			(layer "B.SilkS")
+			(uuid "915272d2-e94d-4372-bbb4-3e2f18b4895f")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(fp_text user "3V3"
+			(at 6.04 -13.97 0)
+			(layer "B.SilkS")
+			(uuid "0ddd7b37-f87f-4be2-b9b4-ff0317cf1777")
+			(effects
+				(font
+					(size 0.8 0.8)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(pad "1" thru_hole oval
-			(at -8.89 -24.13 55)
+			(at -8.89 -24.13)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58390,7 +58298,7 @@
 			(uuid "015f5586-ba76-4a98-9114-f5cd2c67134d")
 		)
 		(pad "1" smd rect
-			(at -8.89 -24.13 55)
+			(at -8.89 -24.13)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58399,7 +58307,7 @@
 			(uuid "761c8e29-382a-475c-a37a-7201cc9cd0f5")
 		)
 		(pad "2" thru_hole oval
-			(at -8.89 -21.59 55)
+			(at -8.89 -21.59)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58407,7 +58315,7 @@
 			(uuid "541721d1-074b-496e-a833-813044b3e8ca")
 		)
 		(pad "2" smd rect
-			(at -8.89 -21.59 55)
+			(at -8.89 -21.59)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58416,7 +58324,7 @@
 			(uuid "e50c80c5-80c4-46a3-8c1e-c9c3a71a0934")
 		)
 		(pad "3" thru_hole rect
-			(at -8.89 -19.05 55)
+			(at -8.89 -19.05)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58424,7 +58332,7 @@
 			(uuid "d05faa1f-5f69-41bf-86d3-2cd224432e1b")
 		)
 		(pad "3" smd rect
-			(at -8.89 -19.05 55)
+			(at -8.89 -19.05)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58433,7 +58341,7 @@
 			(uuid "7233cb6b-d8fd-4fcd-9b4f-8b0ed19b1b12")
 		)
 		(pad "4" thru_hole oval
-			(at -8.89 -16.510001 55)
+			(at -8.89 -16.510001)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58441,7 +58349,7 @@
 			(uuid "2f424da3-8fae-4941-bc6d-20044787372f")
 		)
 		(pad "4" smd rect
-			(at -8.89 -16.510001 55)
+			(at -8.89 -16.510001)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58450,7 +58358,7 @@
 			(uuid "df83f395-2d18-47e2-a370-952ca41c2b3a")
 		)
 		(pad "5" thru_hole oval
-			(at -8.89 -13.97 55)
+			(at -8.89 -13.97)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58458,7 +58366,7 @@
 			(uuid "41485de5-6ed3-4c83-b69e-ef83ae18093c")
 		)
 		(pad "5" smd rect
-			(at -8.89 -13.97 55)
+			(at -8.89 -13.97)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58467,7 +58375,7 @@
 			(uuid "653a86ba-a1ae-4175-9d4c-c788087956d0")
 		)
 		(pad "6" thru_hole oval
-			(at -8.89 -11.430001 55)
+			(at -8.89 -11.430001)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58475,7 +58383,7 @@
 			(uuid "3bca658b-a598-4669-a7cb-3f9b5f47bb5a")
 		)
 		(pad "6" smd rect
-			(at -8.89 -11.430001 55)
+			(at -8.89 -11.430001)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58484,7 +58392,7 @@
 			(uuid "3ed2c840-383d-4cbd-bc3b-c4ea4c97b333")
 		)
 		(pad "7" thru_hole oval
-			(at -8.89 -8.89 55)
+			(at -8.89 -8.89)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58492,7 +58400,7 @@
 			(uuid "bef2abc2-bf3e-4a72-ad03-f8da3cd893cb")
 		)
 		(pad "7" smd rect
-			(at -8.89 -8.89 55)
+			(at -8.89 -8.89)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58501,7 +58409,7 @@
 			(uuid "6a0919c2-460c-4229-b872-14e318e1ba8b")
 		)
 		(pad "8" thru_hole rect
-			(at -8.890001 -6.35 55)
+			(at -8.890001 -6.35)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58509,7 +58417,7 @@
 			(uuid "b7aa0362-7c9e-4a42-b191-ab15a38bf3c5")
 		)
 		(pad "8" smd rect
-			(at -8.890001 -6.35 55)
+			(at -8.890001 -6.35)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58518,7 +58426,7 @@
 			(uuid "d1c19c11-0a13-4237-b6b4-fb2ef1db7c6d")
 		)
 		(pad "9" thru_hole oval
-			(at -8.89 -3.81 55)
+			(at -8.89 -3.81)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58526,7 +58434,7 @@
 			(uuid "dd1edfbb-5fb6-42cd-b740-fd54ab3ef1f1")
 		)
 		(pad "9" smd rect
-			(at -8.89 -3.81 55)
+			(at -8.89 -3.81)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58535,7 +58443,7 @@
 			(uuid "29cbb0bc-f66b-4d11-80e7-5bb270e42496")
 		)
 		(pad "10" thru_hole oval
-			(at -8.889999 -1.27 55)
+			(at -8.889999 -1.27)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58543,7 +58451,7 @@
 			(uuid "42d3f9d6-2a47-41a8-b942-295fcb83bcd8")
 		)
 		(pad "10" smd rect
-			(at -8.889999 -1.27 55)
+			(at -8.889999 -1.27)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58552,7 +58460,7 @@
 			(uuid "c401e9c6-1deb-4979-99be-7c801c952098")
 		)
 		(pad "11" thru_hole oval
-			(at -8.890001 1.27 55)
+			(at -8.890001 1.27)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58560,7 +58468,7 @@
 			(uuid "7bea05d4-1dec-4cd6-aa53-302dde803254")
 		)
 		(pad "11" smd rect
-			(at -8.890001 1.27 55)
+			(at -8.890001 1.27)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58569,7 +58477,7 @@
 			(uuid "355ced6c-c08a-4586-9a09-7a9c624536f6")
 		)
 		(pad "12" thru_hole oval
-			(at -8.89 3.81 55)
+			(at -8.89 3.81)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58577,7 +58485,7 @@
 			(uuid "a5362821-c161-4c7a-a00c-40e1d7472d56")
 		)
 		(pad "12" smd rect
-			(at -8.89 3.81 55)
+			(at -8.89 3.81)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58586,7 +58494,7 @@
 			(uuid "c2dd13db-24b6-40f1-b75b-b9ab893d92ea")
 		)
 		(pad "13" thru_hole rect
-			(at -8.890001 6.350001 55)
+			(at -8.890001 6.350001)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58594,7 +58502,7 @@
 			(uuid "1cc5480b-56b7-4379-98e2-ccafc88911a7")
 		)
 		(pad "13" smd rect
-			(at -8.890001 6.350001 55)
+			(at -8.890001 6.350001)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58603,7 +58511,7 @@
 			(uuid "d8200a86-aa75-47a3-ad2a-7f4c9c999a6f")
 		)
 		(pad "14" thru_hole oval
-			(at -8.89 8.89 55)
+			(at -8.89 8.89)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58611,7 +58519,7 @@
 			(uuid "9a8ad8bb-d9a9-4b2b-bc88-ea6fd2676d45")
 		)
 		(pad "14" smd rect
-			(at -8.89 8.89 55)
+			(at -8.89 8.89)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58620,7 +58528,7 @@
 			(uuid "465137b4-f6f7-4d51-9b40-b161947d5cc1")
 		)
 		(pad "15" thru_hole oval
-			(at -8.889999 11.43 55)
+			(at -8.889999 11.43)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58628,7 +58536,7 @@
 			(uuid "851f3d61-ba3b-4e6e-abd4-cafa4d9b64cb")
 		)
 		(pad "15" smd rect
-			(at -8.889999 11.43 55)
+			(at -8.889999 11.43)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58637,7 +58545,7 @@
 			(uuid "d1cd5391-31d2-459f-8adb-4ae3f304a833")
 		)
 		(pad "16" thru_hole oval
-			(at -8.890001 13.97 55)
+			(at -8.890001 13.97)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58645,7 +58553,7 @@
 			(uuid "ca6e2466-a90a-4dab-be16-b070610e5087")
 		)
 		(pad "16" smd rect
-			(at -8.890001 13.97 55)
+			(at -8.890001 13.97)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58654,7 +58562,7 @@
 			(uuid "4086cbd7-6ba7-4e63-8da9-17e60627ee17")
 		)
 		(pad "17" thru_hole oval
-			(at -8.89 16.51 55)
+			(at -8.89 16.51)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58662,7 +58570,7 @@
 			(uuid "d18f2428-546f-4066-8ffb-7653303685db")
 		)
 		(pad "17" smd rect
-			(at -8.89 16.51 55)
+			(at -8.89 16.51)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58671,7 +58579,7 @@
 			(uuid "bb8162f0-99c8-4884-be5b-c0d0c7e81ff6")
 		)
 		(pad "18" thru_hole rect
-			(at -8.89 19.05 55)
+			(at -8.89 19.05)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58679,7 +58587,7 @@
 			(uuid "d95c6650-fcd9-4184-97fe-fde43ea5c0cd")
 		)
 		(pad "18" smd rect
-			(at -8.89 19.05 55)
+			(at -8.89 19.05)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58688,7 +58596,7 @@
 			(uuid "91fc5800-6029-46b1-848d-ca0091f97267")
 		)
 		(pad "19" thru_hole oval
-			(at -8.89 21.59 55)
+			(at -8.89 21.59)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58696,7 +58604,7 @@
 			(uuid "12fa3c3f-3d14-451a-a6a8-884fd1b32fa7")
 		)
 		(pad "19" smd rect
-			(at -8.89 21.59 55)
+			(at -8.89 21.59)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58705,7 +58613,7 @@
 			(uuid "275b6416-db29-42cc-9307-bf426917c3b4")
 		)
 		(pad "20" thru_hole oval
-			(at -8.89 24.13 55)
+			(at -8.89 24.13)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58713,7 +58621,7 @@
 			(uuid "f4a1ab68-998b-43e3-aa33-40b58210bc99")
 		)
 		(pad "20" smd rect
-			(at -8.89 24.13 55)
+			(at -8.89 24.13)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -58722,7 +58630,7 @@
 			(uuid "3c22d605-7855-4cc6-8ad2-906cadbd02dc")
 		)
 		(pad "21" thru_hole oval
-			(at 8.89 24.13 55)
+			(at 8.89 24.13)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58730,7 +58638,7 @@
 			(uuid "e76ec524-408a-4daa-89f6-0edfdbcfb621")
 		)
 		(pad "21" smd rect
-			(at 8.89 24.13 55)
+			(at 8.89 24.13)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58739,7 +58647,7 @@
 			(uuid "24adc223-60f0-4497-98a3-d664c5a13280")
 		)
 		(pad "22" thru_hole oval
-			(at 8.89 21.59 55)
+			(at 8.89 21.59)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58747,7 +58655,7 @@
 			(uuid "78b44915-d68e-4488-a873-34767153ef98")
 		)
 		(pad "22" smd rect
-			(at 8.89 21.59 55)
+			(at 8.89 21.59)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58756,7 +58664,7 @@
 			(uuid "13ac70df-e9b9-44e5-96e6-20f0b0dc6a3a")
 		)
 		(pad "23" thru_hole rect
-			(at 8.89 19.05 55)
+			(at 8.89 19.05)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58764,7 +58672,7 @@
 			(uuid "3993c707-5291-41b6-83c0-d1c09cb3833a")
 		)
 		(pad "23" smd rect
-			(at 8.89 19.05 55)
+			(at 8.89 19.05)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58773,7 +58681,7 @@
 			(uuid "278a91dc-d57d-4a5c-a045-34b6bd84131f")
 		)
 		(pad "24" thru_hole oval
-			(at 8.89 16.510001 55)
+			(at 8.89 16.510001)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58781,7 +58689,7 @@
 			(uuid "17ff35b3-d658-499b-9a46-ea36063fed4e")
 		)
 		(pad "24" smd rect
-			(at 8.89 16.510001 55)
+			(at 8.89 16.510001)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58790,7 +58698,7 @@
 			(uuid "98966de3-2364-43d8-a2e0-b03bb9487b03")
 		)
 		(pad "25" thru_hole oval
-			(at 8.89 13.97 55)
+			(at 8.89 13.97)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58799,7 +58707,7 @@
 			(uuid "d13b0eae-4711-4325-a6bb-aa8e3646e86e")
 		)
 		(pad "25" smd rect
-			(at 8.89 13.97 55)
+			(at 8.89 13.97)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58808,7 +58716,7 @@
 			(uuid "4cc0e615-05a0-4f42-a208-4011ba8ef841")
 		)
 		(pad "26" thru_hole oval
-			(at 8.89 11.430001 55)
+			(at 8.89 11.430001)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58817,7 +58725,7 @@
 			(uuid "a917c6d9-225d-4c90-bf25-fe8eff8abd3f")
 		)
 		(pad "26" smd rect
-			(at 8.89 11.430001 55)
+			(at 8.89 11.430001)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58826,7 +58734,7 @@
 			(uuid "4641c87c-bffa-41fe-ae77-be3a97a6f797")
 		)
 		(pad "27" thru_hole oval
-			(at 8.89 8.89 55)
+			(at 8.89 8.89)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58835,7 +58743,7 @@
 			(uuid "89a3dae6-dcb5-435b-a383-656b6a19a316")
 		)
 		(pad "27" smd rect
-			(at 8.89 8.89 55)
+			(at 8.89 8.89)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58844,7 +58752,7 @@
 			(uuid "da546d77-4b03-4562-8fc6-837fd68e7691")
 		)
 		(pad "28" thru_hole rect
-			(at 8.890001 6.35 55)
+			(at 8.890001 6.35)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58852,7 +58760,7 @@
 			(uuid "b54cae5b-c17c-4ed7-b249-2e7d5e83609a")
 		)
 		(pad "28" smd rect
-			(at 8.890001 6.35 55)
+			(at 8.890001 6.35)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58861,7 +58769,7 @@
 			(uuid "e2fac877-439c-4da0-af2e-5fdc70f85d42")
 		)
 		(pad "29" thru_hole oval
-			(at 8.89 3.81 55)
+			(at 8.89 3.81)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58869,7 +58777,7 @@
 			(uuid "26bc8641-9bca-4204-9709-deedbe202a36")
 		)
 		(pad "29" smd rect
-			(at 8.89 3.81 55)
+			(at 8.89 3.81)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58878,7 +58786,7 @@
 			(uuid "2ea8fa6f-efc3-40fe-bcf9-05bfa46ead4f")
 		)
 		(pad "30" thru_hole oval
-			(at 8.889999 1.27 55)
+			(at 8.889999 1.27)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58886,7 +58794,7 @@
 			(uuid "fd5f7d77-0f73-4021-88a8-0641f0fe8d98")
 		)
 		(pad "30" smd rect
-			(at 8.889999 1.27 55)
+			(at 8.889999 1.27)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58895,7 +58803,7 @@
 			(uuid "9da1ace0-4181-4f12-80f8-16786a9e5c07")
 		)
 		(pad "31" thru_hole oval
-			(at 8.890001 -1.27 55)
+			(at 8.890001 -1.27)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58904,7 +58812,7 @@
 			(uuid "1755646e-fc08-4e43-a301-d9b3ea704cf6")
 		)
 		(pad "31" smd rect
-			(at 8.890001 -1.27 55)
+			(at 8.890001 -1.27)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58913,7 +58821,7 @@
 			(uuid "29126f72-63f7-4275-8b12-6b96a71c6f17")
 		)
 		(pad "32" thru_hole oval
-			(at 8.89 -3.81 55)
+			(at 8.89 -3.81)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58922,7 +58830,7 @@
 			(uuid "1317ff66-8ecf-46c9-9612-8d2eae03c537")
 		)
 		(pad "32" smd rect
-			(at 8.89 -3.81 55)
+			(at 8.89 -3.81)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58931,7 +58839,7 @@
 			(uuid "af186015-d283-4209-aade-a247e5de01df")
 		)
 		(pad "33" thru_hole rect
-			(at 8.890001 -6.350001 55)
+			(at 8.890001 -6.350001)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58939,7 +58847,7 @@
 			(uuid "ef4533db-6ea4-4b68-b436-8e9575be570d")
 		)
 		(pad "33" smd rect
-			(at 8.890001 -6.350001 55)
+			(at 8.890001 -6.350001)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58948,7 +58856,7 @@
 			(uuid "8d063f79-9282-4820-bcf4-1ff3c006cf08")
 		)
 		(pad "34" thru_hole oval
-			(at 8.89 -8.89 55)
+			(at 8.89 -8.89)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58956,7 +58864,7 @@
 			(uuid "f5dba25f-5f9b-4770-84f9-c038fb119360")
 		)
 		(pad "34" smd rect
-			(at 8.89 -8.89 55)
+			(at 8.89 -8.89)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58965,7 +58873,7 @@
 			(uuid "0554bea0-89b2-4e25-9ea3-4c73921c94cb")
 		)
 		(pad "35" thru_hole oval
-			(at 8.889999 -11.43 55)
+			(at 8.889999 -11.43)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58974,7 +58882,7 @@
 			(uuid "8aff0f38-92a8-45ec-b106-b185e93ca3fd")
 		)
 		(pad "35" smd rect
-			(at 8.889999 -11.43 55)
+			(at 8.889999 -11.43)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -58983,7 +58891,7 @@
 			(uuid "88606262-3ac5-44a1-aacc-18b26cf4d396")
 		)
 		(pad "36" thru_hole oval
-			(at 8.890001 -13.97 55)
+			(at 8.890001 -13.97)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -58991,7 +58899,7 @@
 			(uuid "63caf46e-0228-40de-b819-c6bd29dd1711")
 		)
 		(pad "36" smd rect
-			(at 8.890001 -13.97 55)
+			(at 8.890001 -13.97)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -59000,7 +58908,7 @@
 			(uuid "cd1cff81-9d8a-4511-96d6-4ddb79484001")
 		)
 		(pad "37" thru_hole oval
-			(at 8.89 -16.51 55)
+			(at 8.89 -16.51)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -59009,7 +58917,7 @@
 			(uuid "a7fc0812-140f-4d96-9cd8-ead8c1c610b1")
 		)
 		(pad "37" smd rect
-			(at 8.89 -16.51 55)
+			(at 8.89 -16.51)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -59018,7 +58926,7 @@
 			(uuid "22962957-1efd-404d-83db-5b233b6c15b0")
 		)
 		(pad "38" thru_hole rect
-			(at 8.89 -19.05 55)
+			(at 8.89 -19.05)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -59026,7 +58934,7 @@
 			(uuid "94a10cae-6ef2-4b64-9d98-fb22aa3306cc")
 		)
 		(pad "38" smd rect
-			(at 8.89 -19.05 55)
+			(at 8.89 -19.05)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -59035,7 +58943,7 @@
 			(uuid "8eb98c56-17e4-4de6-a3e3-06dcfa392040")
 		)
 		(pad "39" thru_hole oval
-			(at 8.89 -21.59 55)
+			(at 8.89 -21.59)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -59044,7 +58952,7 @@
 			(uuid "f33ec0db-ef0f-4576-8054-2833161a8f30")
 		)
 		(pad "39" smd rect
-			(at 8.89 -21.59 55)
+			(at 8.89 -21.59)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -59053,7 +58961,7 @@
 			(uuid "c66a19ed-90c0-4502-ae75-6a4c4ab9f297")
 		)
 		(pad "40" thru_hole oval
-			(at 8.89 -24.13 55)
+			(at 8.89 -24.13)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -59062,7 +58970,7 @@
 			(uuid "0ba17a9b-d889-426c-b4fe-048bed6b6be8")
 		)
 		(pad "40" smd rect
-			(at 8.89 -24.13 55)
+			(at 8.89 -24.13)
 			(size 3.5 1.7)
 			(drill
 				(offset 0.9 0)
@@ -59071,7 +58979,7 @@
 			(uuid "bd085057-7c0e-463a-982b-968a2dc1f0f8")
 		)
 		(pad "41" thru_hole oval
-			(at -2.54 23.9 55)
+			(at -2.54 23.9)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -59080,7 +58988,7 @@
 			(uuid "fc2e9f96-3bed-4896-b995-f56e799f1c77")
 		)
 		(pad "41" smd rect
-			(at -2.54 23.9 145)
+			(at -2.54 23.9 90)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -59089,7 +58997,7 @@
 			(uuid "b21299b9-3c4d-43df-b399-7f9b08eb5470")
 		)
 		(pad "42" thru_hole rect
-			(at 0 23.9 55)
+			(at 0 23.9)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -59097,7 +59005,7 @@
 			(uuid "4cfd9a02-97ef-4af4-a6b8-db9be1a8fda5")
 		)
 		(pad "42" smd rect
-			(at 0 23.9 145)
+			(at 0 23.9 90)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -59106,7 +59014,7 @@
 			(uuid "751d823e-1d7b-4501-9658-d06d459b0e16")
 		)
 		(pad "43" thru_hole oval
-			(at 2.54 23.9 55)
+			(at 2.54 23.9)
 			(size 1.7 1.7)
 			(drill 1.02)
 			(layers "*.Cu" "*.Mask")
@@ -59115,7 +59023,7 @@
 			(uuid "92761c09-a591-4c8e-af4d-e0e2262cb01d")
 		)
 		(pad "43" smd rect
-			(at 2.54 23.9 145)
+			(at 2.54 23.9 90)
 			(size 3.5 1.7)
 			(drill
 				(offset -0.9 0)
@@ -59136,10 +59044,66 @@
 			)
 		)
 	)
+	(footprint "MountingHole:MountingHole_2.2mm"
+		(layer "F.Cu")
+		(uuid "ea07a6dc-87e7-4b6e-84b6-4382c0edd3d6")
+		(at 150.33 79.5)
+		(property "Reference" "MH8"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(uuid "449bda91-911b-4bee-9336-01c3dd4536c3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "MountingHole_2.2mm"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(uuid "34b243e6-05ca-4719-85ea-eb954771f8b1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "87db30eb-89d5-4782-9bcb-0b28ae82c8f5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9719b953-d24e-4199-9fbe-0aaf99d0cc61")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(duplicate_pad_numbers_are_jumpers no)
+		(pad "" np_thru_hole circle
+			(at 0 0)
+			(size 3.2 3.2)
+			(drill 2.2)
+			(layers "*.Mask")
+			(uuid "69a1307e-7943-4be2-8a1d-c7155a170155")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "eaa339c2-40df-53e0-8705-4124b2b86a7e")
-		(at 346.555 152.797 -60)
+		(at 272.555 181.297 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D57"
@@ -59421,7 +59385,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -59429,7 +59393,7 @@
 			(uuid "01686ceb-fcd4-4e5e-8ae5-130e4a948c85")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -59451,7 +59415,7 @@
 	(footprint "Keebio-Parts:C_0603"
 		(layer "F.Cu")
 		(uuid "ed7d907c-2d68-56b6-8640-90326d9ed89f")
-		(at 289 129)
+		(at 195.75 180)
 		(descr "SMT, 1608, 0603")
 		(tags "SMT, 1608, 0603")
 		(property "Reference" "C2"
@@ -59571,7 +59535,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "ee93ad52-9468-5e0e-bff9-9636a90660fd")
-		(at 342.555 145.869 -60)
+		(at 268.555 174.369 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D54"
@@ -59853,7 +59817,7 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -59861,7 +59825,7 @@
 			(uuid "f09df821-483a-4bdc-843d-540b847974be")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -59883,7 +59847,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "ef1acc6d-8d45-53df-9bda-1b7e58d577c7")
-		(at 164.364 46.084 -30)
+		(at 90.364 74.584 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K5"
@@ -60526,7 +60490,7 @@
 			(uuid "60b1a023-7c7f-407d-b5bf-2107b741e233")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -60534,7 +60498,7 @@
 			(uuid "1b55676e-4259-4899-a6e5-eb95f3631d7e")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -60557,7 +60521,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "ef227402-c7a0-5add-9bd0-0afa457a9130")
-		(at 269.113 167.05)
+		(at 195.113 195.55)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K60"
@@ -61231,7 +61195,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "f441cc2a-b612-5d09-a3fc-3ac32a957b84")
-		(at 211.476 78.7839 -30)
+		(at 137.476 107.2839 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K7"
@@ -61874,7 +61838,7 @@
 			(uuid "c63ea4bb-9423-464c-b4a9-73ba7ba1b4d7")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -61882,7 +61846,7 @@
 			(uuid "ff00f85c-5b7d-4752-8a8a-e781c36c574c")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -61905,7 +61869,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "f57298f7-f9ae-5196-b11d-41b1a5b414d0")
-		(at 324.06 128.834 -60)
+		(at 250.06 157.334 -60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D47"
@@ -62187,14 +62151,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "a1d688c1-3bb9-4e72-9f0d-192359671969")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 300)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -62216,7 +62180,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "f6e01126-7a1a-5395-9467-10e4cf52c47a")
-		(at 268.266 101.121 60)
+		(at 194.266 129.621 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D6"
@@ -62498,14 +62462,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "1ec2bd6e-14b4-4782-bc38-2f90e8e9525d")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -62527,7 +62491,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "f7607da3-ed40-598c-a03c-129c75e3415b")
-		(at 233.018 154.672 60)
+		(at 159.018 183.172 60)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D29"
@@ -62809,14 +62773,14 @@
 			)
 		)
 		(pad "1" smd roundrect
-			(at -1.65 0)
+			(at -1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(uuid "32a391e7-d2d4-49d5-94bf-bb240bd5c97a")
 		)
 		(pad "2" smd roundrect
-			(at 1.65 0)
+			(at 1.65 0 60)
 			(size 0.9 1.2)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
@@ -62838,7 +62802,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "f86d69fc-edd6-54ea-8e61-0426bb7b8048")
-		(at 242.091 101.958 -30)
+		(at 168.091 130.458 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K10"
@@ -63481,7 +63445,7 @@
 			(uuid "e73b91a1-c05c-498d-99e0-976306a828e8")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -63489,7 +63453,7 @@
 			(uuid "7ce22e0e-0f67-421c-94c6-7dc57b3bbfca")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -63512,7 +63476,7 @@
 	(footprint "ScottoKeebs_Components:Diode_SOD-123"
 		(layer "F.Cu")
 		(uuid "f9ff9155-b05d-5656-a1e4-72f7894efe28")
-		(at 288.163 202)
+		(at 241 181)
 		(descr "SOD-123")
 		(tags "SOD-123")
 		(property "Reference" "D61"
@@ -63824,7 +63788,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "fa2f0d18-c1ba-5212-afed-6154ecc21011")
-		(at 347.192 176.583 51)
+		(at 273.192 205.083 51)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K58"
@@ -64467,7 +64431,7 @@
 			(uuid "93d49ddf-ae4b-4129-abbb-15d9554c1541")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 51)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -64475,7 +64439,7 @@
 			(uuid "e7bd571b-11d1-44a0-a033-af8f22cbac94")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 51)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -64498,7 +64462,7 @@
 	(footprint "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
 		(layer "F.Cu")
 		(uuid "faeae3b6-6e9c-5b2f-a2aa-6dc36587ad26")
-		(at 225.593 92.4329 -30)
+		(at 151.593 120.9329 -30)
 		(descr "keyswitch Hotswap Socket Keycap 1.00u")
 		(tags "Keyboard Keyswitch Switch Hotswap Socket Relief Cutout Keycap 1.00u")
 		(property "Reference" "K9"
@@ -65141,7 +65105,7 @@
 			(uuid "ceb1f151-8561-4c5f-ae51-c8e38270b273")
 		)
 		(pad "1" smd roundrect
-			(at -7.085 -2.54)
+			(at -7.085 -2.54 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -65149,7 +65113,7 @@
 			(uuid "73d0ebdd-2a39-4098-be21-243d5877f036")
 		)
 		(pad "2" smd roundrect
-			(at 5.842 -5.08)
+			(at 5.842 -5.08 330)
 			(size 2.55 2.5)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.1)
@@ -65168,61 +65132,6 @@
 				(xyz 0 0 0)
 			)
 		)
-	)
-	(gr_rect
-		(start 202.5 69.416515)
-		(end 215 146.416515)
-		(stroke
-			(width 0.1)
-			(type dash)
-		)
-		(fill no)
-		(layer "F.SilkS")
-		(uuid "85c384e8-b5bd-492e-8dfb-f3f9e16e057b")
-	)
-	(gr_circle
-		(center 288.163 116)
-		(end 300.663 116)
-		(stroke
-			(width 0.12)
-			(type dash)
-		)
-		(fill no)
-		(layer "F.SilkS")
-		(uuid "08d26db5-d213-5db1-9af7-ed8405878dff")
-	)
-	(gr_rect
-		(start 361.326 69.416515)
-		(end 373.826 146.416515)
-		(stroke
-			(width 0.1)
-			(type dash)
-		)
-		(fill no)
-		(layer "F.SilkS")
-		(uuid "cdca7384-9f11-5c1b-ad23-03654bb3db87")
-	)
-	(gr_circle
-		(center 288.163 116)
-		(end 305.163 116)
-		(stroke
-			(width 0.12)
-			(type dash)
-		)
-		(fill no)
-		(layer "Dwgs.User")
-		(uuid "006f4911-9688-5498-9f9e-1679293831ca")
-	)
-	(gr_rect
-		(start 77 30)
-		(end 499.325 222)
-		(stroke
-			(width 0.1)
-			(type solid)
-		)
-		(fill no)
-		(layer "Edge.Cuts")
-		(uuid "410871db-4c07-50b8-849e-0d6c73cc19ea")
 	)
 	(embedded_fonts no)
 )

@@ -5,6 +5,106 @@
 	(uuid "88f04964-88b4-463f-87f0-7e04752d97c6")
 	(paper "A3")
 	(lib_symbols
+		(symbol "Goosle_Parts:PWR_FLAG"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim yes)
+			(in_bom no)
+			(on_board no)
+			(in_pos_files no)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#FLG"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Local ERC power flag for Goosle schematic power nets"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 1.27) (xy 2.54 1.27) (xy 0 3.81) (xy -2.54 1.27) (xy 0 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_1_1"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name "pwr"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "ScottoKeebs:MCU_Raspberry_Pi_Pico"
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -855,148 +955,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "keyboard_parts:C"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0.254)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "C"
-				(at 1.27 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "C"
-				(at 1.27 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "SM* C? C1-1"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "C_0_1"
-				(polyline
-					(pts
-						(xy -2.54 0.762) (xy 2.54 0.762)
-					)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -2.54 -0.762) (xy 2.54 -0.762)
-					)
-					(stroke
-						(width 0.254)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "C_1_1"
-				(pin passive line
-					(at 0 5.08 270)
-					(length 4.318)
-					(name "~"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -5.08 90)
-					(length 4.318)
-					(name "~"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.016 1.016)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "keyboard_parts:D"
 			(pin_names
 				(offset 1.016)
@@ -1261,229 +1219,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "keyboard_parts:R"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "R"
-				(at 2.032 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "R"
-				(at 0 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(property "Description" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "R? SM0603 SM0805 R?-* SM1206"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "R_0_1"
-				(rectangle
-					(start -1.016 3.81)
-					(end 1.016 -3.81)
-					(stroke
-						(width 0.3048)
-						(type solid)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "R_1_1"
-				(pin passive line
-					(at 0 6.35 270)
-					(length 2.54)
-					(name "~"
-						(effects
-							(font
-								(size 1.524 1.524)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.524 1.524)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -6.35 90)
-					(length 2.54)
-					(name "~"
-						(effects
-							(font
-								(size 1.524 1.524)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.524 1.524)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Goosle_Parts:PWR_FLAG"
-			(pin_names
-				(offset 0) hide)
-			(exclude_from_sim yes)
-			(in_bom no)
-			(on_board no)
-			(in_pos_files no)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "#FLG"
-				(at 0 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "PWR_FLAG"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "~"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Local ERC power flag for Goosle schematic power nets"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "PWR_FLAG_0_1"
-				(polyline
-					(pts
-						(xy 0 0) (xy 0 1.27) (xy 2.54 1.27) (xy 0 3.81) (xy -2.54 1.27) (xy 0 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "PWR_FLAG_1_1"
-				(pin power_out line
-					(at 0 0 90)
-					(length 0)
-					(name "pwr"
-						(effects
-							(font
-								(size 1.27 1.27)
-							) hide)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							) hide)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 	)
 	(junction
 		(at 78.74 201.93)
@@ -1586,12 +1321,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "28c0cc10-8336-490d-8d62-53445134d82a")
-	)
-	(junction
-		(at 266.7 161.29)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "2bc7359e-c220-43f7-beb4-7ba8cd5993bc")
 	)
 	(junction
 		(at 210.82 38.1)
@@ -1754,12 +1483,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "6cb3d816-7cad-4d0d-af83-abb82840b009")
-	)
-	(junction
-		(at 233.68 161.29)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "6f2355cf-cfbb-4274-a7b7-7e1b3d3deebe")
 	)
 	(junction
 		(at 129.54 91.44)
@@ -2061,6 +1784,42 @@
 		(color 0 0 0 0)
 		(uuid "fe61d670-89e4-4e07-a921-09bc6b1ffd87")
 	)
+	(no_connect
+		(at 345.44 41.91)
+		(uuid "107b1896-b9c7-4319-99eb-5eea04c5e93c")
+	)
+	(no_connect
+		(at 345.44 34.29)
+		(uuid "3b7de6c4-09bd-4168-b203-08bfebd2c6e0")
+	)
+	(no_connect
+		(at 345.44 36.83)
+		(uuid "4d72e553-44f6-4c58-b529-8319314d3a56")
+	)
+	(no_connect
+		(at 345.44 59.69)
+		(uuid "7913af36-827a-43bb-b196-657afb8c5bb5")
+	)
+	(no_connect
+		(at 345.44 54.61)
+		(uuid "7ac784a2-5230-428d-9939-e6c942bf935d")
+	)
+	(no_connect
+		(at 332.74 87.63)
+		(uuid "950262da-11f3-4bef-bcbe-4b4afdfb1ecf")
+	)
+	(no_connect
+		(at 345.44 57.15)
+		(uuid "a7ea78ab-4822-4d00-9d2c-8e6dc71d608c")
+	)
+	(no_connect
+		(at 345.44 46.99)
+		(uuid "cdd268bb-501a-48b7-ba18-f7888d24a03e")
+	)
+	(no_connect
+		(at 327.66 87.63)
+		(uuid "e401794e-17b1-43f2-8fbb-2043c4c5b92e")
+	)
 	(wire
 		(pts
 			(xy 78.74 250.19) (xy 78.74 284.48)
@@ -2070,6 +1829,16 @@
 			(type default)
 		)
 		(uuid "010f96d5-e46e-4f8b-9cac-5e24034e90c5")
+	)
+	(wire
+		(pts
+			(xy 345.44 72.39) (xy 358.14 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "04c9d663-ec75-4320-8f66-7bb16ce269c6")
 	)
 	(wire
 		(pts
@@ -2223,16 +1992,6 @@
 	)
 	(wire
 		(pts
-			(xy 266.7 161.29) (xy 299.72 161.29)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1e8a9f53-5153-4083-af67-75aec29fa198")
-	)
-	(wire
-		(pts
 			(xy 314.96 36.83) (xy 306.07 36.83)
 		)
 		(stroke
@@ -2353,16 +2112,6 @@
 	)
 	(wire
 		(pts
-			(xy 307.34 189.23) (xy 307.34 193.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "32421fdc-eb84-4ee0-9a1d-4535918479eb")
-	)
-	(wire
-		(pts
 			(xy 24.13 43.18) (xy 30.48 43.18)
 		)
 		(stroke
@@ -2443,16 +2192,6 @@
 	)
 	(wire
 		(pts
-			(xy 307.34 179.07) (xy 307.34 175.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "45c1f2b2-6344-48b1-bb11-1e3072370461")
-	)
-	(wire
-		(pts
 			(xy 129.54 149.86) (xy 162.56 149.86)
 		)
 		(stroke
@@ -2463,16 +2202,6 @@
 	)
 	(wire
 		(pts
-			(xy 233.68 161.29) (xy 266.7 161.29)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "46a1e2be-e149-49ca-a251-e09cfc12bc7d")
-	)
-	(wire
-		(pts
 			(xy 314.96 72.39) (xy 306.07 72.39)
 		)
 		(stroke
@@ -2480,6 +2209,16 @@
 			(type default)
 		)
 		(uuid "47950bfd-f4c9-4fe3-81af-72716b1192e1")
+	)
+	(wire
+		(pts
+			(xy 330.2 87.63) (xy 330.2 95.25)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "497df4a3-8210-42a0-bceb-ffa2ebd54c9e")
 	)
 	(wire
 		(pts
@@ -2533,6 +2272,16 @@
 	)
 	(wire
 		(pts
+			(xy 345.44 69.85) (xy 358.14 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "52236a63-90e2-4cc0-aec7-574ff532d444")
+	)
+	(wire
+		(pts
 			(xy 78.74 201.93) (xy 78.74 226.06)
 		)
 		(stroke
@@ -2570,16 +2319,6 @@
 			(type default)
 		)
 		(uuid "541b2dd7-b7d2-445c-bdd7-52d434751515")
-	)
-	(wire
-		(pts
-			(xy 227.33 161.29) (xy 233.68 161.29)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "54b0d530-4cf2-480c-b4ea-a7ec8f306fb1")
 	)
 	(wire
 		(pts
@@ -2723,16 +2462,6 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 149.86) (xy 314.96 156.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6e262587-b068-4265-ad6b-b147ac965d1f")
-	)
-	(wire
-		(pts
 			(xy 30.48 43.18) (xy 63.5 43.18)
 		)
 		(stroke
@@ -2770,16 +2499,6 @@
 			(type default)
 		)
 		(uuid "72a4a238-218d-419c-8f8e-e79c1fdf138b")
-	)
-	(wire
-		(pts
-			(xy 248.92 149.86) (xy 248.92 156.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "76e134e3-8567-4f10-a2c8-eb6dec0632f4")
 	)
 	(wire
 		(pts
@@ -2830,16 +2549,6 @@
 			(type default)
 		)
 		(uuid "7afa1f6b-c9f0-4e48-a5ee-15fd84375270")
-	)
-	(wire
-		(pts
-			(xy 260.35 185.42) (xy 266.7 185.42)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7dca4edf-d3f9-4b0c-92f4-82b01d3db1b3")
 	)
 	(wire
 		(pts
@@ -2923,16 +2632,6 @@
 	)
 	(wire
 		(pts
-			(xy 292.1 189.23) (xy 292.1 193.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "918bc54f-46c8-4e9b-8860-2bacc0b6490b")
-	)
-	(wire
-		(pts
 			(xy 177.8 177.8) (xy 177.8 201.93)
 		)
 		(stroke
@@ -2970,6 +2669,16 @@
 			(type default)
 		)
 		(uuid "947add8e-1f7e-4727-a85c-ab5c748b7d7e")
+	)
+	(wire
+		(pts
+			(xy 345.44 39.37) (xy 353.06 39.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "99927f23-25ff-452d-850c-6c5921a904e1")
 	)
 	(wire
 		(pts
@@ -3013,16 +2722,6 @@
 	)
 	(wire
 		(pts
-			(xy 281.94 149.86) (xy 281.94 156.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a55dfd9f-077a-4201-95c2-f0afcc5b8c4a")
-	)
-	(wire
-		(pts
 			(xy 314.96 59.69) (xy 306.07 59.69)
 		)
 		(stroke
@@ -3030,6 +2729,16 @@
 			(type default)
 		)
 		(uuid "a98a6b4e-1beb-4e96-983c-c524f7f02aa5")
+	)
+	(wire
+		(pts
+			(xy 345.44 52.07) (xy 353.06 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad34e807-7a03-42ad-b098-1f686e1e5aaf")
 	)
 	(wire
 		(pts
@@ -3193,16 +2902,6 @@
 	)
 	(wire
 		(pts
-			(xy 260.35 137.16) (xy 266.7 137.16)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "cc066b3b-a596-4245-af49-a465e6b1be6a")
-	)
-	(wire
-		(pts
 			(xy 314.96 52.07) (xy 306.07 52.07)
 		)
 		(stroke
@@ -3250,16 +2949,6 @@
 			(type default)
 		)
 		(uuid "d6e3b56b-19ed-4361-9665-b0d4def57f75")
-	)
-	(wire
-		(pts
-			(xy 292.1 227.33) (xy 292.1 231.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d848272c-3bea-4336-a4c3-c92d95571a4c")
 	)
 	(wire
 		(pts
@@ -3343,16 +3032,6 @@
 	)
 	(wire
 		(pts
-			(xy 281.94 125.73) (xy 281.94 132.08)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e05bb0fa-cec1-4b31-89cc-ee24c493ce76")
-	)
-	(wire
-		(pts
 			(xy 96.52 207.01) (xy 129.54 207.01)
 		)
 		(stroke
@@ -3370,16 +3049,6 @@
 			(type default)
 		)
 		(uuid "e3863528-3990-4868-a92e-323b12560e4e")
-	)
-	(wire
-		(pts
-			(xy 292.1 203.2) (xy 292.1 214.63)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e42cb6c0-e5c3-43f5-b051-65b6ec25e338")
 	)
 	(wire
 		(pts
@@ -3420,16 +3089,6 @@
 			(type default)
 		)
 		(uuid "e5d8c290-a692-47dc-92c4-c77300043198")
-	)
-	(wire
-		(pts
-			(xy 292.1 179.07) (xy 292.1 175.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e7a3069e-1915-45b8-89fa-a8aa34f2e905")
 	)
 	(wire
 		(pts
@@ -3500,26 +3159,6 @@
 			(type default)
 		)
 		(uuid "f319a408-2f08-4884-a4c7-bc1140a7b747")
-	)
-	(wire
-		(pts
-			(xy 299.72 113.03) (xy 281.94 113.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f875029e-2c3e-4791-bd18-e540959e665c")
-	)
-	(wire
-		(pts
-			(xy 281.94 173.99) (xy 281.94 180.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f9b6fc95-8487-45aa-8583-5468a8c608b6")
 	)
 	(wire
 		(pts
@@ -3601,16 +3240,6 @@
 		)
 		(uuid "15ecf120-0d25-43b8-aacd-e61bfb527874")
 	)
-	(label "GND"
-		(at 307.34 175.26 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1687404f-76dd-43a1-ba60-ea0c6af66819")
-	)
 	(label "ROW3"
 		(at 24.13 255.27 180)
 		(effects
@@ -3630,6 +3259,16 @@
 			(justify right bottom)
 		)
 		(uuid "1b012de5-74be-4fb9-894b-01696d99be33")
+	)
+	(label "GND"
+		(at 353.06 52.07 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1b5c62c6-9630-44c6-b5cc-47e167121197")
 	)
 	(label "LCOL0"
 		(at 306.07 54.61 180)
@@ -3732,6 +3371,16 @@
 		(uuid "2e249119-c7c9-4f42-9e98-9f1315fc9d60")
 	)
 	(label "GND"
+		(at 330.2 95.25 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "2f1e7be9-f3a8-4f3b-8348-4c1c82e4544f")
+	)
+	(label "GND"
 		(at 306.07 64.77 180)
 		(effects
 			(font
@@ -3740,36 +3389,6 @@
 			(justify right bottom)
 		)
 		(uuid "3129e1c7-60bf-4b65-a6c0-e17c82009d3c")
-	)
-	(label "ROW5"
-		(at 260.35 137.16 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3ab54d0d-dce2-454b-bfe9-d1b329a1f433")
-	)
-	(label "ROW5"
-		(at 260.35 185.42 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3e828687-0efc-432f-a3d6-a8dfd966b57a")
-	)
-	(label "+3V3"
-		(at 281.94 113.03 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3f3ad312-d443-4438-ba47-96a774960978")
 	)
 	(label "ROW4"
 		(at 24.13 149.86 180)
@@ -3781,25 +3400,15 @@
 		)
 		(uuid "42f84c89-1402-45c6-bf68-06c63c184dda")
 	)
-	(label "ROW5"
-		(at 227.33 161.29 180)
+	(label "RCOL4"
+		(at 358.14 72.39 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
-		(uuid "43959abe-a2fa-4aeb-bc7a-73e207d2c238")
-	)
-	(label "LCOL0"
-		(at 281.94 125.73 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "46aa4567-bb1c-4bf0-a571-08ab570d8c68")
+		(uuid "460c9467-be7c-40cf-bb1f-8fc071e9ee59")
 	)
 	(label "LCOL2"
 		(at 306.07 59.69 180)
@@ -3922,6 +3531,16 @@
 		(uuid "75b93c65-e621-4542-aa9c-ec1d5a63fd7d")
 	)
 	(label "GND"
+		(at 353.06 39.37 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "777a6cc2-97c2-43a4-84a2-493c10529f54")
+	)
+	(label "GND"
 		(at 358.14 64.77 180)
 		(effects
 			(font
@@ -3931,15 +3550,15 @@
 		)
 		(uuid "77df46ca-d980-4f80-a26b-8cb38e575d48")
 	)
-	(label "LCOL3"
-		(at 314.96 149.86 270)
+	(label "GND"
+		(at 292.1 101.6 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "7c6467e1-4c62-4a7d-aea2-61e30f68fb12")
+		(uuid "7b4d3388-11f3-48dc-b007-21b924e26700")
 	)
 	(label "ROW1"
 		(at 24.13 67.31 180)
@@ -3951,16 +3570,6 @@
 		)
 		(uuid "8210ae1a-6354-4044-9664-bf6597df8662")
 	)
-	(label "+3V3"
-		(at 292.1 193.04 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "85d1fdea-05b1-4779-a238-6df6f9fc2097")
-	)
 	(label "ROW4"
 		(at 306.07 46.99 180)
 		(effects
@@ -3971,25 +3580,15 @@
 		)
 		(uuid "886ab663-619e-458d-96cc-ab4fe156afdb")
 	)
-	(label "LCOL4"
-		(at 281.94 173.99 270)
+	(label "+3V3"
+		(at 292.1 92.71 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "917bef24-9133-4b61-a589-c70ec6c70b07")
-	)
-	(label "LCOL1"
-		(at 248.92 149.86 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "989b12c0-5f11-4777-bad9-e83718b665d1")
+		(uuid "92fd0f11-08ad-4c67-a6c8-299bc2602c27")
 	)
 	(label "ROW3"
 		(at 306.07 44.45 180)
@@ -4042,26 +3641,6 @@
 		(uuid "bcb78f41-f071-4142-aeb6-9be327639280")
 	)
 	(label "GND"
-		(at 347.98 133.35 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "bd0caaaf-2238-477f-a243-53b61adb4a7b")
-	)
-	(label "+3V3"
-		(at 292.1 231.14 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "c50e1797-c0a9-4887-bebd-3107d957f5a7")
-	)
-	(label "GND"
 		(at 358.14 77.47 180)
 		(effects
 			(font
@@ -4071,25 +3650,15 @@
 		)
 		(uuid "caac5fe3-a732-49d9-bba1-435ddffc786c")
 	)
-	(label "LCOL2"
-		(at 281.94 149.86 270)
+	(label "RCOL5"
+		(at 358.14 69.85 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
-		(uuid "cd9f05eb-b2d6-404b-9509-0cb82ddbeb76")
-	)
-	(label "+3V3"
-		(at 307.34 193.04 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "d29a17de-0c14-4175-80c7-77f3cc16185c")
+		(uuid "d203b658-b1c5-4802-8301-116549b67028")
 	)
 	(label "ROW2"
 		(at 24.13 91.44 180)
@@ -4120,16 +3689,6 @@
 			(justify right bottom)
 		)
 		(uuid "e0f7c3f9-aa01-4484-8234-0e5789ac44f8")
-	)
-	(label "GND"
-		(at 292.1 175.26 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "e28e4588-936b-4c34-97b2-5baead3ec52f")
 	)
 	(label "RCOL4"
 		(at 177.8 171.45 270)
@@ -4393,85 +3952,6 @@
 			(project "goosle"
 				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
 					(reference "D8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "keyboard_parts:D")
-		(at 299.72 157.48 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "054d48cc-9209-4c26-9c4a-a643cfc0c961")
-		(property "Reference" "D62"
-			(at 302.26 158.75 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "D62"
-			(at 302.26 161.29 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Components:Diode_SOD-123"
-			(at 299.72 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 299.72 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 299.72 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e824e488-d7ee-41b1-bdd6-a49e24a6bc2e")
-		)
-		(pin "2"
-			(uuid "7073e3de-ac48-4f5b-8e8d-ed15f6f4d5b2")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "D62")
 					(unit 1)
 				)
 			)
@@ -4873,164 +4353,6 @@
 		)
 	)
 	(symbol
-		(lib_id "keyboard_parts:KEYSW")
-		(at 241.3 156.21 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "15391ba6-1976-4350-843b-921b255fc5ad")
-		(property "Reference" "K60"
-			(at 240.03 156.21 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "MB_LEFT"
-			(at 241.3 153.67 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
-			(at 241.3 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 241.3 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 241.3 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "dcead62d-37b9-4d43-9af7-a282b91a5581")
-		)
-		(pin "2"
-			(uuid "ab48a562-6dd1-49c1-85a7-c0392b3f1e3b")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "K60")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "keyboard_parts:KEYSW")
-		(at 274.32 156.21 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "15e1ecd5-bae8-46cc-b200-0ef559c14cc5")
-		(property "Reference" "K61"
-			(at 273.05 156.21 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "MB_CENTER"
-			(at 274.32 153.67 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
-			(at 274.32 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 274.32 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 274.32 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "89b93c80-52f7-4b1e-8643-2df469cdefe0")
-		)
-		(pin "2"
-			(uuid "edc8f863-6729-4ae1-a1e0-f80d3bb475e8")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "K61")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "keyboard_parts:D")
 		(at 129.54 179.07 0)
 		(unit 1)
@@ -5262,85 +4584,6 @@
 			(project "goosle"
 				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
 					(reference "K55")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "keyboard_parts:D")
-		(at 266.7 181.61 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1a147bf4-11e2-4fe6-9563-99b6aca5cfe3")
-		(property "Reference" "D63"
-			(at 269.24 182.88 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "D63"
-			(at 269.24 185.42 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Components:Diode_SOD-123"
-			(at 266.7 181.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 266.7 181.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 266.7 181.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9a7b280f-e6ad-4ea8-9bcf-34e195bd2d4a")
-		)
-		(pin "2"
-			(uuid "f732b7b8-d8be-40ac-b4c5-94a061bd485f")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "D63")
 					(unit 1)
 				)
 			)
@@ -6289,85 +5532,6 @@
 			(project "goosle"
 				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
 					(reference "D5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "keyboard_parts:R")
-		(at 292.1 220.98 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "316a52ec-dbcf-4a11-a0e9-fc8e995040da")
-		(property "Reference" "R1"
-			(at 290.83 220.98 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10k"
-			(at 292.1 224.79 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Keebio-Parts:R_0603"
-			(at 292.1 220.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 292.1 220.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 292.1 220.98 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e4683cc5-9cea-40bb-baa0-308c307d297f")
-		)
-		(pin "2"
-			(uuid "137b6765-5ccb-4469-be9d-ec32f902508d")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "R1")
 					(unit 1)
 				)
 			)
@@ -7875,87 +7039,6 @@
 		)
 	)
 	(symbol
-		(lib_id "keyboard_parts:C")
-		(at 292.1 184.15 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "521232d5-1dcf-4b3b-a58b-9b6f3f881764")
-		(property "Reference" "C1"
-			(at 290.83 184.15 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "100n"
-			(at 292.1 187.96 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Keebio-Parts:C_0603"
-			(at 292.1 184.15 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 292.1 184.15 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 292.1 184.15 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d3276215-4ecd-421b-8a2f-ffa4fcbadfe9")
-		)
-		(pin "2"
-			(uuid "5382444d-59e8-49ca-b380-27d9c035717c")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "C1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "keyboard_parts:D")
 		(at 162.56 227.33 0)
 		(unit 1)
@@ -8108,85 +7191,6 @@
 			(project "goosle"
 				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
 					(reference "K26")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "keyboard_parts:KEYSW")
-		(at 274.32 132.08 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "5903c466-3235-404b-881f-3aea14d1740f")
-		(property "Reference" "K59"
-			(at 273.05 132.08 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "MB_UP"
-			(at 274.32 129.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
-			(at 274.32 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 274.32 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 274.32 132.08 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e506a635-dac1-47b3-aba9-f4682d3161fe")
-		)
-		(pin "2"
-			(uuid "645d370f-cb3a-4f6f-813f-f9f9eb5457a7")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "K59")
 					(unit 1)
 				)
 			)
@@ -8588,85 +7592,6 @@
 		)
 	)
 	(symbol
-		(lib_id "keyboard_parts:D")
-		(at 233.68 157.48 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "61775f76-f994-4aab-a288-dddf37b900af")
-		(property "Reference" "D60"
-			(at 236.22 158.75 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "D60"
-			(at 236.22 161.29 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Components:Diode_SOD-123"
-			(at 233.68 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 233.68 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 233.68 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a26de90c-2aca-4014-8baf-c85574591241")
-		)
-		(pin "2"
-			(uuid "d71ad955-b744-4de0-b2bf-adbaf1c3671d")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "D60")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "keyboard_parts:KEYSW")
 		(at 137.16 86.36 0)
 		(unit 1)
@@ -8740,85 +7665,6 @@
 			(project "goosle"
 				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
 					(reference "K16")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "keyboard_parts:KEYSW")
-		(at 274.32 180.34 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "63a32078-00cd-46bc-8a96-fec212a95f0b")
-		(property "Reference" "K63"
-			(at 273.05 180.34 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "MB_DOWN"
-			(at 274.32 177.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
-			(at 274.32 180.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 274.32 180.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 274.32 180.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2bba795b-d534-408a-8f71-4fda5141c80d")
-		)
-		(pin "2"
-			(uuid "89cf9a0c-ecc2-4ead-bf95-eddacf9b87eb")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "K63")
 					(unit 1)
 				)
 			)
@@ -9616,85 +8462,6 @@
 	)
 	(symbol
 		(lib_id "keyboard_parts:KEYSW")
-		(at 307.34 156.21 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "7d87148f-493a-4c8d-a72b-7f8ec3abb9a2")
-		(property "Reference" "K62"
-			(at 306.07 156.21 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "MB_RIGHT"
-			(at 307.34 153.67 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Hotswap:Hotswap_MX_1.00u"
-			(at 307.34 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 307.34 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 307.34 156.21 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "00e78f8b-1c52-4e7b-a1fc-a77e03fca3f2")
-		)
-		(pin "2"
-			(uuid "628aad9f-c68a-4d0b-bee2-dfc2a4412a17")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "K62")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "keyboard_parts:KEYSW")
 		(at 38.1 201.93 0)
 		(unit 1)
 		(body_style 1)
@@ -10484,87 +9251,6 @@
 		)
 	)
 	(symbol
-		(lib_id "keyboard_parts:C")
-		(at 307.34 184.15 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "898df286-2bf8-41b2-a940-d79ba6e55a1b")
-		(property "Reference" "C2"
-			(at 306.07 184.15 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "4.7u"
-			(at 307.34 187.96 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Keebio-Parts:C_0603"
-			(at 307.34 184.15 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 307.34 184.15 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 307.34 184.15 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3020ac43-351f-45c0-9922-60594902dfb3")
-		)
-		(pin "2"
-			(uuid "8c1cf028-23c1-4687-b943-c0ff25117aab")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "C2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "keyboard_parts:KEYSW")
 		(at 137.16 284.48 0)
 		(unit 1)
@@ -10954,85 +9640,6 @@
 			(project "goosle"
 				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
 					(reference "D38")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "keyboard_parts:D")
-		(at 266.7 157.48 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "9989f59c-2c54-46f7-8c96-5859460bddeb")
-		(property "Reference" "D61"
-			(at 269.24 158.75 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "D61"
-			(at 269.24 161.29 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Components:Diode_SOD-123"
-			(at 266.7 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 266.7 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 266.7 157.48 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "245b6d59-8340-472a-9382-1ee4656ded0c")
-		)
-		(pin "2"
-			(uuid "0cedf00b-b6d3-4024-9104-00c0a64820bc")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "D61")
 					(unit 1)
 				)
 			)
@@ -13137,85 +11744,6 @@
 		)
 	)
 	(symbol
-		(lib_id "keyboard_parts:D")
-		(at 266.7 133.35 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d20d3f14-4029-4723-bed4-9670b65dae91")
-		(property "Reference" "D59"
-			(at 269.24 134.62 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "D59"
-			(at 269.24 137.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" "ScottoKeebs_Components:Diode_SOD-123"
-			(at 266.7 133.35 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 266.7 133.35 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 266.7 133.35 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "f13485e0-d282-4bba-abbf-7b5d48f209ea")
-		)
-		(pin "2"
-			(uuid "28efba76-1ba9-4527-9b27-ba07f258e680")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "D59")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "keyboard_parts:KEYSW")
 		(at 203.2 38.1 0)
 		(unit 1)
@@ -13769,6 +12297,83 @@
 		)
 	)
 	(symbol
+		(lib_id "Goosle_Parts:PWR_FLAG")
+		(at 292.1 101.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim yes)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "e07ef2d6-98a3-444c-8271-95a7fe9c549e")
+		(property "Reference" "#FLG02"
+			(at 292.1 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 292.1 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 292.1 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 292.1 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Local ERC power flag for Goosle schematic power nets"
+			(at 292.1 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "42d0acc3-2654-4f31-9b77-02e56e249dce")
+		)
+		(instances
+			(project "goosle"
+				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
+					(reference "#FLG02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "keyboard_parts:D")
 		(at 162.56 146.05 0)
 		(unit 1)
@@ -13842,6 +12447,83 @@
 			(project "goosle"
 				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
 					(reference "D29")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Goosle_Parts:PWR_FLAG")
+		(at 292.1 92.71 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim yes)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "e488ee6b-7844-474c-8276-38dd9580fc43")
+		(property "Reference" "#FLG01"
+			(at 292.1 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 292.1 95.25 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 292.1 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 292.1 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Local ERC power flag for Goosle schematic power nets"
+			(at 292.1 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "40aba894-8f5d-4ac7-8299-ace51174e46e")
+		)
+		(instances
+			(project "goosle"
+				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
+					(reference "#FLG01")
 					(unit 1)
 				)
 			)
@@ -14557,321 +13239,6 @@
 				)
 			)
 		)
-	)
-	(no_connect
-		(at 327.66 87.63)
-		(uuid "e401794e-17b1-43f2-8fbb-2043c4c5b92e")
-	)
-	(no_connect
-		(at 332.74 87.63)
-		(uuid "950262da-11f3-4bef-bcbe-4b4afdfb1ecf")
-	)
-	(no_connect
-		(at 345.44 41.91)
-		(uuid "107b1896-b9c7-4319-99eb-5eea04c5e93c")
-	)
-	(no_connect
-		(at 345.44 34.29)
-		(uuid "3b7de6c4-09bd-4168-b203-08bfebd2c6e0")
-	)
-	(no_connect
-		(at 345.44 36.83)
-		(uuid "4d72e553-44f6-4c58-b529-8319314d3a56")
-	)
-	(no_connect
-		(at 345.44 46.99)
-		(uuid "cdd268bb-501a-48b7-ba18-f7888d24a03e")
-	)
-	(wire
-		(pts
-			(xy 330.2 87.63) (xy 330.2 95.25)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "497df4a3-8210-42a0-bceb-ffa2ebd54c9e")
-	)
-	(label "GND"
-		(at 330.2 95.25 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "2f1e7be9-f3a8-4f3b-8348-4c1c82e4544f")
-	)
-	(wire
-		(pts
-			(xy 345.44 39.37) (xy 353.06 39.37)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "99927f23-25ff-452d-850c-6c5921a904e1")
-	)
-	(label "GND"
-		(at 353.06 39.37 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "777a6cc2-97c2-43a4-84a2-493c10529f54")
-	)
-	(wire
-		(pts
-			(xy 345.44 52.07) (xy 353.06 52.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ad34e807-7a03-42ad-b098-1f686e1e5aaf")
-	)
-	(label "GND"
-		(at 353.06 52.07 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1b5c62c6-9630-44c6-b5cc-47e167121197")
-	)
-	(symbol
-		(lib_id "Goosle_Parts:PWR_FLAG")
-		(at 292.1 92.71 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim yes)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "e488ee6b-7844-474c-8276-38dd9580fc43")
-		(property "Reference" "#FLG01"
-			(at 292.1 88.9 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 292.1 95.25 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 292.1 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 292.1 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Local ERC power flag for Goosle schematic power nets"
-			(at 292.1 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "40aba894-8f5d-4ac7-8299-ace51174e46e")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "#FLG01")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "+3V3"
-		(at 292.1 92.71 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "92fd0f11-08ad-4c67-a6c8-299bc2602c27")
-	)
-	(symbol
-		(lib_id "Goosle_Parts:PWR_FLAG")
-		(at 292.1 101.6 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim yes)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "e07ef2d6-98a3-444c-8271-95a7fe9c549e")
-		(property "Reference" "#FLG02"
-			(at 292.1 97.79 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 292.1 104.14 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 292.1 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "~"
-			(at 292.1 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Local ERC power flag for Goosle schematic power nets"
-			(at 292.1 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "42d0acc3-2654-4f31-9b77-02e56e249dce")
-		)
-		(instances
-			(project "goosle"
-				(path "/88f04964-88b4-463f-87f0-7e04752d97c6"
-					(reference "#FLG02")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(label "GND"
-		(at 292.1 101.6 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "7b4d3388-11f3-48dc-b007-21b924e26700")
-	)
-	(no_connect
-		(at 345.44 54.61)
-		(uuid "7ac784a2-5230-428d-9939-e6c942bf935d")
-	)
-	(no_connect
-		(at 345.44 57.15)
-		(uuid "a7ea78ab-4822-4d00-9d2c-8e6dc71d608c")
-	)
-	(wire
-		(pts
-			(xy 345.44 72.39) (xy 358.14 72.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "04c9d663-ec75-4320-8f66-7bb16ce269c6")
-	)
-	(wire
-		(pts
-			(xy 345.44 69.85) (xy 358.14 69.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "52236a63-90e2-4cc0-aec7-574ff532d444")
-	)
-	(label "RCOL4"
-		(at 358.14 72.39 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "460c9467-be7c-40cf-bb1f-8fc071e9ee59")
-	)
-	(label "RCOL5"
-		(at 358.14 69.85 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "d203b658-b1c5-4802-8301-116549b67028")
-	)
-	(no_connect
-		(at 345.44 59.690000000000005)
-		(uuid "7913af36-827a-43bb-b196-657afb8c5bb5")
 	)
 	(sheet_instances
 		(path "/"

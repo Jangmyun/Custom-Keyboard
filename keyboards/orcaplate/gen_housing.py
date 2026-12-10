@@ -4,7 +4,8 @@
   검지 쪽(안쪽)이 새끼 쪽(바깥)보다 높다 → 가운데가 용마루인 지붕형. 벽은 수직, 바닥은 수평.
   중앙 키는 용마루 위에 걸치므로 그 자리만 지붕을 수평으로 얕게 파낸 자리(recess)에 올린다.
 - bottom:  평판 하판. 벽 안쪽 수직 보스에 M2 접시머리 나사로 고정.
-- Pi Pico: 가운데 위쪽 웨지, 지붕 밑에 수평으로 매단다(스탠드오프 길이는 지붕 높이에 맞춤).
+- Pi Pico: 가운데 위쪽, USB 끝이 뒷벽에 닿게. 텐팅으로 높아진 안쪽 스위치 밑에 수평으로 두고
+  USB 쪽은 지붕의 숄더+위치 핀, 반대쪽은 하판 받침 기둥(위치 핀)이 받친다.
 - SPLAY는 출력판(BED) 여유가 가장 큰 각도로, HALF_GAP은 키캡이 겹치지 않고 각 반쪽 키가
   용마루를 넘지 않는 최소 간격으로 자동 탐색한다.
 - 출력: 윗면이 평면이 아니므로 하우징은 바닥(열린 면)을 베드에 두고 지붕 밑에 서포트를 넣어 출력.
@@ -58,8 +59,8 @@ SCREW_N = 10
 PICO_W, PICO_L, PICO_T = 21.0, 51.0, 1.0
 PICO_HOLE_DX, PICO_HOLE_DY = 11.4, 47.0      # 마운트 홀 간격, 홀 지름 2.1
 PICO_CLEAR = 2.0          # 피코 외곽 ↔ 스위치 몸통 최소 거리 (배선 여유)
-STANDOFF_H = 3.5          # 지붕 밑면(최저점) → PCB 윗면 (USB 커넥터·BOOTSEL 높이)
-STANDOFF_R = 2.4          # 반대쪽 끝: M2 나사 스탠드오프
+STANDOFF_H = 3.5          # PCB 윗면 위 부품 여유 (USB 커넥터·BOOTSEL 높이)
+POST_R = 2.4              # 하판 받침 기둥 (4개 홀 아래)
 PEG_SHOULDER_R = 1.5      # USB 쪽: 커넥터(폭 8)가 두 홀 사이에 있어 가는 숄더 + 위치 핀
 PEG_R = 0.9
 PEG_L = 2.0
@@ -161,15 +162,24 @@ class Layout:
 
         self.shape = shapes
         self.bodies = unary_union(shapes(SW_BODY))
-        # 피코: 가운데 위쪽 웨지, 스위치 몸통에서 PICO_CLEAR 위
-        y0 = min(y for _, y, _ in raw)
-        while box(-PICO_W / 2, y0, PICO_W / 2, y0 + PICO_L).distance(self.bodies) < PICO_CLEAR \
-                or box(-PICO_W / 2, y0, PICO_W / 2, y0 + PICO_L).intersects(self.bodies):
-            y0 += 0.25
-        self.pico = box(-PICO_W / 2, y0, PICO_W / 2, y0 + PICO_L)
-        bump = box(-PICO_W / 2 - 4, y0, PICO_W / 2 + 4, y0 + PICO_L + 1.0 + WALL - MARGIN)
-        caps = unary_union(shapes(U) + [bump])
-        self.outline = caps.convex_hull.buffer(MARGIN - CORNER_R).buffer(CORNER_R, quad_segs=6).simplify(0.05)
+        self.pockets = unary_union(shapes(POCKET))
+        # 피코: 가운데 위쪽, USB 끝이 뒤쪽 벽에 닿게. 텐팅으로 안쪽 스위치가 높으므로 그 밑으로
+        # 들어갈 수 있다(높이는 PCB_TOP에서 검사). 평면에서는 마운트 기둥만 스위치를 피하면 된다.
+        caps = unary_union(shapes(U))
+        y1 = caps.convex_hull.buffer(MARGIN).bounds[3] - WALL - 1.0     # 돌출 없이 벽에 닿는 위치
+        while not self._mounts_clear(y1):
+            y1 += 0.25
+        self.pico = box(-PICO_W / 2, y1 - PICO_L, PICO_W / 2, y1)
+        bump = box(-PICO_W / 2 - 4, y1 - PICO_L, PICO_W / 2 + 4, y1 + 1.0 + WALL - MARGIN)
+        self.outline = unary_union([caps, bump]).convex_hull.buffer(MARGIN - CORNER_R) \
+            .buffer(CORNER_R, quad_segs=6).simplify(0.05)
+
+    def _mounts_clear(self, y1):
+        """지붕에서 내려오는 USB 쪽 숄더가 스위치 몸통과 겹치지 않는지.
+        USB 반대쪽 끝은 스위치 밑이라 지붕에 매달 수 없으므로 하판 받침 기둥이 받친다."""
+        y = y1 - (PICO_L - PICO_HOLE_DY) / 2
+        return all(Point(sx * PICO_HOLE_DX / 2, y).distance(self.bodies) >= PEG_SHOULDER_R + 0.6
+                   for sx in (-1, 1))
 
     def valid(self):
         caps = self.shape(18.0)
@@ -227,13 +237,17 @@ Z_MIN = min(roof(x, y) for x, y in verts(outline))
 _edge = outline.exterior
 Z_MAX = max(roof(*_edge.interpolate(_edge.length * i / 2000).coords[0]) for i in range(2000))
 
-# ---- 피코: 지붕 밑면 최저점 아래 STANDOFF_H에 수평 ----
+# ---- 피코: 지붕 밑면·위에 걸친 스위치 핀 아래 STANDOFF_H에 수평 ----
 px0, py0, px1, py1 = pico.bounds
-PCB_TOP = min(under(x, y) for x, y in verts(pico)) - STANDOFF_H
+# 피코 위(부품면)에 걸치는 스위치: 핀 끝 - 배선 여유 아래로 부품 높이(STANDOFF_H)만큼 띄운다
+_over = [min(roof(x, y) for x, y in verts(bd)) - SW_DEPTH / CT - WIRE_GAP
+         for bd in lay.shape(SW_BODY) if bd.intersects(pico.buffer(1.0))]
+PCB_TOP = round(min([min(under(x, y) for x, y in verts(pico))] + _over) - STANDOFF_H, 3)
 assert PCB_TOP - PICO_T - BOT_T >= 2.0, f"피코 뒷면 납땜 여유 부족 ({PCB_TOP - PICO_T - BOT_T:.2f})"
 hole_y = [py1 - (PICO_L - PICO_HOLE_DY) / 2, py0 + (PICO_L - PICO_HOLE_DY) / 2]
 pegs = [(sx * PICO_HOLE_DX / 2, hole_y[0]) for sx in (-1, 1)]
-standoffs = [(sx * PICO_HOLE_DX / 2, hole_y[1]) for sx in (-1, 1)]
+far = [(sx * PICO_HOLE_DX / 2, hole_y[1]) for sx in (-1, 1)]
+PCB_BOT = PCB_TOP - PICO_T
 
 # ---- 하판 보스 ----
 cavity = outline.buffer(-WALL, join_style="mitre").simplify(0.05)
@@ -304,12 +318,10 @@ lines = [
     "  | cut(_cav)",
     # 수직 보스·스탠드오프를 위까지 세운 뒤 지붕 위를 한꺼번에 잘라 낸다
     f"  | add(cyl({BOSS_R}, {ZTOP - BOT_T:.3f}, segs=32), at={at(bxy, (ZTOP + BOT_T) / 2)})",
-    f"  | add(cyl({STANDOFF_R}, {ZTOP - PCB_TOP:.3f}, segs=32), at={at(standoffs, (ZTOP + PCB_TOP) / 2)})",
     f"  | add(cyl({PEG_SHOULDER_R}, {ZTOP - PCB_TOP:.3f}, segs=24), at={at(pegs, (ZTOP + PCB_TOP) / 2)})",
     f"  | cut({halfspace(0, False)})",
     f"  | cut({halfspace(0, True)})",
     f"  | cut(cyl({BOSS_PILOT_R}, {BOSS_PILOT_L * 2}, segs=24), at={at(bxy, BOT_T)})",
-    f"  | cut(cyl({BOSS_PILOT_R}, 10, segs=24), at={at(standoffs, PCB_TOP)})",
     f"  | add(cyl({PEG_R}, {PEG_L + 0.2}, segs=24), at={at(pegs, PCB_TOP - PEG_L / 2 + 0.1)})",
     # 홀은 하나씩 순차 컷 (한 번에 합쳐 자르면 non-manifold)
     *hole_lines,
@@ -320,10 +332,14 @@ lines = [
     f"bottom = extrude2d(_proj, 0, {BOT_T})",
     f"  | cut(cyl({SCREW_R}, 10, segs=24), at={at(bxy, 0)})",
     f"  | cut(cone({CSK_R + 0.3}, {SCREW_R - 0.3}, {CSK_R - SCREW_R + 0.6:.2f}, segs=24), at={at(bxy, (CSK_R - SCREW_R + 0.6) / 2 - 0.3)})",
+    # 피코 받침 기둥: 하판을 닫으면 PCB를 USB 쪽 숄더에 눌러 고정. 반대쪽은 위치 핀, USB 쪽은 핀 끝 자리
+    f"  | add(cyl({POST_R}, {PCB_BOT - BOT_T + 0.1:.3f}, segs=32), at={at(pegs + far, (PCB_BOT + BOT_T - 0.1) / 2)})",
+    f"  | add(cyl({PEG_R}, {PICO_T + 1.1:.3f}, segs=24), at={at(far, PCB_BOT + (PICO_T + 1) / 2 - 0.05)})",
+    f"  | cut(cyl({PEG_R + 0.2}, 3, segs=24), at={at(pegs, PCB_BOT)})",
     '  | mat("pla_grey", color=(0.35, 0.36, 0.38), roughness=0.7)',
     # 확인용 Pico 더미 (출력 대상 아님)
     f"pico_ref = box({PICO_W}, {PICO_L}, {PICO_T}, at=(0, {(py0 + py1) / 2:.2f}, {PCB_TOP - PICO_T / 2:.3f}))",
-    f"  | cut(cyl(1.05, 4, segs=24), at={at(pegs + standoffs, PCB_TOP - PICO_T / 2)})",
+    f"  | cut(cyl(1.05, 4, segs=24), at={at(pegs + far, PCB_TOP - PICO_T / 2)})",
     f"  | add(box(8, 5.5, 2.8, at=(0, {py1 - 2.75 + 1.3:.2f}, {PCB_TOP + 1.4:.3f})))",
     '  | mat("pico_green", color=(0.1, 0.45, 0.2))',
     "clearance(housing, pico_ref)",

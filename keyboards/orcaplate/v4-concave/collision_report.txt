@@ -1,0 +1,9 @@
+keys=45  result=PASS
+switch->housing max penetration 0.06 mm (tolerance 0.2)
+min distance cap_up-case: 4.75 mm
+min distance cap_down-case: 0.81 mm
+min distance switch-bottom/pico: 1.70 mm
+min distance cap_up-cap_up: 0.85 mm
+min distance cap_down-cap_up: 0.98 mm
+min distance cap-switch: 0.89 mm
+min distance switch-switch: 0.10 mm

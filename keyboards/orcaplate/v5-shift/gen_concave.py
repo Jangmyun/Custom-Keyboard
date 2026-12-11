@@ -60,6 +60,8 @@ FLANGE_SAG = -0.3         # 플랜지 밑 표면이 자기 평면보다 이만�
 MARGIN, CORNER_R, WALL, BOT_T = 2.5, 5.0, 2.0, 2.0
 BOSS_R, BOSS_PILOT_R, BOSS_PILOT_L = 2.6, 0.8, 6.0
 SCREW_R, CSK_R, SCREW_N = 1.1, 2.1, 10
+FOOT_D, FOOT_H = 12.7, 3.0     # 투명 반구형 고무발 Ø12.7 × 3 mm (3M 범폰 SJ5312급, 키보드에 흔한 크기)
+FOOT_RECESS_R, FOOT_RECESS_D = FOOT_D / 2 + 0.3, 1.0   # 하판 밑면 안착 홈
 
 # ---- Raspberry Pi Pico ----
 PICO_W, PICO_L, PICO_T = 21.0, 51.0, 1.0
@@ -350,6 +352,15 @@ bxy = [(p.x, p.y) for p in bosses]
 for x, y in bxy:
     assert BOT_T + BOSS_PILOT_L + 0.5 < under(x, y), f"보스 파일럿이 너무 김 @({x:.0f},{y:.0f})"
 
+# ---- 고무발 홈: 반쪽마다 뒤-바깥, 바깥 꼭짓점, 앞-바깥(시프트 아래), 앞-안쪽(엄지 아래) ----
+# 타자 하중이 지지 다각형 밖으로 나가지 않도록 외곽 꼭짓점 가까이 둔다. 나사 카운터싱크는 피한다.
+FOOT_TARGETS = [(-105, 80), (-140, 14), (-115, -30), (-28, -70)]
+foot_ring = outline.buffer(-(FOOT_RECESS_R + 2.5)).exterior.segmentize(1.0)
+foot_ok = [Point(c) for c in foot_ring.coords
+           if all(Point(c).distance(Point(b)) > FOOT_RECESS_R + CSK_R + 1.5 for b in bxy)]
+fxy = [(q.x, q.y) for q in (min(foot_ok, key=lambda c: c.distance(Point(t))) for t in FOOT_TARGETS)]
+fxy += [(-x, y) for x, y in fxy]
+
 
 # ---- Sculta 출력 ----
 def ring(poly, nd=3):
@@ -407,6 +418,7 @@ lines += [
     f"bottom = extrude2d(_proj, 0, {BOT_T})",
     f"  | cut(cyl({SCREW_R}, 10, segs=24), at={at(bxy, 0)})",
     f"  | cut(cone({CSK_R + 0.3}, {SCREW_R - 0.3}, {CSK_R - SCREW_R + 0.6:.2f}, segs=24), at={at(bxy, (CSK_R - SCREW_R + 0.6) / 2 - 0.3)})",
+    f"  | cut(cyl({FOOT_RECESS_R}, {FOOT_RECESS_D * 2}, segs=48), at={at(fxy, 0)})",
     f"  | add(cyl({POST_R}, {PCB_BOT - BOT_T + 0.1:.3f}, segs=32), at={at(pegs + far, (PCB_BOT + BOT_T - 0.1) / 2)})",
     f"  | add(cyl({PEG_R}, {PICO_T + 1.1:.3f}, segs=24), at={at(far, PCB_BOT + (PICO_T + 1) / 2 - 0.05)})",
     f"  | cut(cyl({PEG_R + 0.2}, 3, segs=24), at={at(pegs, PCB_BOT)})",
@@ -429,4 +441,5 @@ print(f"splay={lay.splay} half_gap={lay.half_gap} keys={len(all_keys)} bosses={l
       f"outline={ob[2] - ob[0]:.1f}x{ob[3] - ob[1]:.1f} bed_fit={fit:.1f}mm@{fit_angle}deg "
       f"wall_z={Z_MIN:.1f}..{max(edge_z):.1f} cap_top_max={Z_MAX:.1f} "
       f"seat_sag={sag:.2f} seat_intrusion={intr:.2f} "
-      f"pico_solder_gap={PCB_BOT - BOT_T:.1f} R_row={R_ROW:.1f} R_col={R_COL:.1f}")
+      f"pico_solder_gap={PCB_BOT - BOT_T:.1f} R_row={R_ROW:.1f} R_col={R_COL:.1f} "
+      f"feet={[(round(x, 1), round(y, 1)) for x, y in fxy]}")

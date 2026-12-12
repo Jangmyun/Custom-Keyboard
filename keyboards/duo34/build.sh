@@ -22,4 +22,7 @@ rm -f duo34_jlcpcb_gerber.zip
 "$K" pcb render --side bottom -w 1400 -h 1200 --background opaque -o render_bottom.png duo34.kicad_pcb > /dev/null
 
 uv run --with shapely --with numpy --with trimesh --with manifold3d python gen_case.py
+PYTHONUTF8=1 uv run --with keymap-drawer keymap parse -c 10 -z zmk-config/config/duo34.keymap -o keymap.yaml
+sed -i 's/^layout: {zmk_keyboard: duo34}/layout: {ortho_layout: {split: true, rows: 3, columns: 5, thumbs: 2}}/' keymap.yaml
+PYTHONUTF8=1 uv run --with keymap-drawer keymap draw keymap.yaml -o keymap.svg
 echo "build ok"

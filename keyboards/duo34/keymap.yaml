@@ -1,0 +1,61 @@
+layout: {ortho_layout: {split: true, rows: 3, columns: 5, thumbs: 2}}
+layers:
+  base:
+  - [Q, W, E, R, T, Y, U, I, O, P]
+  - - {t: A, h: LCTRL}
+    - S
+    - D
+    - F
+    - G
+    - H
+    - J
+    - K
+    - L
+    - {t: ;, h: RCTRL}
+  - - {t: Z, h: LSHFT}
+    - {t: X, h: LALT}
+    - {t: C, h: LGUI}
+    - V
+    - B
+    - N
+    - M
+    - {t: ',', h: RGUI}
+    - {t: ., h: RALT}
+    - {t: /, h: RSHFT}
+  - - {t: TAB, h: nav}
+    - SPACE
+    - {t: RET, h: sym}
+    - BSPC
+  nav:
+  - [ESC, '7', '8', '9', LANG1, HOME, PG DN, PG UP, END, DEL]
+  - [LCTRL, '4', '5', '6', '0', LEFT, DOWN, UP, RIGHT, '''']
+  - [LSHFT, '1', '2', '3', CAPS, LANG2, VOL DN, VOL UP, MUTE, RSHFT]
+  - - {type: held}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  sym:
+  - ['!', '@', '#', $, '%', ^, '&', '*', (, )]
+  - ['`', '~', '-', '=', +, _, '[', ']', '{', '}']
+  - [F1, F2, F3, F4, F5, F6, \, '|', '"', '''']
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {type: held}
+    - {t: ▽, type: trans}
+  adj:
+  - - {t: BT, h: '0'}
+    - {t: BT, h: '1'}
+    - {t: BT, h: '2'}
+    - {t: BT, h: '3'}
+    - {t: BT, h: '4'}
+    - F7
+    - F8
+    - F9
+    - F10
+    - F11
+  - [BT CLR, '', '', '', OUT TOG, PSCRN, '', '', '', F12]
+  - ['&bootloader', '&sys_reset', '', '', '', '', '', '', '&sys_reset', '&bootloader']
+  - - {type: held}
+    - {t: ▽, type: trans}
+    - {type: held}
+    - {t: ▽, type: trans}

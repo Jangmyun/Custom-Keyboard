@@ -107,7 +107,10 @@ PCB 한 종류를 뒤집어 양손에 쓴다. 실크에 면마다 `LEFT` / `RIGH
 3. 각 MCU를 USB로 연결하고 리셋 버튼을 **두 번 빠르게** 눌러 `NICENANO` 드라이브가 뜨면 해당 uf2 복사.
 4. 처음 짝지을 때나 좌우 연결이 안 될 때: 양쪽에 `settings_reset` 을 먼저 올린 다음 각 펌웨어를 다시 올린다.
 
-기본 키맵(`zmk-config/config/duo34.keymap`):
+기본 키맵(`zmk-config/config/duo34.keymap`, 그림 `keymap.svg` — keymap-drawer로 생성):
+
+![keymap](keymap.svg)
+
 - 엄지: 왼쪽 `Tab/NAV` `Space`, 오른쪽 `Enter/SYM` `Backspace`
 - 홈/아랫줄 모드탭: A·; = Ctrl, Z·/ = Shift, X·. = Alt, C·, = GUI
 - NAV: 숫자, 방향키, **한/영(LANG1)**, 한자(LANG2), 볼륨

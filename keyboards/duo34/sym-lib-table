@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "duo34")(type "KiCad")(uri "${KIPRJMOD}/duo34.kicad_sym")(options "")(descr "duo34"))
+)

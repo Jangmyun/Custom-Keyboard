@@ -18,6 +18,9 @@ nice!nano 호환 **SuperMini nRF52840**(알리익스프레스)으로 만드는 3
 | 파일 | 내용 |
 |---|---|
 | `gen_pcb.py` | PCB 생성기 (배치 → 자체 2층 A* 자동 배선 → GND 면 → 저장). KiCad 10 파이썬으로 실행 |
+| `gen_sch.py` | PCB 넷에서 회로도 생성 (심볼 UUID로 PCB 풋프린트와 연결, 회로도 패리티 0) |
+| `duo34.kicad_sch` / `duo34_schematic.pdf` | 회로도 (문서용 — PCB가 원본) |
+| `build.sh` | 전체 재생성 + 검증 + 거버 + 렌더 + 케이스 한 번에 |
 | `check_pcb.py` | 좌/우 각각 점퍼를 반영해 키→GPIO, GND·B+·RST, 단락 여부 검증 |
 | `duo34.kicad_pcb` / `duo34.kicad_pro` | KiCad 10 프로젝트 |
 | `duo34.pretty/` | 리버서블 MX, SuperMini, 슬라이드 스위치 풋프린트 |
@@ -29,12 +32,7 @@ nice!nano 호환 **SuperMini nRF52840**(알리익스프레스)으로 만드는 3
 | `case_plate_{left,right}.stl` | (선택) 스위치 보강판 1.5 mm, 4.4 cm³ |
 | `zmk-config/` | ZMK 사용자 설정 (그대로 새 GitHub 저장소로 올리면 Actions가 펌웨어 빌드) |
 
-다시 만들기:
-```
-"C:/Program Files/KiCad/10.0/bin/python.exe" gen_pcb.py
-"C:/Program Files/KiCad/10.0/bin/python.exe" check_pcb.py
-"C:/Program Files/KiCad/10.0/bin/kicad-cli.exe" pcb drc --severity-error --severity-warning -o drc.rpt duo34.kicad_pcb
-```
+다시 만들기 (Git Bash): `./build.sh` — 검증 하나라도 실패하면 멈춘다.
 
 ## 키 배치
 
@@ -117,7 +115,8 @@ PCB 한 종류를 뒤집어 양손에 쓴다. 실크에 면마다 `LEFT` / `RIGH
 
 ## 검증 상태
 
-- KiCad DRC: 오류 0, 경고 0, 미연결 0 (`drc.rpt`)
+- KiCad DRC: 오류 0, 경고 0, 미연결 0, 회로도 패리티 0 (`drc.rpt`)
+- KiCad ERC: 0 (`erc.rpt`)
 - `check_pcb.py`: 좌/우 모두 PASS (키 17개 → 서로 다른 GPIO, GND/B+/RST 정상, 3V3 미사용, 단락 없음)
 - ZMK 빌드는 로컬에서 돌려 보지 못했다. 첫 Actions 빌드 결과를 확인할 것.
 - 실물 미검증 항목: SuperMini 클론별 핀헤더 위치 편차, SS12D00G3 실제 핀 간격(장공으로 대응).

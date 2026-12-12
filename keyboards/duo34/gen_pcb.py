@@ -13,13 +13,14 @@
 import heapq
 import json
 import math
+import uuid
 from pathlib import Path
 
 import numpy as np
 import pcbnew
 
 HERE = Path(__file__).parent
-VERSION = "v1.0"
+VERSION = "v1.4"
 KICAD_FP = Path(r"C:/Program Files/KiCad/10.0/share/kicad/footprints")
 
 MM = pcbnew.FromMM
@@ -123,8 +124,8 @@ def fp_slide_switch(board):
     """SPDT 미니 슬라이드(SS12D00G3 등). 핀 간격이 2.54 / 3.0 mm 두 종류라 양 끝 핀은 장공으로 둘 다 받는다."""
     fp = pcbnew.FOOTPRINT(board)
     fp.SetFPID(pcbnew.LIB_ID("duo34", "SW_Slide_SPDT_P2.54-3.0mm"))
-    add_pad(fp, "1", 0, 0, 1.7, 0.9)                     # 공통
-    for num, x in (("2", -2.77), ("3", 2.77)):
+    add_pad(fp, "2", 0, 0, 1.7, 0.9)                     # 공통 (KiCad Switch:SW_SPDT 핀 번호와 같게)
+    for num, x in (("1", -2.77), ("3", 2.77)):
         p = add_pad(fp, num, x, 0, (2.5, 1.7), 0.9)
         p.SetShape(pcbnew.PAD_SHAPE_OVAL)
         p.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
@@ -137,6 +138,7 @@ def fp_slide_switch(board):
 def fp_load(lib, name, board):
     fp = pcbnew.FootprintLoad(str(KICAD_FP / f"{lib}.pretty"), name)
     assert fp is not None, name
+    fp.SetFPID(pcbnew.LIB_ID(lib, name))     # 라이브러리 별칭 유지 (회로도 Footprint 필드와 맞춤)
     return fp
 
 
@@ -167,8 +169,18 @@ def net(name):
     return nets[name]
 
 
+SCH_NS = uuid.UUID("6c0a3a52-4f0e-4d8e-9a57-6d756f333400")   # gen_sch.py 와 같은 네임스페이스
+
+
+def sym_uuid(ref):
+    return str(uuid.uuid5(SCH_NS, ref))
+
+
 def place(fp, ref, x, y, rot=0.0, back=False, value=""):
     fp.SetReference(ref)
+    fp.SetPath(pcbnew.KIID_PATH(f"/{sym_uuid(ref)}"))
+    fp.SetSheetname("/")
+    fp.SetSheetfile("duo34.kicad_sch")
     fp.SetValue(value or fp.GetFPID().GetLibItemName().wx_str())
     fp.Value().SetVisible(False)
     board.Add(fp)
@@ -230,6 +242,7 @@ for name, col, i, tf, tb in JUMPERS:
         for g in list(fp.GraphicalItems()):
             if g.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
                 fp.Remove(g)
+        fp.SetFPID(pcbnew.LIB_ID("duo34", "SolderJumper-2_P1.3mm_Open_NoSilk"))
         setnet(fp, "1", f"J_{mid}")
         setnet(fp, "2", tgt)
 
@@ -245,8 +258,15 @@ setnet(jst, "1", "BAT")
 setnet(jst, "2", "GND")
 pwr = place(fp_slide_switch(board), "SW_PWR", *PWR_AT, value="POWER")
 pwr.Reference().SetPosition(V(PWR_AT[0], PWR_AT[1] - 2.9))
-setnet(pwr, "1", "B+")
-setnet(pwr, "2", "BAT")
+setnet(pwr, "2", "B+")
+setnet(pwr, "1", "BAT")
+# 연결 없는 핀: KiCad가 회로도에서 만드는 이름과 같게 (회로도 패리티)
+for p in mcu.Pads():
+    if not p.GetNetname():
+        n = int(p.GetNumber())
+        i, a, b = (n - 1, PINS_L, PINS_R) if n <= 12 else (24 - n, PINS_R, PINS_L)
+        p.SetNet(net(f"unconnected-(U1-{a[i]}{{slash}}{b[i]}-Pad{n})"))
+setnet(pwr, "3", "unconnected-(SW_PWR-C-Pad3)")
 for k, (x, y) in enumerate(HOLES):
     place(fp_load("MountingHole", "MountingHole_2.2mm_M2", board), f"H{k + 1}", x, y)
 
@@ -642,7 +662,12 @@ board.Save(str(out))
 
 lib = HERE / "duo34.pretty"
 lib.mkdir(exist_ok=True)
-for f in (fp_mx_reversible(board), fp_mcu(board), fp_slide_switch(board)):
+_jmp = fp_load("Jumper", "SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm", board)
+for g in list(_jmp.GraphicalItems()):
+    if g.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+        _jmp.Remove(g)
+_jmp.SetFPID(pcbnew.LIB_ID("duo34", "SolderJumper-2_P1.3mm_Open_NoSilk"))
+for f in (fp_mx_reversible(board), fp_mcu(board), fp_slide_switch(board), _jmp):
     pcbnew.PCB_IO_MGR.FindPlugin(pcbnew.PCB_IO_MGR.KICAD_SEXP).FootprintSave(str(lib), f)
 
 # 핀맵 (펌웨어용): 키 번호 → (왼손 GPIO, 오른손 GPIO)

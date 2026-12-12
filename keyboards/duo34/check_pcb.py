@@ -56,7 +56,7 @@ for side, jside in (("left", "F"), ("right", "B")):
             parent[find(a)] = find(b)
     groups = {}
     for p in fps["U1"].Pads():
-        if p.GetNetname():
+        if p.GetNetname() and not p.GetNetname().startswith("unconnected-"):   # 연결 없는 핀(넷 1패드)
             groups.setdefault(find(p.GetNetname()), []).append(mcu_func(p.GetNumber(), side))
     funcs = lambda name: groups.get(find(name), [])
 
@@ -67,7 +67,7 @@ for side, jside in (("left", "F"), ("right", "B")):
     gnd = funcs("GND")
     if not gnd or set(gnd) != {"GND"}:
         errors.append(f"{side} GND: {gnd}")
-    if funcs("B+") != ["B+"] or find(pad_net("SW_PWR", "1")[0]) != find("B+"):
+    if funcs("B+") != ["B+"] or find(pad_net("SW_PWR", "2")[0]) != find("B+"):
         errors.append(f"{side} B+: {funcs('B+')}")
     if funcs("RST") != ["RST"] or find(pad_net("SW_RST", "1")[0]) != find("RST"):
         errors.append(f"{side} RST: {funcs('RST')}")

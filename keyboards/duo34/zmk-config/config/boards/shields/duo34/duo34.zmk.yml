@@ -1,0 +1,11 @@
+file_format: "1"
+id: duo34
+name: duo34
+type: shield
+url: https://github.com/Jangmyun/Custom-Keyboard/tree/main/keyboards/duo34
+requires: [pro_micro]
+features:
+  - keys
+siblings:
+  - duo34_left
+  - duo34_right

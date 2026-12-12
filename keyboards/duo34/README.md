@@ -1,0 +1,104 @@
+# duo34
+
+nice!nano 호환 **SuperMini nRF52840**(알리익스프레스)으로 만드는 34키 무선 스플릿 키보드.
+
+![top](render_top.png)
+
+| 항목 | 내용 |
+|---|---|
+| 키 | 34 (한쪽 5×3 + 엄지 2), Cherry MX, 열 스태거 |
+| MCU | SuperMini nRF52840 × 2 (nice!nano v2 핀배열·부트로더 호환) |
+| 연결 | 블루투스 (왼손 = 센트럴), 좌우 사이 선 없음 |
+| 회로 | 키 직결(다이오드 없음): 스위치 한쪽 GND, 다른 쪽 GPIO |
+| PCB | **리버서블 1종** 98.2 × 85.0 mm, 2층 — JLCPCB 100 × 100 mm 이하 최저가 구간, 5장으로 양손 + 여분 3장 |
+| 펌웨어 | ZMK v0.3 (`zmk-config/`) |
+
+## 파일
+
+| 파일 | 내용 |
+|---|---|
+| `gen_pcb.py` | PCB 생성기 (배치 → 자체 2층 A* 자동 배선 → GND 면 → 저장). KiCad 10 파이썬으로 실행 |
+| `check_pcb.py` | 좌/우 각각 점퍼를 반영해 키→GPIO, GND·B+·RST, 단락 여부 검증 |
+| `duo34.kicad_pcb` / `duo34.kicad_pro` | KiCad 10 프로젝트 |
+| `duo34.pretty/` | 리버서블 MX, SuperMini, 슬라이드 스위치 풋프린트 |
+| `duo34_jlcpcb_gerber.zip` | **JLCPCB 업로드용 거버 + 드릴** |
+| `drc.rpt` | DRC 결과 (오류·경고 0) |
+| `pinmap.json` | 키 번호 → 왼손/오른손 GPIO |
+| `zmk-config/` | ZMK 사용자 설정 (그대로 새 GitHub 저장소로 올리면 Actions가 펌웨어 빌드) |
+
+다시 만들기:
+```
+"C:/Program Files/KiCad/10.0/bin/python.exe" gen_pcb.py
+"C:/Program Files/KiCad/10.0/bin/python.exe" check_pcb.py
+"C:/Program Files/KiCad/10.0/bin/kicad-cli.exe" pcb drc --severity-error --severity-warning -o drc.rpt duo34.kicad_pcb
+```
+
+## 키 배치
+
+```
+ K0  K1  K2  K3  K4          K4  K3  K2  K1  K0     ← 오른손은 같은 PCB를 뒤집은 것
+ K5  K6  K7  K8  K9          K9  K8  K7  K6  K5
+K10 K11 K12 K13 K14         K14 K13 K12 K11 K10
+            K15 K16         K16 K15
+```
+열 스태거(새끼 → 검지 안쪽): +7.0, +2.0, 0, +3.0, +5.5 mm. 키 간격 19.05 mm.
+
+## JLCPCB 주문
+
+`duo34_jlcpcb_gerber.zip` 업로드, 나머지는 기본값:
+- Layers 2, Dimensions 98.2 × 85 mm (자동 인식), PCB Qty **5**, Thickness 1.6 mm
+- Color 초록(추가 비용 없음), Surface Finish HASL
+- 전원 스위치 자리의 장공(타원 구멍) 2개는 일반 도금 구멍과 같이 처리된다
+
+최소 치수: 트랙 0.25 mm, 간격 0.2 mm, 비아 0.6 / 0.3 mm, 최소 드릴 0.3 mm — JLCPCB 기본 공정 범위.
+
+## 부품 (양손 합계)
+
+| 부품 | 수량 | 비고 |
+|---|---:|---|
+| PCB | 2 (5장 주문) | 위 거버 |
+| SuperMini nRF52840 | 2 | 알리 검색어 "nice!nano supermini nRF52840". 핀헤더 동봉 |
+| MX 스위치 | 34 | **PCB 마운트(5핀)** 권장 — 보강판 없이도 고정. 3핀이면 보강판 필요 |
+| 1u 키캡 | 34 | |
+| Li-Po 배터리 3.7 V, JST PH 2.0 | 2 | 예: 301230 (110 mAh) ~ 502030 (250 mAh). **극성 확인** |
+| JST PH 2.0 2핀 수직 소켓 (B2B-PH-K) | 2 | 배터리 대신 선 직접 납땜도 가능 |
+| SPDT 미니 슬라이드 스위치 SS12D00G3 | 2 | 핀 간격 2.54 / 3.0 mm 둘 다 들어감 (장공) |
+| 6 × 6 mm 택트 스위치 (THT 4핀) | 2 | 리셋 |
+| M2 나사 + 스페이서 | 10 | 장착 구멍 한쪽 5개 |
+| 12핀 소켓 (선택) | 4 | MCU 탈착용. 쓰지 않으면 핀헤더로 직접 납땜 |
+
+## 조립 — 왼손 / 오른손 구분이 핵심
+
+PCB 한 종류를 뒤집어 양손에 쓴다. 실크에 면마다 `LEFT` / `RIGHT` 가 적혀 있다.
+
+| | 왼손 | 오른손 |
+|---|---|---|
+| 위를 보는 면 | `LEFT: MCU + switches on this side` 가 적힌 면 (F) | 뒤집어 `RIGHT: ...` 면 (B) |
+| 스위치·MCU·리셋·전원 스위치 꽂는 면 | 그 면 | 그 면 |
+| 납땜할 점퍼 | 그 면의 점퍼 4개 (MCU 자리 안쪽) | 그 면의 점퍼 4개 |
+
+1. **점퍼 먼저**: MCU가 올라갈 면의 솔더 점퍼 4개(MCU 자리 안쪽, 핀 열 사이)를 납으로 이어 준다. MCU를 올리면 가려지므로 반드시 먼저 한다. 반대쪽 면 점퍼는 절대 잇지 않는다 — 이으면 B+ 와 GPIO, GND 와 RST 가 단락된다.
+2. **MCU**: 칩·USB 단자가 보이는 면이 위(PCB 반대쪽)를 향하게, USB가 보드 바깥 가장자리(`USB` 표시 쪽)를 향하게 꽂는다.
+3. 리셋 버튼, 전원 스위치를 같은 면에 꽂고 반대 면에서 납땜.
+4. JST 소켓은 **반대 면(아래)** 에 꽂아 배터리를 PCB 밑에 둔다. `+` 표시가 배터리 빨간 선 쪽. 알리 배터리는 극성이 반대인 제품이 있으니 꽂기 전에 멀티미터로 확인.
+5. 스위치 34개를 같은 면에서 꽂고 납땜. 리버서블 패드라 구멍이 4개씩 보이지만, 스위치 핀은 그 면에 맞는 2개에만 들어간다.
+
+## 펌웨어
+
+1. `zmk-config/` 내용을 새 GitHub 저장소(예: `zmk-config-duo34`)의 루트로 올린다.
+2. Actions 탭 → 빌드 완료 후 `firmware` 아티팩트 다운로드: `duo34_left-nice_nano_v2-zmk.uf2`, `duo34_right-...uf2`, `settings_reset-...uf2`.
+3. 각 MCU를 USB로 연결하고 리셋 버튼을 **두 번 빠르게** 눌러 `NICENANO` 드라이브가 뜨면 해당 uf2 복사.
+4. 처음 짝지을 때나 좌우 연결이 안 될 때: 양쪽에 `settings_reset` 을 먼저 올린 다음 각 펌웨어를 다시 올린다.
+
+기본 키맵(`zmk-config/config/duo34.keymap`):
+- 엄지: 왼쪽 `Tab/NAV` `Space`, 오른쪽 `Enter/SYM` `Backspace`
+- 홈/아랫줄 모드탭: A·; = Ctrl, Z·/ = Shift, X·. = Alt, C·, = GUI
+- NAV: 숫자, 방향키, **한/영(LANG1)**, 한자(LANG2), 볼륨
+- NAV + SYM 동시: 블루투스 프로필 0~4, 출력 전환, 부트로더
+
+## 검증 상태
+
+- KiCad DRC: 오류 0, 경고 0, 미연결 0 (`drc.rpt`)
+- `check_pcb.py`: 좌/우 모두 PASS (키 17개 → 서로 다른 GPIO, GND/B+/RST 정상, 3V3 미사용, 단락 없음)
+- ZMK 빌드는 로컬에서 돌려 보지 못했다. 첫 Actions 빌드 결과를 확인할 것.
+- 실물 미검증 항목: SuperMini 클론별 핀헤더 위치 편차, SS12D00G3 실제 핀 간격(장공으로 대응).

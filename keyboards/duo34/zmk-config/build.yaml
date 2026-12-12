@@ -1,0 +1,8 @@
+# SuperMini nRF52840 은 nice!nano v2 와 핀·부트로더가 같으므로 nice_nano_v2 보드로 빌드
+include:
+  - board: nice_nano_v2
+    shield: duo34_left
+  - board: nice_nano_v2
+    shield: duo34_right
+  - board: nice_nano_v2
+    shield: settings_reset

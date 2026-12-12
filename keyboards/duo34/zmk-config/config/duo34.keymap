@@ -1,0 +1,64 @@
+/*
+ * duo34 기본 키맵 (QWERTY). 엄지: 왼쪽 [NAV/Tab] [Space]  오른쪽 [Enter/SYM] [Bksp]
+ * NAV + SYM 동시 → ADJ (블루투스·부트로더)
+ * 한/영: NAV 레이어의 LANG1 (Windows 한국어 IME, macOS 모두 동작)
+ */
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/outputs.h>
+
+#define BASE 0
+#define NAV  1
+#define SYM  2
+#define ADJ  3
+
+/ {
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        tri_layer {
+            if-layers = <NAV SYM>;
+            then-layer = <ADJ>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base {
+            bindings = <
+&kp Q            &kp W        &kp E        &kp R        &kp T          &kp Y   &kp U        &kp I          &kp O        &kp P
+&mt LCTRL A      &kp S        &kp D        &kp F        &kp G          &kp H   &kp J        &kp K          &kp L        &mt RCTRL SEMI
+&mt LSHFT Z      &mt LALT X   &mt LGUI C   &kp V        &kp B          &kp N   &kp M        &mt RGUI COMMA &mt RALT DOT &mt RSHFT FSLH
+                                           &lt NAV TAB  &kp SPACE      &lt SYM RET   &kp BSPC
+            >;
+        };
+
+        nav {
+            bindings = <
+&kp ESC          &kp N7       &kp N8       &kp N9       &kp LANG1      &kp HOME  &kp PG_DN  &kp PG_UP  &kp END    &kp DEL
+&kp LCTRL        &kp N4       &kp N5       &kp N6       &kp N0         &kp LEFT  &kp DOWN   &kp UP     &kp RIGHT  &kp APOS
+&kp LSHFT        &kp N1       &kp N2       &kp N3       &kp CAPS       &kp LANG2 &kp C_VOL_DN &kp C_VOL_UP &kp C_MUTE &kp RSHFT
+                                           &trans       &trans         &trans    &trans
+            >;
+        };
+
+        sym {
+            bindings = <
+&kp EXCL         &kp AT       &kp HASH     &kp DLLR     &kp PRCNT      &kp CARET &kp AMPS   &kp STAR   &kp LPAR   &kp RPAR
+&kp GRAVE        &kp TILDE    &kp MINUS    &kp EQUAL    &kp PLUS       &kp UNDER &kp LBKT   &kp RBKT   &kp LBRC   &kp RBRC
+&kp F1           &kp F2       &kp F3       &kp F4       &kp F5         &kp F6    &kp BSLH   &kp PIPE   &kp DQT    &kp APOS
+                                           &trans       &trans         &trans    &trans
+            >;
+        };
+
+        adj {
+            bindings = <
+&bt BT_SEL 0     &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4   &kp F7    &kp F8     &kp F9     &kp F10    &kp F11
+&bt BT_CLR       &none        &none        &none        &out OUT_TOG   &kp PSCRN &none      &none      &none      &kp F12
+&bootloader      &sys_reset   &none        &none        &none          &none     &none      &none      &sys_reset &bootloader
+                                           &trans       &trans         &trans    &trans
+            >;
+        };
+    };
+};

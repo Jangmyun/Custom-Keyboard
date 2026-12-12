@@ -1,6 +1,6 @@
 """duo34 3D 프린팅 케이스: 하판 트레이 + (선택) 스위치 보강판. 왼손/오른손(거울상) 각각.
 
-- 트레이: 바닥 2.0 mm, PCB 밑 공간 6.5 mm(스위치 핀 · MCU 핀 · 수직 JST · 배터리), 벽은 PCB 윗면 높이까지.
+- 트레이: 바닥 2.0 mm, PCB 밑 공간 8.5 mm(두께 4 mm 배터리 위로 스위치 핀이 지나갈 수 있게), 벽은 PCB 윗면 높이까지.
   M2 장착 구멍 5곳에 받침 기둥(Ø5, 자가 탭 구멍 Ø1.7). USB 쪽 벽은 플러그가 닿지 않게 낮춘다.
   밑면에 고무발 홈(Ø13.3 × 0.8) 4개.
 - 보강판: 1.5 mm, 윗면 = PCB 윗면 + 5.0 mm (MX 규격). 14 mm 사각 구멍. 스위치가 붙잡으므로 나사 없음.
@@ -22,7 +22,7 @@ from shapely.ops import unary_union
 HERE = Path(__file__).parent
 L = json.loads((HERE / "pinmap.json").read_text(encoding="utf-8"))
 
-FLOOR, CAVITY, PCB_T = 2.0, 6.5, 1.6
+FLOOR, CAVITY, PCB_T = 2.0, 8.5, 1.6     # 공간 8.5 = 배터리 4 + 스위치 핀 3.5 + 여유
 GAP, WALL = 0.4, 2.0
 PCB_Z0 = FLOOR + CAVITY                 # PCB 밑면
 PCB_Z1 = PCB_Z0 + PCB_T                 # PCB 윗면 = 벽 높이

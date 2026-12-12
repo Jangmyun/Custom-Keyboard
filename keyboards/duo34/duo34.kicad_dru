@@ -1,0 +1,4 @@
+(version 1)
+# 좁은 곳의 스위치 GND 패드는 열 방출 스포크 1개로도 충분 (전류 수 mA)
+(rule "thermal spokes"
+  (constraint min_resolved_spokes 1))

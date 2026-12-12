@@ -1,0 +1,5 @@
+run.log
+*.kicad_prl
+copper.svg
+fp-info-cache
+*-backups/

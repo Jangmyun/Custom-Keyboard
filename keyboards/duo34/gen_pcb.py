@@ -652,7 +652,11 @@ def func(col, i, side):
     return PINS_R[i] if col == "L" else PINS_L[i]
 
 
-pinmap = {"board_mm": [round(BW, 2), round(BH, 2)], "keys": []}
+pinmap = {"board_mm": [round(BW, 2), round(BH, 2)], "keys": [],
+          "outline": [[round(float(x), 3), round(float(y), 3)] for x, y in
+                      ((pcbnew.ToMM(outline.Outline(0).CPoint(i).x) - OX, pcbnew.ToMM(outline.Outline(0).CPoint(i).y) - OY)
+                       for i in range(outline.Outline(0).PointCount()))],
+          "holes": HOLES, "mcu": [MCU_C[0], MCU_C[1], MCU_LEN, MCU_W], "rst": RST_AT, "jst": JST_AT, "pwr": PWR_AT}
 for k in range(17):
     if k == 16:
         left, right = func("L", 0, "left"), func("R", 0, "right")

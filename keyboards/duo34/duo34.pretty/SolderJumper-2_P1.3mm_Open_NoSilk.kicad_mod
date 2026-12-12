@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 -1.8 0)
 		(layer "F.SilkS")
-		(uuid "ecdcec1b-ccaa-45d9-94dd-43142892cd19")
+		(uuid "6468f88f-526f-40e0-9d81-22e2a0f4187b")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm"
 		(at 0 1.9 0)
 		(layer "F.Fab")
-		(uuid "30a1c0fc-d356-4bf6-a193-e37626af31f5")
+		(uuid "298cef2d-14da-40eb-bd5b-03ec8207f76e")
 		(effects
 			(font
 				(size 1 1)
@@ -32,7 +32,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "d6e733e8-ad95-46c1-86b4-32d306b64d25")
+		(uuid "f22122e0-4055-4ab4-bf77-2ea784198cc3")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -45,7 +45,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "7d6b55e8-6cba-43d7-859b-9a5174004aa5")
+		(uuid "3eb03617-707a-40b2-95b3-2608336351d2")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -65,7 +65,7 @@
 		)
 		(fill yes)
 		(layer "F.Mask")
-		(uuid "018ce53f-f66d-45b6-8353-2a9f0470349a")
+		(uuid "31ef1327-f724-4d7b-ac33-ee965d8b30a6")
 	)
 	(fp_line
 		(start -1.65 -1.25)
@@ -75,7 +75,7 @@
 			(type solid)
 		)
 		(layer "F.CrtYd")
-		(uuid "8ab84d3e-34d8-4690-a7de-68e29a0ed072")
+		(uuid "375416ab-03c0-44ae-8d51-4df3ae6cd827")
 	)
 	(fp_line
 		(start -1.65 -1.25)
@@ -85,7 +85,7 @@
 			(type solid)
 		)
 		(layer "F.CrtYd")
-		(uuid "b5d2fc5e-3252-4bf7-a7cf-9e5ca96ccc79")
+		(uuid "796af140-7610-4fd2-b15c-ece263872254")
 	)
 	(fp_line
 		(start 1.65 1.25)
@@ -95,7 +95,7 @@
 			(type solid)
 		)
 		(layer "F.CrtYd")
-		(uuid "76397cd4-2ef2-4de5-8478-bfac1d9e2bd8")
+		(uuid "ab601874-dd9e-4ec8-b438-4757b8adfd1b")
 	)
 	(fp_line
 		(start 1.65 1.25)
@@ -105,19 +105,19 @@
 			(type solid)
 		)
 		(layer "F.CrtYd")
-		(uuid "72c89bcb-7fa2-4365-9b1d-513eed533c81")
+		(uuid "59e02871-807c-422c-9bb3-45876d462e87")
 	)
 	(pad "1" smd rect
 		(at -0.65 0)
 		(size 1 1.5)
 		(layers "F.Cu" "F.Mask")
-		(uuid "5eca5059-1253-4160-8bfc-a63454299610")
+		(uuid "849df9a3-75e2-4a0d-97f4-320fb23e2351")
 	)
 	(pad "2" smd rect
 		(at 0.65 0)
 		(size 1 1.5)
 		(layers "F.Cu" "F.Mask")
-		(uuid "dfd68e95-a04a-4d95-97ae-a5376982d548")
+		(uuid "c90ba6ca-af27-4fe1-91f6-ba74ec20443b")
 	)
 	(embedded_fonts no)
 )

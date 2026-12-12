@@ -20,7 +20,7 @@ import numpy as np
 import pcbnew
 
 HERE = Path(__file__).parent
-VERSION = "v1.4"
+VERSION = "v1.5"
 KICAD_FP = Path(r"C:/Program Files/KiCad/10.0/share/kicad/footprints")
 
 MM = pcbnew.FromMM
@@ -183,6 +183,8 @@ def place(fp, ref, x, y, rot=0.0, back=False, value=""):
     fp.SetSheetfile("duo34.kicad_sch")
     fp.SetValue(value or fp.GetFPID().GetLibItemName().wx_str())
     fp.Value().SetVisible(False)
+    fp.Reference().SetTextSize(pcbnew.VECTOR2I(MM(1.0), MM(1.0)))
+    fp.Reference().SetTextThickness(MM(0.16))           # JLCPCB 실크 최소 선폭 0.153 mm
     board.Add(fp)
     fp.SetPosition(V(x, y))
     if back:
@@ -201,7 +203,8 @@ def setnet(fp, num, name):
 sws = []
 for k, (x, y) in enumerate(KEYS):
     fp = place(fp_mx_reversible(board), f"SW{k + 1}", x, y, value="MX")
-    fp.Reference().SetTextSize(pcbnew.VECTOR2I(MM(0.8), MM(0.8)))
+    fp.Reference().SetTextSize(pcbnew.VECTOR2I(MM(1.0), MM(1.0)))
+    fp.Reference().SetTextThickness(MM(0.16))
     fp.Reference().SetPosition(V(x, y + 3.0))
     setnet(fp, "1", "GND")
     setnet(fp, "2", f"K{k}")
@@ -638,7 +641,7 @@ def text(s, x, y, size=1.2, layer=pcbnew.F_SilkS):
     t.SetText(s)
     t.SetLayer(layer)
     t.SetTextSize(pcbnew.VECTOR2I(MM(size), MM(size)))
-    t.SetTextThickness(MM(size * 0.15))
+    t.SetTextThickness(MM(max(0.16, size * 0.15)))     # JLCPCB 실크 최소 선폭 0.153 mm
     t.SetPosition(V(x, y))
     if layer == pcbnew.B_SilkS:
         t.SetMirrored(True)

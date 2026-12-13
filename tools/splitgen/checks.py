@@ -10,7 +10,7 @@ import subprocess
 
 import pcbnew
 
-from model import pad_func
+from mcu import is_gpio as preset_gpio
 
 KCLI = r"C:/Program Files/KiCad/10.0/bin/kicad-cli.exe"
 
@@ -19,8 +19,9 @@ def electrical(m, pcb_path):
     p = m["mcu"]
     board = pcbnew.LoadBoard(str(pcb_path))
     fps = {f.GetReference(): f for f in board.GetFootprints()}
-    n = len(p["pins_left"])
-    is_gpio = lambda f: re.match(p["gpio"], f) is not None
+    fn = {num: {"F": fF, "B": fB} for num, _, _, fF, fB in m["fpads"]}
+    is_gpio = lambda f: preset_gpio(p, f)
+    allowed = {p[r] for r in m["roles"]}
 
     def pad_net(ref, num):
         return [q.GetNetname() for q in fps[ref].Pads() if q.GetNumber() == num]
@@ -42,30 +43,39 @@ def electrical(m, pcb_path):
         groups = {}
         for q in fps["U1"].Pads():
             nn = q.GetNetname()
-            if nn and not nn.startswith("unconnected-"):
-                k = int(q.GetNumber())
-                col, i = ("L", k - 1) if k <= n else ("R", 2 * n - k)
-                groups.setdefault(find(nn), []).append(pad_func(p, col, i, s))
+            f = fn[q.GetNumber()][s]
+            if nn and not nn.startswith("unconnected-") and f:
+                groups.setdefault(find(nn), []).append(f)
         funcs = lambda name: groups.get(find(name), [])
 
         for net, f in m["signals"].items():
             if funcs(net) != [f[side]]:
                 errors.append(f"{side} {net}: MCU {funcs(net)}, 예상 {f[side]}")
-        if set(funcs("GND")) != {p["gnd"]}:
+        if "GND" in {q.GetNetname() for q in fps["U1"].Pads()} and set(funcs("GND")) != {p["gnd"]}:
             errors.append(f"{side} GND: {funcs('GND')}")
-        if funcs("B+") != [p["bat"]]:
+        if "bat" in m["roles"] and set(funcs("B+")) != {p["bat"]}:
             errors.append(f"{side} B+: {funcs('B+')}")
-        if "SW_RST" in fps and (funcs("RST") != [p["rst"]] or find(pad_net("SW_RST", "1")[0]) != find("RST")):
+        if "SW_RST" in fps and (set(funcs("RST")) != {p["rst"]} or find(pad_net("SW_RST", "1")[0]) != find("RST")):
             errors.append(f"{side} RST: {funcs('RST')}")
+        if "J1" in fps:
+            if set(funcs("VCC")) != {p["vcc"]} or find(pad_net("J1", "S")[0]) != find("VCC"):
+                errors.append(f"{side} TRRS VCC: {funcs('VCC')}")
+            if find(pad_net("J1", "T")[0]) != find("DATA") or find(pad_net("J1", "R2")[0]) != find("GND"):
+                errors.append(f"{side} TRRS 핀 넷")
         for g, fl in groups.items():
-            bad = [f for f in fl if not is_gpio(f) and f not in (p["gnd"], p["bat"], p["rst"])]
+            if g.startswith("J_") and len(fl) == 1:     # 납땜 안 한 점퍼 쪽: 핀 하나뿐인 떠 있는 넷
+                continue
+            bad = [f for f in fl if not is_gpio(f) and f not in allowed]
             if bad:
                 errors.append(f"{side} 쓰면 안 되는 핀 연결: {g} {bad}")
-            if len(fl) > 1 and set(fl) != {p["gnd"]}:
+            if len(set(fl)) > 1:
                 errors.append(f"{side} 단락: {g} {fl}")
         used = [f[side] for f in m["signals"].values()]
         if len(set(used)) != len(used):
             errors.append(f"{side} GPIO 중복: {used}")
+
+    if "DATA" in m["signals"] and len(set(m["signals"]["DATA"].values())) != 1:
+        errors.append(f"TRRS DATA 가 양손 다른 GPIO: {m['signals']['DATA']}")
 
     # 스위치·다이오드 넷
     for k, key in enumerate(m["keys"]):
@@ -81,7 +91,7 @@ def electrical(m, pcb_path):
     return errors
 
 
-def kicad_cli(out_dir, name):
+def kicad_cli(out_dir, name, routed=False):
     """ERC·DRC(회로도 패리티 포함). 반환: (오류 목록, 요약 문자열)."""
     errs = []
     erc = out_dir / "erc.json"
@@ -101,6 +111,8 @@ def kicad_cli(out_dir, name):
     for v in d.get("schematic_parity", []):
         where = ", ".join(i["description"] for i in v.get("items", []))
         errs.append(f"패리티 {v['type']}: {v['description']} [{where}]")
+    if routed and d.get("unconnected_items"):
+        errs.append(f"배선 안 된 연결 {len(d['unconnected_items'])}개")
     summary = (f"ERC {len(ev)}, DRC {len(d['violations'])}, 패리티 {len(d.get('schematic_parity', []))}, "
                f"배선할 연결 {len(d.get('unconnected_items', []))}")
     return errs, summary

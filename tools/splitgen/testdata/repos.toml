@@ -1,0 +1,109 @@
+# splitgen 테스트용 오픈소스 키보드 (repos/ 에 git clone --depth 1, 저장소에는 넣지 않음).
+# fetch_testdata.py 가 이 목록대로 받는다 (commit 고정). pcb = 저장소 안 경로, kind = split | unibody,
+# expect = "unsupported" 는 MCU 칩을 기판에 직접 실은 설계 (모듈 기반인 splitgen 대상 아님 — 거부되는지 시험)
+[[board]]
+name = "corne-cherry"
+repo = "https://github.com/foostan/crkbd"
+commit = "1747b2623b018a7b5acc6d1f7e316debad96a727"
+pcb = "pcbs/corne-cherry/hotswap/corne-cherry.kicad_pcb"
+kind = "split"
+expect = "unsupported"   # Corne v4: RP2040 칩 직접 실장
+
+[[board]]
+name = "sofle-v2"
+repo = "https://github.com/josefadamcik/SofleKeyboard"
+commit = "fb294f7c58d0f91c379a9ef339159d4d056643e9"
+pcb = "Sofle_v2/PCB/SofleKeyboard.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "sofle-pico"
+repo = "https://github.com/josefadamcik/SofleKeyboard"
+commit = "fb294f7c58d0f91c379a9ef339159d4d056643e9"
+pcb = "Sofle_Pico/PCB/Sofle_Pico.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "sweep-v2.2"
+repo = "https://github.com/davidphilipbarr/Sweep"
+commit = "8ba72a256d627567660ecc0b6f51bb18fa8badb5"
+pcb = "Sweep v2.2/sweepv2.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "redox"
+repo = "https://github.com/mattdibi/redox-keyboard"
+commit = "55979e1f78d61375171b2c716a6c1ceb64a486ea"
+pcb = "redox/pcb/rev1.0/kicad_files/redox_rev1.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "totem"
+repo = "https://github.com/GEIGEIGEIST/TOTEM"
+commit = "410e566dd47466c0b69279f0d4b3646998c663d4"
+pcb = "PCB/totem_0-3/totem_0_3.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "reviung41"
+repo = "https://github.com/gtips/reviung"
+commit = "110154f56a292466c993ccd726df4a8772b5e0cf"
+pcb = "reviung41/pcb/ver1.4/reviung41.kicad_pcb"
+kind = "unibody"
+
+[[board]]
+name = "reviung39"
+repo = "https://github.com/gtips/reviung"
+commit = "110154f56a292466c993ccd726df4a8772b5e0cf"
+pcb = "reviung39_Mk-II/pcb/reviung39.kicad_pcb"
+kind = "unibody"
+
+[[board]]
+name = "piantor"
+repo = "https://github.com/beekeeb/piantor"
+commit = "cd847afb4f9a86e8c1c8e36f243140644013afb2"
+pcb = "pcb/left/keyboard_pcb.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "chocofi"
+repo = "https://github.com/pashutk/chocofi"
+commit = "273676d11b06785fb5a1a94860a39fc36c38baba"
+pcb = "pcb/chocofi.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "cheapino"
+repo = "https://github.com/tompi/cheapino"
+commit = "e4bc9a9757a9d196e0dc6d3e3f453ae633bf1b60"
+pcb = "pcb/cheapino.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "cantor-mx"
+repo = "https://github.com/diepala/cantor"
+commit = "13f8bc03bb8a894c7c2871ae64845d5ef927c328"
+pcb = "Cantor_MX/Cantor_MX.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "swoop-mx"
+repo = "https://github.com/jimmerricks/swoop"
+commit = "4a01903c8923c435f40d3bbf69a7e49008c9e103"
+pcb = "pcbs/swoop-mx/swoop-mx.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "lotus58"
+repo = "https://github.com/tweetydabird/lotus58"
+commit = "4bccf7cfc53df4062a4a85b6a4380de483f01072"
+pcb = "Lotus 58 TRRS/v1.25/Lotus58_Glow_125.kicad_pcb"
+kind = "split"
+
+[[board]]
+name = "ferris-compact"
+repo = "https://github.com/pierrechevalier83/ferris"
+commit = "abc96ada2dafc403ef8a3b5031748954140980b5"
+pcb = "0.2/compact/ferris.kicad_pcb"
+kind = "split"
+expect = "unsupported"   # STM32F072 직접 실장

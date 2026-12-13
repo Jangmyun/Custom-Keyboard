@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>splitgen</title>
+<style>
+:root {
+  --bg: #f4f4f2; --panel: #ffffff; --fg: #1f2328; --mut: #6b7076; --line: #d8dadd; --acc: #2f6feb;
+  --board: #e8efe6; --edge: #2c6b3f; --cuF: #c7503b; --cuB: #3b6fc7; --th: #c9a227; --hole: #8d939a;
+  --ok: #1a7f37; --warn: #9a6700; --bad: #cf222e; --sel: #f0a020; --key: #b9bec5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1c1f; --panel: #25262a; --fg: #e3e4e6; --mut: #9a9ea5; --line: #3a3c41; --acc: #5b8ef5;
+    --board: #1f3326; --edge: #5fb27a; --cuF: #e07a62; --cuB: #6f9cf0; --th: #e0c050; --hole: #6c7178; --key: #4a4e55;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1c1f; --panel: #25262a; --fg: #e3e4e6; --mut: #9a9ea5; --line: #3a3c41; --acc: #5b8ef5;
+  --board: #1f3326; --edge: #5fb27a; --cuF: #e07a62; --cuB: #6f9cf0; --th: #e0c050; --hole: #6c7178; --key: #4a4e55;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; background: var(--panel);
+  border-bottom: 1px solid var(--line); }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+select, input, button, textarea { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 4px 8px; }
+button { cursor: pointer; background: var(--panel); }
+button.primary { background: var(--acc); color: #fff; border-color: var(--acc); }
+button:disabled { opacity: .5; cursor: default; }
+label.chk { display: inline-flex; gap: 4px; align-items: center; color: var(--mut); }
+#status { margin-left: auto; color: var(--mut); font-size: 13px; }
+main { flex: 1; display: flex; min-height: 0; }
+#canvasWrap { flex: 1; position: relative; min-width: 0; }
+svg#cv { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#hint { position: absolute; left: 10px; bottom: 8px; font-size: 12px; color: var(--mut); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; max-width: calc(100% - 20px); }
+#err { position: absolute; left: 10px; top: 10px; right: 10px; display: none; background: var(--panel); color: var(--bad);
+  border: 1px solid var(--bad); border-radius: 6px; padding: 8px; white-space: pre-wrap; font-size: 13px; }
+aside { width: 420px; max-width: 45vw; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); }
+.tabs { display: flex; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; border-radius: 0; flex: 1; padding: 8px; background: none; color: var(--mut); }
+.tabs button.on { color: var(--fg); box-shadow: inset 0 -2px 0 var(--acc); }
+.tab { display: none; flex: 1; overflow: auto; padding: 10px 12px; min-height: 0; }
+.tab.on { display: flex; flex-direction: column; gap: 8px; }
+textarea#toml { flex: 1; min-height: 300px; font: 12.5px/1.4 ui-monospace, Consolas, monospace; white-space: pre; resize: none; }
+table { border-collapse: collapse; font-size: 13px; width: 100%; }
+td, th { text-align: left; padding: 2px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--mut); font-weight: 500; }
+.kv { display: grid; grid-template-columns: 90px 1fr; gap: 4px 8px; align-items: center; }
+.kv input { width: 100%; }
+.mut { color: var(--mut); font-size: 13px; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+pre#log { margin: 0; font: 12px/1.35 ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px; min-height: 90px; max-height: 220px; flex-shrink: 0; overflow: auto; white-space: pre-wrap; }
+.imgs img { width: 100%; border-radius: 6px; border: 1px solid var(--line); margin-top: 6px; }
+ul.issues { margin: 0; padding-left: 18px; font-size: 13px; }
+ul.issues li { cursor: pointer; }
+a { color: var(--acc); }
+@media (max-width: 760px) { main { flex-direction: column; } aside { width: auto; max-width: none; height: 45vh; border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>splitgen</h1>
+  <select id="exSel" title="설정 불러오기"></select>
+  <button id="loadBtn">불러오기</button>
+  <span class="mut">|</span>
+  <label class="chk"><input type="checkbox" id="optRoute">자동 배선</label>
+  <label class="chk"><input type="checkbox" id="optGerber">거버</label>
+  <button id="saveBtn" title="ui/work/<이름>/<이름>.toml (Ctrl+S)">저장</button>
+  <button id="genBtn" class="primary">생성·검사</button>
+  <span id="status">준비</span>
+</header>
+<main>
+  <div id="canvasWrap">
+    <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="err"></div>
+    <div id="hint">끌기: 부품 이동 (Alt: 0.01 mm) · R / Shift+R: 15° 회전 · Ctrl+Z: 되돌리기 · Ctrl+S: 저장 · 휠: 확대 · 빈 곳 끌기: 화면 이동 · F: 맞춤</div>
+  </div>
+  <aside>
+    <div class="tabs">
+      <button data-tab="tPart" class="on">부품</button>
+      <button data-tab="tCfg">설정</button>
+      <button data-tab="tRes">결과</button>
+    </div>
+    <div class="tab on" id="tPart">
+      <h3 style="margin:0;font-size:14px">보드</h3>
+      <div class="kv" id="boardForm">
+        <span>이름</span><input id="bName">
+        <span>MCU</span><select id="bMcu"></select>
+        <span>스위치</span><select id="bSw"></select>
+        <span>배선</span><select id="bMode"><option value="direct">직결 (키마다 GPIO)</option><option value="matrix">매트릭스 (다이오드)</option></select>
+        <span>양면 공용</span><label class="chk"><input type="checkbox" id="bRev">한 PCB 를 뒤집어 양손</label>
+      </div>
+      <div class="mut" style="font-size:12px">KLE JSON 파일을 화면에 끌어다 놓으면 새 보드로 시작해요.</div>
+      <div style="display:flex;gap:6px"><input id="impPath" placeholder="기존 .kicad_pcb 경로 (가져오기)" style="flex:1">
+        <button id="impBtn">가져오기</button></div>
+      <h3 style="margin:8px 0 0;font-size:14px">선택한 부품</h3>
+      <div id="partInfo" class="mut">부품을 누르면 위치·각도를 고칠 수 있어요.</div>
+      <h3 style="margin:8px 0 0;font-size:14px">실시간 점검</h3>
+      <ul class="issues" id="liveIssues"></ul>
+      <h3 style="margin:8px 0 0;font-size:14px">GPIO 배정</h3>
+      <div id="sigTable"></div>
+    </div>
+    <div class="tab" id="tCfg">
+      <div style="display:flex;gap:6px"><button id="applyBtn">적용</button>
+        <span class="mut">TOML 을 고치고 적용 (그림에서 끌면 자동으로 바뀜, 주석은 사라짐)</span></div>
+      <textarea id="toml" spellcheck="false"></textarea>
+    </div>
+    <div class="tab" id="tRes">
+      <div id="resHead" class="mut">아직 생성하지 않았어요.</div>
+      <pre id="log"></pre>
+      <div id="resBody"></div>
+    </div>
+  </aside>
+</main>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+let cfg = null, pv = null, sel = null, view = null, drcMarks = [];
+const DRAG_KINDS = new Set(["mcu", "reset", "battery", "power", "trrs", "hole", "switch"]);
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  return r.json();
+}
+function status(t, cls) { const s = $("#status"); s.textContent = t; s.className = cls || ""; }
+
+// ------------------------------------------------------------ 설정 ↔ 부품 위치
+function mainKeyCount() { const L = cfg.layout; return L.keys ? 0 : L.rows * L.column_stagger.length; }
+function cfgTarget(p) {
+  // 부품 → 설정 안 위치 객체 { get(), set(x, y), rot: [obj, key] }
+  const P = cfg.parts || {};
+  if (p.kind === "mcu") return { obj: cfg.mcu, at: "at", rot: "rotation" };
+  if (["reset", "battery", "power", "trrs"].includes(p.kind)) return { obj: P[p.kind], at: "at", rot: "rot" };
+  if (p.kind === "hole") { const i = +p.ref.slice(1) - 1; return { arr: cfg.board.holes, i }; }
+  if (p.kind === "switch") {
+    const k = +p.ref.slice(2) - 1, L = cfg.layout;
+    if (L.keys) return { obj: L.keys[k], xy: true, rot: "rot" };
+    const t = k - mainKeyCount();
+    if (t >= 0 && L.thumbs && L.thumbs[t]) return { obj: L.thumbs[t], xy: true, rot: "rot" };
+  }
+  return null;
+}
+function setPos(p, x, y) {
+  const t = cfgTarget(p); if (!t) return false;
+  remember();
+  x = Math.round(x * 100) / 100; y = Math.round(y * 100) / 100;
+  if (t.arr) { t.arr[t.i][0] = x; t.arr[t.i][1] = y; }
+  else if (t.xy) { t.obj.x = x; t.obj.y = y; }
+  else t.obj[t.at] = [x, y];
+  return true;
+}
+function setRot(p, r) {
+  const t = cfgTarget(p); if (!t || !t.rot) return false;
+  remember();
+  r = ((r + 180) % 360 + 360) % 360 - 180;
+  t.obj[t.rot] = Math.round(r * 100) / 100; return true;
+}
+
+// ------------------------------------------------------------ 서버
+async function refresh(body, keepView) {
+  const res = await api(body.toml !== undefined ? "/api/parse" : "/api/model", body);
+  if (res.cfg) cfg = res.cfg;
+  if (res.toml !== undefined && document.activeElement !== $("#toml")) $("#toml").value = res.toml;
+  const err = $("#err");
+  if (res.error) { err.style.display = "block"; err.textContent = res.error; status("설정 오류", "bad"); if (!res.preview) return; }
+  else err.style.display = "none";
+  pv = res.preview;
+  drcMarks = [];
+  draw(!keepView);
+  if (!res.error) status(`${pv.parts.filter(p => p.kind === "switch").length}키 · ${pv.mode === "matrix" ? "매트릭스" : "직결"} · ${pv.mcu} · ${pv.size[0]}×${pv.size[1]} mm${pv.reversible ? " · 양면 공용" : ""}`);
+}
+let pending = null, history = [];
+function remember() { history.push(JSON.stringify(cfg)); if (history.length > 100) history.shift(); }
+function undo() { if (!history.length) return status("되돌릴 것 없음"); cfg = JSON.parse(history.pop()); refresh({ cfg }, true); }
+function pushCfg() {          // 끌기 중 과도한 요청 방지
+  if (pending) clearTimeout(pending);
+  pending = setTimeout(() => { pending = null; refresh({ cfg }, true); }, 60);
+}
+
+// ------------------------------------------------------------ 그리기
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function partTransform(p) { return `translate(${p.at[0]} ${p.at[1]}) rotate(${-p.rot})${p.back ? " scale(-1 1)" : ""}`; }
+function padColor(pd) { if (pd.npth) return "var(--hole)"; if (pd.layer === "FB") return "var(--th)"; return pd.layer === "F" ? "var(--cuF)" : "var(--cuB)"; }
+function bounds() {
+  const xs = pv.outline.map(p => p[0]), ys = pv.outline.map(p => p[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+function fit() { const b = bounds(), m = 12; view = [b[0] - m, b[1] - m, b[2] - b[0] + 2 * m, b[3] - b[1] + 2 * m]; applyView(); }
+function applyView() { $("#cv").setAttribute("viewBox", view.join(" ")); }
+
+function draw(refit) {
+  const svg = $("#cv"); svg.innerHTML = "";
+  if (!pv) return;
+  if (refit || !view) fit();
+  el("path", { d: "M" + pv.outline.map(p => p.join(" ")).join(" L") + " Z", fill: "var(--board)", stroke: "var(--edge)", "stroke-width": 0.4 }, svg);
+  const issues = liveChecks();
+  const bad = new Set(issues.flatMap(i => i.refs));
+  for (const p of pv.parts) {
+    const g = el("g", { transform: partTransform(p), "data-ref": p.ref, style: DRAG_KINDS.has(p.kind) && cfgTarget(p) ? "cursor:move" : "" }, svg);
+    if (p.kind === "switch") el("rect", { x: -9, y: -9, width: 18, height: 18, rx: 1.5, fill: "none", stroke: "var(--key)", "stroke-width": 0.35 }, g);
+    const [x0, y0, x1, y1] = p.box;
+    el("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: "transparent",
+      stroke: bad.has(p.ref) ? "var(--bad)" : (sel && sel.ref === p.ref ? "var(--sel)" : "none"), "stroke-width": 0.5, "stroke-dasharray": bad.has(p.ref) ? "1 0.6" : "" }, g);
+    for (const pd of p.pads) {
+      const col = padColor(pd), op = pd.layer === "B" ? 0.55 : 0.9;
+      const pg = el("g", { transform: `translate(${pd.x} ${pd.y}) rotate(${-pd.a})` }, g);
+      if (pd.shape === "circle" && Math.abs(pd.w - pd.h) < 1e-3) el("circle", { r: pd.w / 2, fill: col, opacity: op }, pg);
+      else el("rect", { x: -pd.w / 2, y: -pd.h / 2, width: pd.w, height: pd.h, rx: pd.shape === "oval" ? Math.min(pd.w, pd.h) / 2 : 0.15, fill: col, opacity: op }, pg);
+      if (pd.hole && !pd.npth) el("circle", { r: pd.hole / 2, fill: "var(--board)" }, pg);
+    }
+    if (!["jumper", "diode", "switch"].includes(p.kind) || (sel && sel.ref === p.ref)) {
+      const t = el("text", { x: 0, y: y0 - 1, "font-size": 2.2, "text-anchor": "middle", fill: "var(--mut)",
+        transform: `${p.back ? "scale(-1 1) " : ""}rotate(${p.rot})`, "pointer-events": "none" }, g);
+      t.textContent = p.ref;
+    }
+  }
+  for (const m of drcMarks) el("circle", { cx: m.x, cy: m.y, r: 1.6, fill: "none", stroke: "var(--bad)", "stroke-width": 0.5 }, svg);
+  showIssues(issues);
+  showSignals();
+  showBoard();
+  if (sel) showPart(pv.parts.find(p => p.ref === sel.ref));
+}
+
+// ------------------------------------------------------------ 실시간 점검 (근사: 패드 원 겹침, 외곽 밖 패드)
+function padsWorld(p) {
+  const a = -p.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return p.pads.map(pd => { const x = p.back ? -pd.x : pd.x;
+    return { x: p.at[0] + x * c - pd.y * s, y: p.at[1] + x * s + pd.y * c, r: (pd.npth ? Math.min(pd.w, pd.h) : Math.max(pd.w, pd.h)) / 2,
+      layer: pd.npth ? "FB" : pd.layer, n: pd.n }; });
+}
+function inPoly(x, y, poly) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function liveChecks() {
+  const out = [], W = pv.parts.map(p => ({ p, pads: padsWorld(p) }));
+  for (const w of W) {
+    if (w.pads.some(d => !inPoly(d.x, d.y, pv.outline))) out.push({ refs: [w.p.ref], msg: `${w.p.ref}: 패드가 기판 밖` });
+  }
+  for (let i = 0; i < W.length; i++) for (let j = i + 1; j < W.length; j++) {
+    const A = W[i], B = W[j];
+    if (A.p.kind === "jumper" && B.p.kind === "jumper") continue;
+    let hit = false;
+    for (const a of A.pads) { for (const b of B.pads) {
+      if (!(a.layer.includes("F") && b.layer.includes("F")) && !(a.layer.includes("B") && b.layer.includes("B"))) continue;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < a.r + b.r + 0.2) { hit = true; break; } } if (hit) break; }
+    if (hit) out.push({ refs: [A.p.ref, B.p.ref], msg: `${A.p.ref} ↔ ${B.p.ref}: 패드가 너무 가까움` });
+  }
+  return out;
+}
+function showIssues(issues) {
+  const ul = $("#liveIssues"); ul.innerHTML = "";
+  if (!issues.length) { ul.innerHTML = '<li class="ok">겹침·기판 밖 없음 (근사 점검 — 정확한 판정은 생성·검사의 DRC)</li>'; return; }
+  for (const it of issues.slice(0, 40)) { const li = document.createElement("li"); li.className = "bad"; li.textContent = it.msg;
+    li.onclick = () => select(pv.parts.find(p => p.ref === it.refs[0])); ul.appendChild(li); }
+}
+function showBoard() {
+  if (!cfg) return;
+  $("#bName").value = cfg.name || "";
+  $("#bMcu").value = (cfg.mcu || {}).preset || "";
+  $("#bSw").value = (cfg.switch || {}).footprint || "mx_hotswap_reversible";
+  $("#bMode").value = (cfg.wiring || {}).mode || "direct";
+  $("#bRev").checked = (cfg.board || {}).reversible !== false;
+}
+function boardEdit(fn) { return () => { remember(); fn(); pushCfg(); }; }
+$("#bName").onchange = boardEdit(() => { cfg.name = $("#bName").value.trim() || "board"; });
+$("#bMcu").onchange = boardEdit(() => { cfg.mcu.preset = $("#bMcu").value; });
+$("#bSw").onchange = boardEdit(() => { (cfg.switch = cfg.switch || {}).footprint = $("#bSw").value; });
+$("#bMode").onchange = boardEdit(() => { (cfg.wiring = cfg.wiring || {}).mode = $("#bMode").value; });
+$("#bRev").onchange = boardEdit(() => { (cfg.board = cfg.board || {}).reversible = $("#bRev").checked; });
+
+function showSignals() {
+  const sides = pv.reversible ? ["left", "right"] : ["left"];
+  const rows = Object.entries(pv.signals).sort((a, b) => a[0].localeCompare(b[0], "en", { numeric: true }));
+  $("#sigTable").innerHTML = `<table><tr><th>신호</th>${sides.map(s => `<th>${s === "left" ? "왼손" : "오른손"}</th>`).join("")}</tr>` +
+    rows.map(([n, f]) => `<tr><td>${n}</td>${sides.map(s => `<td>${f[s]}</td>`).join("")}</tr>`).join("") + "</table>";
+}
+
+// ------------------------------------------------------------ 선택·편집
+function showPart(p) {
+  if (!p) { $("#partInfo").innerHTML = '<span class="mut">부품을 누르면 위치·각도를 고칠 수 있어요.</span>'; return; }
+  const t = cfgTarget(p);
+  const nets = Object.entries(p.nets || {}).map(([k, v]) => `${k}: ${v ?? "—"}`).join(", ");
+  $("#partInfo").innerHTML = `<div class="kv"><b>${p.ref}</b><span class="mut">${p.kind} · ${p.fp}${p.back ? " · 뒷면" : ""}</span>
+    <span>X (mm)</span><input id="pX" type="number" step="0.1" value="${p.at[0].toFixed(2)}" ${t ? "" : "disabled"}>
+    <span>Y (mm)</span><input id="pY" type="number" step="0.1" value="${p.at[1].toFixed(2)}" ${t ? "" : "disabled"}>
+    <span>각도 (°)</span><input id="pR" type="number" step="1" value="${p.rot}" ${t && t.rot ? "" : "disabled"}>
+    <span>넷</span><span class="mut" style="font-size:12px">${nets || "—"}</span></div>
+    ${t ? "" : '<p class="mut">이 부품은 다른 설정에서 자동으로 정해져요 (본체 격자 키 = column_stagger, 점퍼·다이오드 = MCU·키 위치).</p>'}`;
+  if (t) {
+    const upd = () => { setPos(p, +$("#pX").value, +$("#pY").value); if (t.rot) setRot(p, +$("#pR").value); pushCfg(); };
+    for (const id of ["#pX", "#pY", "#pR"]) $(id).onchange = upd;
+  }
+}
+function select(p) { sel = p ? { ref: p.ref } : null; tab("tPart"); draw(false); }
+
+// ------------------------------------------------------------ 마우스
+function svgPt(e) { const s = $("#cv"), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(s.getScreenCTM().inverse()); }
+let drag = null;
+$("#cv").addEventListener("pointerdown", (e) => {
+  if (!pv) return;
+  const g = e.target.closest("g[data-ref]"), pt = svgPt(e);
+  const p = g && pv.parts.find(q => q.ref === g.dataset.ref);
+  if (p) { sel = { ref: p.ref }; tab("tPart");
+    if (DRAG_KINDS.has(p.kind) && cfgTarget(p)) drag = { p, dx: pt.x - p.at[0], dy: pt.y - p.at[1], g };
+    draw(false); }
+  else drag = { pan: true, x: e.clientX, y: e.clientY, v: view.slice() };
+  $("#cv").setPointerCapture(e.pointerId);
+});
+$("#cv").addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  if (drag.pan) { const s = $("#cv"), k = view[2] / s.clientWidth;
+    view = [drag.v[0] - (e.clientX - drag.x) * k, drag.v[1] - (e.clientY - drag.y) * k, view[2], view[3]]; applyView(); return; }
+  const pt = svgPt(e), snap = e.altKey ? 0.01 : 0.25;
+  const x = Math.round((pt.x - drag.dx) / snap) * snap, y = Math.round((pt.y - drag.dy) / snap) * snap;
+  drag.p.at = [x, y];
+  const g = $(`g[data-ref="${drag.p.ref}"]`); if (g) g.setAttribute("transform", partTransform(drag.p));
+  drag.moved = true;
+});
+$("#cv").addEventListener("pointerup", () => {
+  if (drag && drag.moved && !drag.pan) { setPos(drag.p, drag.p.at[0], drag.p.at[1]); pushCfg(); }
+  drag = null;
+});
+$("#cv").addEventListener("wheel", (e) => {
+  e.preventDefault(); const pt = svgPt(e), k = e.deltaY > 0 ? 1.15 : 1 / 1.15;
+  view = [pt.x - (pt.x - view[0]) * k, pt.y - (pt.y - view[1]) * k, view[2] * k, view[3] * k]; applyView();
+}, { passive: false });
+document.addEventListener("keydown", (e) => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); return undo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); return save(); }
+  if (e.key === "f" || e.key === "F") fit();
+  if ((e.key === "r" || e.key === "R") && sel) { const p = pv.parts.find(q => q.ref === sel.ref);
+    if (p && setRot(p, p.rot + (e.shiftKey ? -15 : 15))) pushCfg(); }
+  if (e.key === "Escape") select(null);
+});
+
+// ------------------------------------------------------------ 탭·버튼
+function tab(id) { document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === id)); }
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => tab(b.dataset.tab));
+$("#applyBtn").onclick = () => { if (cfg) remember(); refresh({ toml: $("#toml").value }, true); };
+async function save() { if (!cfg) return; const r = await api("/api/save", { cfg });
+  status(r.error ? r.error : `저장: ${r.path}`, r.error ? "bad" : "ok"); }
+$("#saveBtn").onclick = save;
+$("#loadBtn").onclick = async () => { const res = await fetch("/api/load?path=" + encodeURIComponent($("#exSel").value)); const j = await res.json();
+  if (j.cfg) cfg = j.cfg; $("#toml").value = j.toml || ""; sel = null;
+  if (j.error) { $("#err").style.display = "block"; $("#err").textContent = j.error; } else $("#err").style.display = "none";
+  pv = j.preview || pv; drcMarks = []; draw(true);
+  try { localStorage.setItem("splitgen.last", $("#exSel").value); } catch (_) {}
+  if (pv) status(`${cfg.name} 불러옴`); };
+
+$("#genBtn").onclick = async () => {
+  if (!cfg) return;
+  $("#genBtn").disabled = true; tab("tRes"); $("#log").textContent = ""; $("#resBody").innerHTML = "";
+  const opts = { route: $("#optRoute").checked, gerber: $("#optGerber").checked };
+  $("#resHead").innerHTML = `<span class="mut">생성 중${opts.route ? " (자동 배선은 1–3분)" : ""}…</span>`;
+  status("생성 중…");
+  const { job } = await api("/api/generate", { cfg, opts });
+  let n = 0;
+  const poll = async () => {
+    const j = await (await fetch(`/api/job/${job}?since=${n}`)).json();
+    n = j.n; if (j.log.length) { $("#log").textContent += j.log.join("\n") + "\n"; $("#log").scrollTop = 1e9; }
+    if (!j.done) return setTimeout(poll, 700);
+    $("#genBtn").disabled = false; showResult(j);
+  };
+  poll();
+};
+function showResult(j) {
+  const log = $("#log").textContent, pass = /\nPASS\n?$/.test(log.trimEnd() + "\n") || log.trimEnd().endsWith("PASS");
+  const r = j.result || {};
+  $("#resHead").innerHTML = `<b class="${pass ? "ok" : "bad"}">${pass ? "PASS" : "FAIL"}</b> <span class="mut">${j.seconds}s · ${r.drc ? r.drc.length : "?"}개 DRC/패리티 · 배선할 연결 ${r.unconnected ?? "?"}</span>`;
+  status(pass ? "생성 완료: PASS" : "생성 완료: FAIL", pass ? "ok" : "bad");
+  let h = "";
+  if (r.drc && r.drc.length) {
+    h += `<h3 style="font-size:14px;margin:8px 0 4px">DRC (누르면 위치 표시)</h3><ul class="issues">` +
+      r.drc.slice(0, 80).map((v, i) => `<li data-i="${i}" class="bad">${v.type}: ${v.items.map(x => x.d).join(" / ")}</li>`).join("") + "</ul>";
+  }
+  const files = r.files || [];
+  const imgs = files.filter(f => /render_(top|bottom)\.png$/.test(f));
+  if (imgs.length) h += `<div class="imgs">${imgs.map(f => `<img src="/files/${f}?t=${Date.now()}">`).join("")}</div>`;
+  const keep = files.filter(f => /\.(kicad_pro|kicad_pcb|kicad_sch|zip|json)$/.test(f));
+  const pro = files.find(f => f.endsWith(".kicad_pro"));
+  if (pro) h += `<p><button id="openKicad">KiCad 에서 열기</button></p>`;
+  if (keep.length) h += `<h3 style="font-size:14px;margin:8px 0 4px">파일 (ui/work/)</h3>` + keep.map(f => `<div><a href="/files/${f}" download>${f}</a></div>`).join("");
+  $("#resBody").innerHTML = h;
+  if (pro) $("#openKicad").onclick = async () => { const r2 = await api("/api/open", { path: pro }); status(r2.error || "KiCad 여는 중…"); };
+  document.querySelectorAll("#resBody li[data-i]").forEach(li => li.onclick = () => {
+    const v = r.drc[+li.dataset.i]; drcMarks = v.items; draw(false); });
+  drcMarks = (r.drc || []).flatMap(v => v.items); draw(false);
+}
+
+$("#impBtn").onclick = async () => {
+  const path = $("#impPath").value.trim(); if (!path) return;
+  status("가져오는 중… (KiCad 형식 변환 포함 수십 초)");
+  if (cfg) remember();
+  const res = await api("/api/import", { path });
+  if (res.error && !res.preview) { $("#err").style.display = "block"; $("#err").textContent = res.error; status("가져오기 실패", "bad"); return; }
+  cfg = res.cfg; $("#toml").value = res.toml; pv = res.preview; sel = null; drcMarks = []; draw(true);
+  status(`${cfg.name} 가져옴 (단면 설정 · 메모는 설정 탭 주석)`, "ok");
+};
+
+// ------------------------------------------------------------ KLE 끌어 놓기
+document.addEventListener("dragover", (e) => e.preventDefault());
+document.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0]; if (!f) return;
+  const text = await f.text();
+  if (cfg) remember();
+  const name = f.name.replace(/\.json$/i, "").replace(/[^\w-]/g, "_").slice(0, 30) || "kle";
+  const res = await api("/api/kle", { json: text, name, mcu: $("#bMcu").value || "supermini_nrf52840" });
+  if (res.error && !res.preview) { $("#err").style.display = "block"; $("#err").textContent = res.error; return; }
+  cfg = res.cfg; $("#toml").value = res.toml; pv = res.preview; sel = null; drcMarks = []; draw(true);
+  status(`KLE ${f.name} → ${cfg.name} (MCU 위치는 임시: 끌어서 옮기세요)`, "ok");
+});
+
+// ------------------------------------------------------------ 시작
+(async () => {
+  const ex = await api("/api/examples");
+  $("#bMcu").innerHTML = ex.presets.map(p => `<option>${p}</option>`).join("");
+  $("#bSw").innerHTML = ex.switches.map(p => `<option>${p}</option>`).join("");
+  $("#exSel").innerHTML = ex.examples.map(e => `<option value="${e.path}">${e.name}</option>`).join("");
+  let last = null; try { last = localStorage.getItem("splitgen.last"); } catch (_) {}
+  if (last && ex.examples.some(e => e.path === last)) $("#exSel").value = last;
+  $("#loadBtn").click();
+})();
+</script>
+</body>
+</html>

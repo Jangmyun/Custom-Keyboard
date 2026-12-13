@@ -1,2 +1,8 @@
 examples/build/
 __pycache__/
+testdata/repos/
+testdata/work/
+ui/work/
+ui/server.log
+testdata/*.log
+testdata/report*

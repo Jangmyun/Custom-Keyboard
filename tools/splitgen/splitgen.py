@@ -1,7 +1,9 @@
 """splitgen — 스플릿 키보드 설정(TOML) 하나로 KiCad 회로도와 부품 배치 PCB를 만든다 (배선은 하지 않음).
 
-실행: "C:/Program Files/KiCad/10.0/bin/python.exe" splitgen.py examples/duo34.toml [-o 출력폴더] [--no-check]
-출력: <name>.kicad_pcb / .kicad_sch / .kicad_pro, <name>.pretty/, <name>.kicad_sym, 라이브러리 표, 3d/, pinmap.json
+실행: "C:/Program Files/KiCad/10.0/bin/python.exe" splitgen.py examples/duo34.toml [-o 출력폴더] [--route] [--no-check]
+--route: 2층 A* 자동 배선 + 양면 GND 면 (router.py). 검사에서 배선할 연결이 0 이어야 PASS.
+출력: <name>.kicad_pcb / .kicad_sch / .kicad_pro, <name>.pretty/, <name>.kicad_sym, 라이브러리 표, 3d/, pinmap.json,
+      무선 MCU 면 zmk-config/ (ZMK shield)
 기본 출력 폴더: 설정 파일 옆 build/<name>/
 """
 import argparse
@@ -18,6 +20,8 @@ import checks  # noqa: E402
 import kicad_pcb  # noqa: E402
 import kicad_sch  # noqa: E402
 import model  # noqa: E402
+import zmk  # noqa: E402
+import qmk  # noqa: E402
 
 
 def pinmap(m, size, poly):
@@ -37,11 +41,40 @@ def pinmap(m, size, poly):
     return pm
 
 
+def export(out, name, gerber, render):
+    """kicad-cli 로 거버 zip (duo34 build.sh 와 같은 층) 과 렌더."""
+    import subprocess
+    import zipfile
+    pcb = str(out / f"{name}.kicad_pcb")
+    if gerber:
+        g = out / "gerber"
+        shutil.rmtree(g, ignore_errors=True)
+        g.mkdir()
+        subprocess.run([checks.KCLI, "pcb", "export", "gerbers", "--layers",
+                        "F.Cu,B.Cu,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts", "-o", str(g) + "/", pcb],
+                       capture_output=True, check=True)
+        subprocess.run([checks.KCLI, "pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th",
+                        "-o", str(g) + "/", pcb], capture_output=True, check=True)
+        z = out / f"{name}_gerber.zip"
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+            for f in sorted(g.iterdir()):
+                zf.write(f, f.name)
+        print(f"거버: {z.name} ({len(list(g.iterdir()))} 파일)")
+    if render:
+        for side in ("top", "bottom"):
+            subprocess.run([checks.KCLI, "pcb", "render", "--side", side, "-w", "1400", "-h", "1200", "--background",
+                            "opaque", "-o", str(out / f"render_{side}.png"), pcb], capture_output=True, check=True)
+        print("렌더: render_top.png, render_bottom.png")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("config")
     ap.add_argument("-o", "--out")
     ap.add_argument("--no-check", action="store_true")
+    ap.add_argument("--route", action="store_true", help="자동 배선")
+    ap.add_argument("--gerber", action="store_true", help="JLCPCB 용 거버+드릴 zip")
+    ap.add_argument("--render", action="store_true", help="위·아래 렌더 PNG")
     a = ap.parse_args()
     cfg_path = Path(a.config).resolve()
     cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))
@@ -54,24 +87,39 @@ def main():
     fpids, size, poly = kicad_pcb.write(m, out, sym_pins)
     labels, ncs = kicad_sch.write(m, out, fpids)
     (out / "pinmap.json").write_text(json.dumps(pinmap(m, size, poly), indent=1, ensure_ascii=False), encoding="utf-8")
+    (out / f"{m['name']}.kicad_dru").write_text(
+        '(version 1)\n# 키보드 전류(수 mA)에는 GND 면 열 방출 스포크 1개로 충분 (좁은 곳 패드)\n'
+        '(rule "thermal spokes"\n  (constraint min_resolved_spokes 1))\n', encoding="utf-8")
     shutil.copytree(HERE / "resources" / "3d", out / "3d", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("*.py"))
 
+    shields = zmk.write(m, out)
+    if shields:
+        print(f"ZMK 설정: zmk-config/ (shield {', '.join(shields)}, 빌드는 GitHub Actions)")
+    qk = qmk.write(m, out)
+    if qk:
+        print(f"QMK 설정: qmk/{qk}/ (keyboard.json, keymaps/default)")
     n_sw = sum(q["kind"] == "switch" for q in m["parts"])
     n_j = sum(q["kind"] == "jumper" for q in m["parts"])
     print(f"{m['name']}: 키 {n_sw}, 부품 {len(m['parts'])}, 점퍼 {n_j}, 보드 {size[0]:.1f} x {size[1]:.1f} mm, "
-          f"회로도 라벨 {labels} / no_connect {ncs} → {out}")
+          f"회로도 라벨 {labels} / no_connect {ncs}, 실크 정리 {m.get('silk_removed', 0)} → {out}")
+    if a.route:
+        import router
+        r = router.route(out / f"{m['name']}.kicad_pcb", log=lambda *x: print("  배선 진행:", *x, flush=True))
+        print(f"배선: 넷 {len(r['routed'])}, 실패 {len(r['failed'])} {r['failed'] or ''}, 트랙 {r['tracks']}, "
+              f"비아 {r['vias']}, 남은 연결 {r.get('unconnected', '?')}, {r['seconds']:.0f} s")
     mx = m["board"].get("max_size")
     errors = []
     if mx and (size[0] > mx[0] or size[1] > mx[1]):
         errors.append(f"보드 {size[0]:.1f} x {size[1]:.1f} mm > 최대 {mx[0]} x {mx[1]} mm")
     if not a.no_check:
         errors += checks.electrical(m, out / f"{m['name']}.kicad_pcb")
-        e2, summary = checks.kicad_cli(out, m["name"])
+        e2, summary = checks.kicad_cli(out, m["name"], routed=a.route)
         errors += e2
         print(summary)
     for side in ("left", "right") if m["reversible"] else ("left",):
         print(f"{side}: " + ", ".join(f"{n}={f[side]}" for n, f in m["signals"].items()))
+    export(out, m["name"], a.gerber, a.render)
     print("PASS" if not errors else "FAIL\n  " + "\n  ".join(errors))
     sys.exit(1 if errors else 0)
 

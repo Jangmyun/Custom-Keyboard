@@ -54,14 +54,15 @@ def pins_of(block):
 
 def mcu_symbol(m, desc):
     p = m["mcu"]
-    n = len(p["pins_left"])
     names = next(q["pin_names"] for q in m["parts"] if q["kind"] == "mcu")
+    left = sorted((q for q in m["fpads"] if q[1] < 0), key=lambda q: (q[2], q[1]))
+    right = sorted((q for q in m["fpads"] if q[1] >= 0), key=lambda q: (q[2], -q[1]))
+    n = max(len(left), len(right))
     h = (n - 1) / 2 * G
     pins = []
-    for i in range(n):
-        y = round(h - G * i, 2)
-        pins.append((str(i + 1), names[i], -27.94, y, 0))
-        pins.append((str(2 * n - i), names[2 * n - 1 - i], 27.94, y, 180))
+    for side, x, a in ((left, -27.94, 0), (right, 27.94, 180)):
+        for i, q in enumerate(side):
+            pins.append((q[0], names[q[0]], x, round(h - G * i, 2), a))
     body = "\n".join(f'\t\t\t(pin passive line (at {x} {y} {a}) (length 5.08) (name "{nm}" {EFF}) (number "{num}" {EFF}))'
                      for num, nm, x, y, a in pins)
     s, lib = p["symbol"], m["name"]
@@ -115,12 +116,12 @@ def place(m):
         pos[q["ref"]] = (x, y, 0)
         pos[q["ref"].replace("SW", "D")] = (x + 13.97, y, 180)   # SW_Push 2번 핀 +5.08, 선 5.08, 180° 회전한 D 의 A 핀 -3.81
     y0 = snap(30 + ((len(sw) - 1) // per + 1) * 15.24 + 25)
-    h = (len(m["mcu"]["pins_left"]) - 1) / 2 * G
+    h = (max(sum(q[1] < 0 for q in m["fpads"]), sum(q[1] >= 0 for q in m["fpads"])) - 1) / 2 * G
     pos["U1"] = (snap(90), snap(y0 + h), 0)
     jumpers = sorted((q for q in m["parts"] if q["kind"] == "jumper"), key=lambda q: q["ref"])
     for i, q in enumerate(jumpers):
         pos[q["ref"]] = (snap(160 + (i % 2) * 30.48), snap(y0 + (i // 2) * 15.24), 0)
-    for i, kind in enumerate(("reset", "power", "battery")):
+    for i, kind in enumerate(("reset", "power", "battery", "trrs")):
         for q in m["parts"]:
             if q["kind"] == kind:
                 pos[q["ref"]] = (snap(240 + i * 40), snap(y0), 0)

@@ -7,19 +7,11 @@
 import math
 import re
 
-MCU_PRESETS = {
-    # nice!nano v2 핀배열. 부품면에서 볼 때 USB 위, 왼열/오른열 위→아래
-    "supermini_nrf52840": dict(
-        footprint="SuperMini_nRF52840_Reversible", symbol="SuperMini_nRF52840", value="SuperMini_nRF52840",
-        description="nice!nano v2 compatible nRF52840",
-        pins_left=["P0.06", "P0.08", "GND", "GND", "P0.17", "P0.20", "P0.22", "P0.24", "P1.00", "P0.11", "P1.04", "P1.06"],
-        pins_right=["B+", "GND", "RST", "3V3", "P0.31", "P0.29", "P0.02", "P1.15", "P1.13", "P1.11", "P0.10", "P0.09"],
-        gpio=r"P\d\.\d\d$", pitch=2.54, row_spacing=15.24, silk=(-9, -16.2, 9, 16.5),
-        bat="B+", gnd="GND", rst="RST"),
-}
-MCU_PRESETS["nice_nano_v2"] = MCU_PRESETS["supermini_nrf52840"]
+from mcu import PRESETS, footprint_pads, is_gpio
 
 DIODE_PITCH = 7.62          # Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal, 원점 = 1번(캐소드) 패드
+SWITCHES = ("mx_hotswap_reversible", "choc_hotswap_reversible", "mx_solder_reversible", "choc_solder_reversible")
+POWER_NET = {"gnd": "GND", "rst": "RST", "bat": "B+", "vcc": "VCC"}
 
 
 def rotate(x, y, deg):
@@ -36,96 +28,116 @@ def d2(a, b):
     return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
 
 
+def unit_xy(lay):
+    u = lay.get("unit", 19.05)
+    return (u, u) if isinstance(u, (int, float)) else tuple(u)
+
+
 # ---------------------------------------------------------------- 키 배치
 def layout_keys(lay):
-    """키 목록 [{x, y, rot, row, col}]. 순서 = 본체(행 우선) 다음 엄지. keys 를 주면 그대로 쓴다."""
+    """키 목록 [{x, y, rot, row, col, diode}]. 순서 = 본체(행 우선) 다음 엄지. keys 를 주면 그대로 쓴다."""
     if "keys" in lay:
-        return [dict(x=k["x"], y=k["y"], rot=k.get("rot", 0.0), row=k.get("row"), col=k.get("col")) for k in lay["keys"]]
-    u = lay.get("unit", 19.05)
+        return [dict(x=k["x"], y=k["y"], rot=k.get("rot", 0.0), row=k.get("row"), col=k.get("col"), diode=k.get("diode"))
+                for k in lay["keys"]]
+    ux, uy = unit_xy(lay)
     stagger = lay["column_stagger"]
-    keys = [dict(x=c * u, y=r * u + stagger[c], rot=0.0, row=r, col=c)
+    keys = [dict(x=c * ux, y=r * uy + stagger[c], rot=0.0, row=r, col=c, diode=None)
             for r in range(lay["rows"]) for c in range(len(stagger))]
     for i, t in enumerate(lay.get("thumbs", [])):
         row, col = t.get("matrix", (lay["rows"], i))
-        keys.append(dict(x=t["x"], y=t["y"], rot=t.get("rot", 0.0), row=row, col=col))
+        keys.append(dict(x=t["x"], y=t["y"], rot=t.get("rot", 0.0), row=row, col=col, diode=None))
     return keys
 
 
 # ---------------------------------------------------------------- MCU 핀 계획
-def mcu_pads(p):
-    """패드 목록 [(열, 인덱스, 번호)]. 왼열 1..n, 오른열 2n..n+1 (Pro Micro 번호 방식)."""
-    n = len(p["pins_left"])
-    return [(c, i, str(i + 1) if c == "L" else str(2 * n - i)) for i in range(n) for c in ("L", "R")]
+def plan_mcu(p, fpads, signals, reversible, roles, center, pad_xy):
+    """패드 번호별 면별 대상 넷 tgt[번호] = {F, B} 과 신호 넷별 면별 핀 기능.
 
-
-def pad_func(p, col, i, side):
-    """F 면 장착(side F)이면 제 열 기능, 뒤집어 B 면 장착이면 반대 열 기능."""
-    own, other = (p["pins_left"], p["pins_right"]) if col == "L" else (p["pins_right"], p["pins_left"])
-    return own[i] if side == "F" else other[i]
-
-
-def plan_mcu(p, signals, reversible):
-    """각 패드의 면별 대상 넷 tgt[(열, i)] = {F: 넷|None, B: 넷|None} 과 신호 넷별 핀 기능.
-
-    리버서블: 두 열이 모두 GPIO인 줄은 점퍼 없이 신호 2개. 나머지 줄은 면마다 기능이 달라 솔더 점퍼로 고른다
-    (전원·리셋 줄을 먼저, GPIO 하나뿐인 줄은 신호가 모자랄 때). 신호는 MCU에서 먼 것부터 가장 가까운 빈 패드에.
+    리버서블: 두 면 기능이 모두 GPIO인 패드는 점퍼 없이 신호 하나 (면마다 GPIO 이름은 다름).
+    전원·리셋 패드를 먼저 정하고, GPIO가 한 면에만 있는 패드 쌍은 신호가 모자랄 때 점퍼 2개로 양손 같은 GPIO.
+    same=True 신호(TRRS DATA)는 양손 같은 GPIO여야 하므로 거울 자기 자신인 패드나 점퍼 쌍을 먼저 쓴다.
+    나머지 신호는 MCU에서 먼 것부터 가장 가까운 빈 패드에.
     """
-    is_gpio = lambda f: re.match(p["gpio"], f) is not None
-    n = len(p["pins_left"])
     sides = ("F", "B") if reversible else ("F",)
-    tgt = {(c, i): {s: None for s in sides} for c, i, _ in mcu_pads(p)}
-    power = {p["bat"]: "B+", p["rst"]: "RST", p["gnd"]: "GND"}
-
-    if reversible:
-        free_rows = [i for i in range(n) if is_gpio(p["pins_left"][i]) and is_gpio(p["pins_right"][i])]
-        single_rows = [i for i in range(n) if i not in free_rows
-                       and is_gpio(p["pins_left"][i]) != is_gpio(p["pins_right"][i])]
-        free_pads = [(c, i) for i in free_rows for c in ("L", "R")]
-    else:
-        free_rows, single_rows = [], []
-        free_pads = [(c, i) for c, i, _ in mcu_pads(p) if is_gpio(pad_func(p, c, i, "F"))]
-
-    # 전원·리셋: 기능이 맞는 면에 넷 (같은 줄의 다른 기능 GND도 함께)
+    fn = {num: {"F": fF, "B": fB} for num, _, _, fF, fB in fpads}
+    xy = {num: (x, y) for num, x, y, _, _ in fpads}
+    order = [num for num, *_ in fpads]
+    tgt = {num: {s: None for s in sides} for num in order}
     touched = set()
-    for c, i, _ in mcu_pads(p):
+    role_of = {p[r]: r for r in roles if r != "gnd" and p.get(r)}
+    for num in order:
         for s in sides:
-            f = pad_func(p, c, i, s)
-            if f in (p["bat"], p["rst"]) or (f == p["gnd"] and not reversible):
-                tgt[(c, i)][s] = power[f]
-                touched.add(i)
+            f = fn[num][s]
+            if f in role_of:
+                tgt[num][s] = POWER_NET[role_of[f]]
+                touched.add(num)
+            elif f == p["gnd"] and not reversible:
+                tgt[num][s] = "GND"
     if reversible:
-        for c, i, _ in mcu_pads(p):
-            if i in touched:
-                for s in sides:
-                    if pad_func(p, c, i, s) == p["gnd"]:
-                        tgt[(c, i)][s] = "GND"
-        for s in sides:      # 아직 GND가 없는 면이 있으면 GND 패드 하나 더
+        for num in touched:
+            for s in sides:
+                if fn[num][s] == p["gnd"]:
+                    tgt[num][s] = "GND"
+        for s in sides:      # 아직 GND가 없는 면: 반대 면 기능이 없거나 GND인 패드를 우선
             if not any(t[s] == "GND" for t in tgt.values()):
-                c, i = next((c, i) for c, i, _ in mcu_pads(p) if pad_func(p, c, i, s) == p["gnd"])
-                tgt[(c, i)][s] = "GND"
-                touched.add(i)
+                o = "B" if s == "F" else "F"
+                cands = [n for n in order if fn[n][s] == p["gnd"]]
+                n = min(cands, key=lambda n: fn[n][o] not in (None, p["gnd"]))
+                tgt[n][s] = "GND"
+                if fn[n][o] == p["gnd"]:
+                    tgt[n][o] = "GND"
+                touched.add(n)
 
-    # 신호 배정
+    g = lambda f: is_gpio(p, f)
+    if reversible:
+        free = [n for n in order if g(fn[n]["F"]) and g(fn[n]["B"])]
+        mirror = {n: next((m for m in order if abs(xy[m][0] + xy[n][0]) < 0.01 and abs(xy[m][1] - xy[n][1]) < 0.01), None)
+                  for n in order}
+        singles = [(n, mirror[n]) for n in order if g(fn[n]["F"]) and not g(fn[n]["B"]) and mirror[n]]
+        same_free = [n for n in free if fn[n]["F"] == fn[n]["B"]]
+    else:
+        free = [n for n in order if g(fn[n]["F"])]
+        singles, same_free = [], list(free)
+    used = set()
     funcs = {}
-    if len(signals) > len(free_pads) + len(single_rows):
-        raise ValueError(f"GPIO 부족: 신호 {len(signals)}개, 가능 {len(free_pads) + len(single_rows)}개")
-    first, rest = signals[:len(free_pads)], signals[len(free_pads):]
-    free = list(free_pads)
-    for s in sorted(first, key=lambda s: -d2(s["at"], p["_center"])):
-        best = min(free, key=lambda h: d2(s["at"], p["_pad_xy"](*h)))
-        free.remove(best)
+
+    def single_key(ab):
+        return (not (ab[0] in touched or ab[1] in touched), order.index(ab[0]))
+
+    def take_single(s, a, b):
+        tgt[a]["F"] = s["net"]
+        tgt[b]["B"] = s["net"]
+        funcs[s["net"]] = {sd: fn[a]["F"] for sd in sides}
+        used.update((a, b))
+
+    for s in [s for s in signals if s.get("same")]:
+        n = next((n for n in same_free if n not in used), None)
+        if n is not None:
+            for sd in sides:
+                tgt[n][sd] = s["net"]
+            funcs[s["net"]] = {sd: fn[n][sd] for sd in sides}
+            used.add(n)
+            continue
+        a, b = next(((a, b) for a, b in sorted(singles, key=single_key) if a not in used), (None, None))
+        if a is None:
+            raise ValueError(f"{s['net']}: 양손 같은 GPIO 자리가 없음")
+        take_single(s, a, b)
+
+    rest_sig = [s for s in signals if not s.get("same")]
+    free_left = [n for n in free if n not in used]
+    first, rest = rest_sig[:len(free_left)], rest_sig[len(free_left):]
+    for s in sorted(first, key=lambda s: -d2(s["at"], center)):
+        best = min(free_left, key=lambda h: d2(s["at"], pad_xy(h)))
+        free_left.remove(best)
         for sd in sides:
             tgt[best][sd] = s["net"]
-        funcs[s["net"]] = {sd: pad_func(p, *best, sd) for sd in sides}
-    single_rows.sort(key=lambda i: (i not in touched, i))
-    for s, i in zip(rest, single_rows):
-        gcol = "L" if is_gpio(p["pins_left"][i]) else "R"
-        other = "R" if gcol == "L" else "L"
-        tgt[(gcol, i)]["F"] = s["net"]          # 제 열 GPIO = F 면 기능
-        tgt[(other, i)]["B"] = s["net"]         # 반대 열 패드는 뒤집으면 같은 GPIO
-        g = pad_func(p, gcol, i, "F")
-        funcs[s["net"]] = {sd: g for sd in sides}
-    return tgt, funcs
+        funcs[s["net"]] = {sd: fn[best][sd] for sd in sides}
+    singles = sorted((ab for ab in singles if ab[0] not in used), key=single_key)
+    if len(rest) > len(singles):
+        raise ValueError(f"GPIO 부족: 신호 {len(signals)}개, 가능 {len(signals) - len(rest) + len(singles)}개")
+    for s, (a, b) in zip(rest, singles):
+        take_single(s, a, b)
+    return tgt, funcs, fn
 
 
 # ---------------------------------------------------------------- 모델
@@ -135,21 +147,24 @@ def build(cfg):
     reversible = brd.get("reversible", True)
     keys = layout_keys(lay)
     mode = wiring.get("mode", "direct")
+    pt = cfg.get("parts", {})
 
     mc = cfg["mcu"]
-    p = dict(MCU_PRESETS[mc["preset"]])
+    p = dict(PRESETS[mc["preset"]], preset=mc["preset"])
     mx, my = mc["at"]
     mrot = mc.get("rotation", 0.0)
-    n = len(p["pins_left"])
+    mback = mc.get("back", False)
+    if mback and reversible:
+        raise ValueError("mcu.back 은 리버서블이 아닐 때만")
+    fpads = footprint_pads(p, reversible)
 
-    def pad_local(col, i):
-        return (-p["row_spacing"] / 2 if col == "L" else p["row_spacing"] / 2, -(n - 1) / 2 * p["pitch"] + p["pitch"] * i)
+    def pad_local(num):
+        x, y = next((x, y) for n, x, y, *_ in fpads if n == num)
+        return (-x if mback else x, y)
 
-    def pad_xy(col, i):
-        dx, dy = rotate(*pad_local(col, i), mrot)
+    def pad_xy(num):
+        dx, dy = rotate(*pad_local(num), mrot)
         return (mx + dx, my + dy)
-
-    p["_center"], p["_pad_xy"] = (mx, my), pad_xy
 
     parts = []
 
@@ -161,9 +176,9 @@ def build(cfg):
         parts.append(kw)
         return kw
 
-    # 스위치 (+ 매트릭스 다이오드)
     sw_fp = cfg.get("switch", {}).get("footprint", "mx_hotswap_reversible")
-    assert sw_fp == "mx_hotswap_reversible", sw_fp
+    if sw_fp not in SWITCHES:
+        raise ValueError(f"switch.footprint: {sw_fp} (가능: {SWITCHES})")
     signals = []
     if mode == "direct":
         for k, key in enumerate(keys):
@@ -178,67 +193,122 @@ def build(cfg):
     else:
         raise ValueError(mode)
 
-    doff = wiring.get("diode_offset", [0.0, 5.8])
+    roles = {"gnd"}
+    if "reset" in pt:
+        roles.add("rst")
+    if "battery" in pt:
+        roles.add("bat")
+    if "trrs" in pt:
+        roles.add("vcc")
+        signals.insert(0, dict(net="DATA", at=tuple(pt["trrs"]["at"]), same=True))
+    for r in roles:
+        if not p.get(r):
+            raise ValueError(f"{mc['preset']} 에는 {r} 핀이 없음 (parts 에서 빼 주세요)")
+
+    doff = wiring.get("diode_offset", [0.0, 5.8] if sw_fp.startswith("mx") else [0.0, -5.6])   # 소켓 반대쪽
     for k, key in enumerate(keys):
         x, y, r = key["x"], key["y"], key["rot"]
         nets = {"1": "GND", "2": f"K{k}"} if mode == "direct" else {"1": f"COL{key['col']}", "2": f"/K{k}"}
-        part(ref=f"SW{k + 1}", kind="switch", fp=("custom", sw_fp), at=(x, y), rot=r, value="MX", nets=nets,
-             ref_offset=rotate(0, 3.0, r), sym=("Switch", "SW_Push"))
+        part(ref=f"SW{k + 1}", kind="switch", fp=("custom", sw_fp), at=(x, y), rot=r, value="MX" if "mx" in sw_fp else "Choc",
+             nets=nets, ref_offset=rotate(0, 3.0, r), sym=("Switch", "SW_Push"))
         if mode == "matrix":
-            cx, cy = rotate(*doff, r)
-            ox, oy = rotate(-DIODE_PITCH / 2, 0, r)
+            if key.get("diode"):          # 명시한 다이오드 중심·각도
+                d = key["diode"]
+                dr = d.get("rot", r)
+                ox, oy = rotate(-DIODE_PITCH / 2, 0, dr)
+                dat = (d["x"] + ox, d["y"] + oy)
+            else:
+                cx, cy = rotate(*doff, r)
+                ox, oy = rotate(-DIODE_PITCH / 2, 0, r)
+                dat, dr = (x + cx + ox, y + cy + oy), r
             part(ref=f"D{k + 1}", kind="diode", fp=("kicad", "Diode_THT", "D_DO-35_SOD27_P7.62mm_Horizontal"),
-                 at=(x + cx + ox, y + cy + oy), rot=r, value="1N4148", nets={"1": f"ROW{key['row']}", "2": f"/K{k}"},
+                 at=dat, rot=dr, value="1N4148", nets={"1": f"ROW{key['row']}", "2": f"/K{k}"},
                  ref_hidden=True, sym=("Device", "D"))
 
     # MCU + 점퍼
-    tgt, funcs = plan_mcu(p, signals, reversible)
+    tgt, funcs, fn = plan_mcu(p, fpads, signals, reversible, roles, (mx, my), pad_xy)
+    hx = max(abs(x) for _, x, *_ in fpads)
+    col_rows = {}
+    for num, x, y, *_ in fpads:
+        col_rows.setdefault(round(x, 2), []).append(y)
+
+    def jname(num, x, y):
+        if abs(abs(x) - hx) < 0.01:
+            return ("L" if x < 0 else "R") + str(sorted(col_rows[round(x, 2)]).index(y))
+        return f"P{num}"
+
     mcu_nets = {}
     jumpers = []
-    for col, i, num in mcu_pads(p):
-        t = tgt[(col, i)]
-        vals = set(t.values())
-        if len(vals) == 1:                     # 두 면 같은 넷(또는 단면) → 바로 연결
-            mcu_nets[num] = vals.pop()
+    for num, x, y, *_ in fpads:
+        t = tgt[num]
+        if len(set(t.values())) == 1:            # 두 면 같은 넷(또는 단면)
+            mcu_nets[num] = t["F"]
             continue
-        name = f"{col}{i}"
+        if any(t[s] is None and fn[num][s] is None for s in t):    # 한 면엔 핀 자체가 없음 → 바로 연결
+            mcu_nets[num] = next(v for v in t.values() if v)
+            continue
+        name = jname(num, x, y)
         mcu_nets[num] = f"J_{name}"
-        lx, ly = pad_local(col, i)
-        jx, jy = rotate(lx + (3.0 if col == "L" else -3.0), ly, mrot)
+        lx, ly = pad_local(num)
+        if name[0] in "LR":       # 헤더 핀: 모듈 안쪽으로 3 mm, 점퍼는 가로
+            jx, jy = rotate(lx + (3.0 if lx < 0 else -3.0), ly, mrot)
+            jrot = norm_deg(mrot + (0 if lx < 0 else 180))
+        else:                     # 안쪽 패드: 모듈 가운데 쪽(y)으로 2.5 mm, 점퍼는 세로
+            jx, jy = rotate(lx, ly + (2.5 if ly < 0 else -2.5), mrot)
+            jrot = norm_deg(mrot + (90 if ly < 0 else -90))
         for side in ("F", "B"):
             if t[side]:
                 jumpers.append(dict(ref=f"J{name}{side}", at=(mx + jx, my + jy), side=side, net=f"J_{name}",
-                                    target=t[side], rot=norm_deg(mrot + (0 if col == "L" else 180)), name=name))
-    pin_names = [f"{a}/{b}" if reversible else a for a, b in zip(p["pins_left"], p["pins_right"])]
-    pin_names += [f"{b}/{a}" if reversible else b for a, b in zip(p["pins_left"], p["pins_right"])][::-1]
-    part(ref="U1", kind="mcu", fp=("custom", "mcu"), at=(mx, my), rot=mrot, value=p["value"], nets=mcu_nets,
+                                    target=t[side], rot=jrot, name=name))
+    pin_names = {num: (f"{fF or 'NC'}/{fB or 'NC'}" if reversible else fF) for num, _, _, fF, fB in fpads}
+    part(ref="U1", kind="mcu", fp=("custom", "mcu"), at=(mx, my), rot=mrot, back=mback, value=p["value"], nets=mcu_nets,
          ref_hidden=True, sym=(lib, p["symbol"]), pin_names=pin_names)
-    for j in sorted(jumpers, key=lambda j: (int(j["name"][1:]), j["name"][0] != "L", j["side"] != "F")):
+
+    def jkey(j):
+        return (j["name"][0] not in "LR", int(re.sub(r"\D", "", j["name"]) or 0), j["name"][0] != "L", j["side"] != "F")
+
+    for j in sorted(jumpers, key=jkey):
         part(ref=j["ref"], kind="jumper", fp=("custom", "jumper"), at=j["at"], rot=j["rot"], back=j["side"] == "B",
              value=f"{j['name']}->{j['target']}", nets={"1": j["net"], "2": j["target"]}, ref_hidden=True,
              sym=("Jumper", "SolderJumper_2_Open"))
 
-    # 리셋·배터리·전원
-    pt = cfg.get("parts", {})
+    # 리셋·배터리·전원·TRRS
+    def opt(name):
+        c = pt[name]
+        return dict(at=tuple(c["at"]), rot=c.get("rot", 0.0), back=c.get("back", False))
+
     if "reset" in pt:
-        part(ref="SW_RST", kind="reset", fp=("kicad", "Button_Switch_THT", "SW_PUSH_6mm"), at=tuple(pt["reset"]["at"]),
-             rot=pt["reset"].get("rot", 0.0), value="RESET", nets={"1": "RST", "2": "GND"},
-             ref_offset=pt["reset"].get("ref_offset"), sym=("Switch", "SW_Push"))
+        rfp = {"tht6mm": ("kicad", "Button_Switch_THT", "SW_PUSH_6mm"),
+               "b3u": ("kicad", "Button_Switch_SMD", "SW_SPST_B3U-1000P")}[pt["reset"].get("footprint", "tht6mm")]
+        part(ref="SW_RST", kind="reset", fp=rfp, **opt("reset"),
+             value="RESET", nets={"1": "RST", "2": "GND"}, ref_offset=pt["reset"].get("ref_offset"), sym=("Switch", "SW_Push"))
     bat_net = "BAT" if "power" in pt else "B+"
     if "battery" in pt:
         part(ref="BT1", kind="battery", fp=("kicad", "Connector_JST", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"),
-             at=tuple(pt["battery"]["at"]), rot=pt["battery"].get("rot", 0.0), value="BATT",
-             nets={"1": bat_net, "2": "GND"}, ref_offset=pt["battery"].get("ref_offset"), sym=("Connector_Generic", "Conn_01x02"))
+             **opt("battery"), value="BATT", nets={"1": bat_net, "2": "GND"}, ref_offset=pt["battery"].get("ref_offset"),
+             sym=("Connector_Generic", "Conn_01x02"))
     if "power" in pt:
-        part(ref="SW_PWR", kind="power", fp=("custom", "slide_spdt"), at=tuple(pt["power"]["at"]),
-             rot=pt["power"].get("rot", 0.0), value="POWER", nets={"2": "B+", "1": "BAT", "3": None},
-             ref_offset=pt["power"].get("ref_offset", (0, -2.9)), sym=("Switch", "SW_SPDT"))
+        if "battery" not in pt:
+            raise ValueError("parts.power 는 battery 와 함께")
+        part(ref="SW_PWR", kind="power", fp=("custom", "slide_spdt"), **opt("power"), value="POWER",
+             nets={"2": "B+", "1": "BAT", "3": None}, ref_offset=pt["power"].get("ref_offset", (0, -2.9)),
+             sym=("Switch", "SW_SPDT"))
+    if "trrs" in pt:
+        part(ref="J1", kind="trrs", fp=("custom", "trrs"), **opt("trrs"), value="TRRS",
+             nets={"S": "VCC", "T": "DATA", "R2": "GND", "R1": None}, ref_offset=pt["trrs"].get("ref_offset"),
+             sym=("Connector_Audio", "AudioJack4"))
     for k, h in enumerate(brd.get("holes", [])):
-        part(ref=f"H{k + 1}", kind="hole", fp=("kicad", "MountingHole", "MountingHole_2.2mm_M2"), at=tuple(h),
+        part(ref=f"H{k + 1}", kind="hole", fp=("kicad", "MountingHole", "MountingHole_2.2mm_M2"), at=tuple(h[:2]),
              value="MountingHole_2.2mm_M2", nets={}, sym=("Mechanical", "MountingHole"))
+
+    # GND 를 MCU 말고 쓰는 부품이 없으면 (매트릭스만, 리셋·TRRS·배터리 없음) MCU GND 핀은 비워 둔다 (ERC 단일 핀 넷)
+    gnd_users = [q for q in parts if q["kind"] != "mcu" and "GND" in q["nets"].values()]
+    if not gnd_users:
+        u = next(q for q in parts if q["kind"] == "mcu")
+        u["nets"] = {k: (None if v == "GND" else v) for k, v in u["nets"].items()}
 
     sides = ("left", "right") if reversible else ("left",)
     sig_funcs = {net: {sd: f[s] for sd, s in zip(sides, ("F", "B"))} for net, f in funcs.items()}
     return dict(name=lib, version=cfg.get("version", "v0"), reversible=reversible, mode=mode, keys=keys,
-                parts=parts, mcu=p, mcu_at=(mx, my, mrot), signals=sig_funcs, board=brd, layout=lay,
-                silk=cfg.get("silk", []), parts_cfg=pt)
+                parts=parts, mcu=p, fpads=fpads, mcu_at=(mx, my, mrot), signals=sig_funcs, board=brd, layout=lay,
+                silk=cfg.get("silk", []), parts_cfg=pt, roles=sorted(roles), switch=sw_fp)

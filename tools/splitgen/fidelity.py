@@ -90,7 +90,7 @@ def one(name):
         mt = dict(rows_ok=partition(o_rows) == partition(g_rows), cols_ok=partition(o_cols) == partition(g_cols),
                   rows=len(o_rows), cols=len(o_cols))
     else:
-        mt = dict(direct=True, cols_ok=len(g_cols) == len(o_cols) or True)
+        mt = dict(direct=True)          # 직결: 키마다 GPIO 라 행·열 분할이 없다
     # MCU 핀 정렬: 생성 MCU 의 헤더 패드 → 원본 MCU 구멍
     gm = next(f for f in gb.GetFootprints() if f.GetReference() == "U1")
     oholes = [(pcbnew.ToMM(p.GetPosition().x) - ox, pcbnew.ToMM(p.GetPosition().y) - oy) for p in mcu.Pads()

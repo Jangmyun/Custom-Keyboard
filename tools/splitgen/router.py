@@ -22,10 +22,10 @@ DIRS = [(0, 1, 1.0), (0, -1, 1.0), (1, 0, 1.0), (-1, 0, 1.0),
 VIA_COST = 30.0
 LAYER_BIAS = (1.0, 1.15)         # 앞면(F) 약간 우선
 WINDOW = 15.0                    # 연결마다 A* 를 출발·목표 bbox + 이 여백 안에서 먼저 시도 (mm)
-MAX_EXPAND = 1_500_000
+MAX_EXPAND = 1_500_000           # 연결 하나당 A* 노드 확장 상한 (넘으면 실패로)
 SOFT_COST = 40.0                 # 뜯을 후보 찾기에서 다른 넷 배선을 가로지르는 칸 값
 RIPUP_ROUNDS = 2
-HEUR_W = 1.0                     # 가중 A*: f = g + W·h (W > 1 이면 덜 펼쳐 빨라지고 경로는 조금 길어질 수 있음)           # 연결 하나당 A* 노드 확장 상한 (넘으면 실패로)
+HEUR_W = 1.0                     # 가중 A*: f = g + W·h (1.5 는 시험에서 실패·rip-up 이 늘어 더 느렸다 → 1.0)
 POWER = ["GND", "B+", "BAT", "RST", "VCC", "3V3", "5V", "VBUS", "RAW", "VSYS"]
 
 
@@ -100,8 +100,6 @@ class Router:
                 real = bool(name)       # 연결 없는 핀도 같은 번호 패드가 둘(양면 잭 등)이면 이어야 한다
                 val = self.nid(name) if real else BLOCK
                 self.mark_pad(p, layers, val, G * 0.5)
-                if p.GetDrillSizeX() > 0:
-                    self.mark_hole(p, keep=True)
                 if not real:
                     continue
                 # 면으로 잇는 GND: 같은 풋프린트에 GND 패드가 여럿인 SMD 패드(핫스왑 소켓 등)는 배선하지 않는다
@@ -184,9 +182,9 @@ class Router:
             poly.Inflate(MM(margin), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.01))
         return self.mark_poly(layers, poly, val, write)
 
-    def mark_hole(self, p, keep=False):
-        """구멍(NPTH·장공) → 양면 막힘. keep: PTH 구멍은 이미 패드 넷으로 찍혀 있으니 비아만 못 두게 별도 표시 안 함."""
-        if keep or p.GetDrillSizeX() <= 0:
+    def mark_hole(self, p):
+        """구멍(NPTH·장공) → 양면 막힘. PTH 구멍은 패드 넷으로 이미 찍혀 있어 따로 표시하지 않는다."""
+        if p.GetDrillSizeX() <= 0:
             return
         poly = pcbnew.SHAPE_POLY_SET()
         # NPTH 는 KiCad 가 기판 가장자리로 보므로 구리-가장자리 간격(보통 0.3)까지 띄운다 (트랙 팽창은 일반 간격만큼)

@@ -64,7 +64,6 @@ def main():
         for r in place:
             m = re.search(r"DRC (\d+)", r["checks"] or "")
             if m:
-                edge = re.search(r"(\d+): [^)]*copper_edge_clearance", r["verdict"])
                 kinds = re.search(r"PASS\* \((\d+): ([^)]*)\)", r["verdict"])
                 n = int(m.group(1))
                 if kinds and kinds.group(2).strip() == "copper_edge_clearance":

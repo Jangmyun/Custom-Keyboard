@@ -9,6 +9,7 @@
 작업 파일: ui/work/<이름>/ (설정 <이름>.toml, 생성 결과)
 """
 import argparse
+import itertools
 import json
 import mimetypes
 import re
@@ -131,14 +132,15 @@ def safe_name(s):
 
 
 _name_locks = {}
+_job_seq = itertools.count()
 
 
 def run_job(jid, cfg, opts):
     """작업 하나: 실패해도 done 을 세워 화면이 기다리지 않게, 같은 보드 이름은 한 번에 하나씩 (같은 폴더)."""
     j = JOBS[jid]
-    name = safe_name(cfg.get("name", "board"))
-    lock = _name_locks.setdefault(name, threading.Lock())
     try:
+        name = safe_name(cfg.get("name", "board"))
+        lock = _name_locks.setdefault(name, threading.Lock())
         with lock:
             _run_job(j, name, cfg, opts)
     except Exception as e:  # noqa: BLE001 — 화면에 그대로 보여 준다
@@ -301,6 +303,14 @@ class H(BaseHTTPRequestHandler):
             b = self.body()
         except ValueError:
             return self.send(400, dict(error="JSON 이 아님"))
+        if not isinstance(b, dict):
+            return self.send(400, dict(error="JSON 객체가 아님"))
+        try:
+            return self.route_post(path, b)
+        except (KeyError, TypeError) as e:       # 빠진 필드·잘못된 모양: 처리기가 죽지 않고 400
+            return self.send(400, dict(error=f"잘못된 요청: {type(e).__name__}: {e}"))
+
+    def route_post(self, path, b):
         if path == "/api/parse":
             return self.api_parse(b.get("toml", ""))
         if path == "/api/model":
@@ -340,8 +350,13 @@ class H(BaseHTTPRequestHandler):
             f.write_text(to_toml(b["cfg"]), encoding="utf-8")
             return self.send(200, dict(path=f.relative_to(ROOT).as_posix()))
         if path == "/api/generate":
-            jid = str(int(time.time() * 1000))
-            JOBS[jid] = dict(log=[], done=False, t0=time.time())
+            if not isinstance(b["cfg"], dict):
+                return self.send(400, dict(error="cfg 가 표(객체)가 아님"))
+            now = time.time()
+            for k in [k for k, j in JOBS.items() if j["done"] and now - j["t0"] > 3600]:     # 끝난 지 오래된 작업은 버린다
+                del JOBS[k]
+            jid = f"{int(now * 1000)}_{next(_job_seq)}"
+            JOBS[jid] = dict(log=[], done=False, t0=now)
             threading.Thread(target=run_job, args=(jid, b["cfg"], b.get("opts", {})), daemon=True).start()
             return self.send(200, dict(job=jid))
         self.send(404, dict(error="없음"))

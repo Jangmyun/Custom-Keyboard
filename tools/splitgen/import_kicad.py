@@ -82,7 +82,8 @@ def find_switches(board):
         x, y = xy(h.GetPosition())
         if any(abs(x - o[1]) < 1 and abs(y - o[2]) < 1 for o in out):   # 같은 자리 겹친 풋프린트(엔코더 겸용 등)
             continue
-        hotswap = any(p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH and 2.9 <= MM(p.GetDrillSizeX()) <= 3.1 for p in f.Pads())             or any(p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for p in f.Pads()) or "hotswap" in fname(f).lower()
+        hotswap = any(p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH and 2.9 <= MM(p.GetDrillSizeX()) <= 3.1 for p in f.Pads())             or any(p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and max(MM(p.GetSizeX()), MM(p.GetSizeY())) >= 2.0 for p in f.Pads()) or "hotswap" in fname(f).lower()
+        # ↑ 소켓 SMD 패드는 2 mm 이상 (Cantor MX+Choc v2 납땜 겸용처럼 1.5 mm 보조 SMD 패드만 있으면 납땜식)
         smd_layers = {("F" if p.IsOnLayer(pcbnew.F_Cu) else "B") for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD}
         rev = len(smd_layers) == 2 or "revers" in fname(f).lower()       # 소켓 패드가 양면 → 리버서블 소켓
         # 식별자 = 참조번호@UUID: 참조번호가 겹치는 보드가 있다 (chocofi: 키 SW2 와 전원 스위치 SW2)
@@ -103,12 +104,26 @@ SOCKET_PADS = {
     "mx_hotswap": [(-7.085, -2.54), (5.842, -5.08)],
     "choc_hotswap_reversible": [(-3.275, 5.95), (3.275, 5.95), (8.275, 3.75), (-8.275, 3.75)],
     "choc_hotswap": [(3.275, 5.95), (-8.275, 3.75)],
+    "mx_solder_reversible": [(-3.81, -2.54), (2.54, -5.08), (3.81, -2.54), (-2.54, -5.08)],     # 납땜 핀 (THT)
+    "choc_solder_reversible": [(0, -5.9), (5.0, -3.8), (-5.0, -3.8)],
 }
 
 
 def socket_rotation(f, cx, cy, r, sw):
     """원본 소켓 SMD 패드에 우리 소켓 패드가 가장 잘 겹치는 각도 (r + 0/90/180/270). 소켓이 없으면 r 그대로.
     반환 (각도, 평균 오차 mm)."""
+    if "_solder" in sw and sw in SOCKET_PADS:     # 납땜식: r + 0/180/90/270° 중 원본 핀 구멍에 가장 잘 맞는 쪽 (차이 0.05 mm 미만이면 앞 후보)
+        holes = [xy(p.GetPosition()) for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH and p.GetNumber()]
+        if not holes:
+            return r, None
+        best = None
+        for rot in (((r + 90 * k + 180) % 360) - 180 for k in (0, 2, 1, 3)):   # 180° 돌린 키·세로 1.5u 키 (각도는 90° 단위로 정규화돼 있음)
+            ours = [(cx + dx, cy + dy) for dx, dy in (rotate(x, y, rot) for x, y in SOCKET_PADS[sw])]
+            e = min(sum(min(math.dist(o, q) for q in holes) for o in ours) / len(ours),     # 우리 핀 → 원본 구멍 (겸용 원본)
+                    sum(min(math.dist(o, q) for q in ours) for o in holes) / len(holes))   # 원본 핀 → 우리 핀 (단면 원본)
+            if best is None or e < best[1] - 0.05:
+                best = (round(rot, 3), e)
+        return best
     orig = [xy(p.GetPosition()) for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and p.GetNumber()]
     if not orig or sw not in SOCKET_PADS:
         return r, None

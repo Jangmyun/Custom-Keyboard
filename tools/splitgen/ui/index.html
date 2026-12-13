@@ -97,6 +97,7 @@ a { color: var(--acc); }
         <span>스위치</span><select id="bSw"></select>
         <span>배선</span><select id="bMode"><option value="direct">직결 (키마다 GPIO)</option><option value="matrix">매트릭스 (다이오드)</option></select>
         <span>양면 공용</span><label class="chk"><input type="checkbox" id="bRev">한 PCB 를 뒤집어 양손</label>
+        <span>스플릿</span><select id="bSplit" title="리버서블이 아닐 때 펌웨어를 양손으로 만들지"><option value="">한 판 (유니바디·한 손)</option><option value="mirror">거울 스플릿 (오른손 = 거울 PCB, 같은 GPIO)</option></select>
         <span>RGB</span><label class="chk"><input type="checkbox" id="bRgb">키마다 SK6812MINI-E</label>
       </div>
       <div style="display:flex;gap:6px;align-items:center"><button id="freeKeys" title="열 엇갈림 배치를 키 목록으로 바꿔 모든 키를 끌 수 있게">키 자유 편집</button>
@@ -292,6 +293,8 @@ function showBoard() {
   $("#bMode").value = (cfg.wiring || {}).mode || "direct";
   $("#bRev").checked = (cfg.board || {}).reversible !== false;
   $("#bRgb").checked = !!(cfg.rgb || {}).per_key;
+  $("#bSplit").value = (cfg.board || {}).split === "mirror" ? "mirror" : "";
+  $("#bSplit").disabled = $("#bRev").checked;       // 리버서블이면 이미 양손
 }
 function boardEdit(fn) { return () => { remember(); fn(); pushCfg(); }; }
 $("#bName").onchange = boardEdit(() => { cfg.name = $("#bName").value.trim() || "board"; });
@@ -299,6 +302,8 @@ $("#bMcu").onchange = boardEdit(() => { cfg.mcu.preset = $("#bMcu").value; });
 $("#bSw").onchange = boardEdit(() => { (cfg.switch = cfg.switch || {}).footprint = $("#bSw").value; });
 $("#bMode").onchange = boardEdit(() => { (cfg.wiring = cfg.wiring || {}).mode = $("#bMode").value; });
 $("#bRev").onchange = boardEdit(() => { (cfg.board = cfg.board || {}).reversible = $("#bRev").checked; });
+$("#bSplit").onchange = boardEdit(() => { const b = (cfg.board = cfg.board || {});
+  if ($("#bSplit").value) b.split = "mirror"; else delete b.split; });
 $("#bRgb").onchange = boardEdit(() => { if ($("#bRgb").checked) cfg.rgb = { per_key: true }; else delete cfg.rgb; });
 
 function showSignals() {

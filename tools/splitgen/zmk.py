@@ -10,6 +10,8 @@ config/boards/shields/<n>/(Kconfig.shield, Kconfig.defconfig, <n>.dtsi, <n>_left
 """
 import re
 
+from model import fw_split
+
 BOARDS = {"supermini_nrf52840": "nice_nano_v2", "nice_nano_v2": "nice_nano_v2", "xiao_ble": "seeeduino_xiao_ble"}
 FILL = [f"&kp {c}" for c in "QWERTYUIOPASDFGHJKLZXCVBNM"] + [f"&kp N{d}" for d in "1234567890"]
 
@@ -37,7 +39,7 @@ def write(m, out_dir):
         return None
     n = m["name"].lower().replace("-", "_")
     N = n.upper()
-    split = m["reversible"]
+    split, m = fw_split(m)              # 리버서블 또는 거울 스플릿 (board.split = "mirror")
     keys = m["keys"]
     K = len(keys)
     u = m["layout"].get("unit", 19.05)
@@ -180,7 +182,7 @@ def write(m, out_dir):
 
 / {{ chosen {{ zephyr,display = &oled; }}; }};
 """
-        what = {"left": "왼손 (부품면 F 위)", "right": "오른손 (PCB 뒤집어 B 면 위)", None: "단면"}[s]
+        what = {"left": "왼손 (부품면 F 위)", "right": "오른손 (PCB 뒤집어 B 면 위)" if m["reversible"] else "오른손 (왼손 거울 PCB, 같은 GPIO)", None: "단면"}[s]
         (sh / f"{shield}.overlay").write_text(f'/* {m["name"]} {what}. splitgen pinmap.json 기준 */\n#include "{n}.dtsi"\n\n'
                                               f"&kscan0 {{\n{body}}};\n{extra}", encoding="utf-8")
 

@@ -124,7 +124,8 @@ def socket_rotation(f, cx, cy, r, sw):
             if best is None or e < best[1] - 0.05:
                 best = (round(rot, 3), e)
         return best
-    orig = [xy(p.GetPosition()) for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and p.GetNumber()]
+    # 패드 모양 중심 (사용자 정의 모양 패드는 기준점이 모서리에 있기도 함: Sofle v2 CherryMX_Hotswap)
+    orig = [xy(p.GetBoundingBox().Centre()) for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD and p.GetNumber()]
     if not orig or sw not in SOCKET_PADS:
         return r, None
     best = None
@@ -650,7 +651,9 @@ def import_board(path, name, reversible="auto", _notes=None):
     lines += ["[mcu]", f"preset = {toml_value(preset)}", f"at = {toml_value(list(T(mx, my)))}", f"rotation = {mrot:.1f}",
               f"back = {toml_value(mback)}", "", "[parts]"]
     lines += [f"{k} = {toml_value(v)}" for k, v in parts.items()] + [""]
-    lines += ["[board]", f"reversible = {toml_value(want_rev)}", f"holes = {toml_value(holes)}"]
+    # 리버서블이 아닌 스플릿 (TRRS 잭, 또는 무선 30키 이하 한쪽): 오른손 PCB 는 거울 → 펌웨어를 양손으로
+    split_mirror = not want_rev and ("trrs" in parts or (battery and len(keys) <= 30))
+    lines += ["[board]", f"reversible = {toml_value(want_rev)}"] + (['split = "mirror"'] if split_mirror else []) +         [f"holes = {toml_value(holes)}"]
     if poly:
         pts = [list(T(x, y)) for x, y in poly]
         lines += ["outline = ["] + [f"  {toml_value(p)}," for p in pts] + ["]"]
@@ -665,6 +668,8 @@ def import_board(path, name, reversible="auto", _notes=None):
                                 _notes=[f"원본은 리버서블이지만 이 설정으로는 안 됨 → 단면 ({str(e).split(' — ')[0]})"])
     if want_rev:
         notes.append("원본이 리버서블 → 리버서블 설정 (한 PCB 를 뒤집어 양손)")
+    elif split_mirror:
+        notes.append("스플릿 한쪽 PCB → board.split = \"mirror\" (오른손은 거울 PCB, 같은 GPIO 로 펌웨어 양손)")
     lines = head + [f"# {n}" for n in notes] + ([""] if notes else []) + lines     # 메모를 모두 모은 뒤 머리에
     summary = dict(reversible=want_rev, socket_err=round(max(serr), 2) if serr else None, enc_err=round(max(enc_err), 2) if enc_err else None,
                    oled_err=round(oled_err, 2) if oled_err is not None else None, keys=len(keys), mode=mode, rows=len(rows), cols=len(cols), preset=preset, switch=sw.replace("_reversible", ""),

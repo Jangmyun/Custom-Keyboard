@@ -9,6 +9,8 @@
 import json
 import re
 
+from model import fw_split
+
 TARGETS = {
     "pro_micro": ("atmega32u4", "caterina", "bitbang"),
     "rp2040_pro_micro": ("RP2040", "rp2040", "vendor"),
@@ -32,7 +34,7 @@ def write(m, out_dir):
     n = m["name"].lower().replace("-", "_")
     keys = m["keys"]
     K = len(keys)
-    split = m["reversible"]
+    split, m = fw_split(m)              # 리버서블 또는 거울 스플릿 (board.split = "mirror")
     u = m["layout"].get("unit", 19.05)
     u = u if isinstance(u, (int, float)) else u[1]
     matrix = m["mode"] == "matrix"

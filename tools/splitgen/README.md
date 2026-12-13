@@ -109,6 +109,7 @@ Choc 는 `layout.unit = [18, 17]` 처럼 가로·세로 간격을 따로 줄 수
 | `parts.oled` | I2C OLED 4핀 헤더 (GND·VCC·SCL·SDA). 리버서블이면 SCL·SDA 양손 같은 GPIO(점퍼), 단면 Pro Micro 는 하드웨어 I2C D1/D0 |
 | `parts.trrs` | 유선 양손 연결. `footprint = "pj320a"` (기본, S=VCC·T=DATA·R2=GND) 또는 `"mj4pp9"` (1=VCC·2=GND·3=DATA), 둘 다 양면 |
 | `board.reversible` | 한 장으로 좌우 공용. 유니바디·단면은 `false` |
+| `board.split` | `"mirror"`: 리버서블이 아닌 스플릿 — 오른손 PCB 는 이 PCB 의 거울(같은 GPIO)로 보고 ZMK/QMK 를 양손으로 만든다 (PCB 는 왼손만). 가져오기에서 TRRS 가 있거나 무선 30키 이하면 자동 |
 | `board.outline` | 외곽 점 목록. 없으면 `outline_boxes` + `outline_round` 로 키 둘레 자동 |
 | `board.holes`, `board.max_size` | 구멍 `[x, y]` (M2) 또는 `[x, y, 지름]` (2.6 mm 넘으면 M3), 최대 크기 |
 | `[[silk]]` | `{text, at, size, side}`. `{name}`, `{version}`, `{side}`(LEFT/RIGHT) 치환 |
@@ -159,7 +160,7 @@ KiCad 5 형식은 KiCad 10 파이썬이 읽다 죽으므로 사본을 `kicad-cli
 
 - MCU 칩을 기판에 직접 싣는 설계 (Corne v4, Ferris 등) — 모듈 기반만.
 - 조이스틱·트랙볼·디스플레이(OLED 128×32 외) 같은 부가 부품, 케이스 생성 연동.
-- 리버서블이 아닌 스플릿(왼손·오른손 PCB 가 따로)을 가져오면 한쪽 PCB 만, 펌웨어도 한 손 기준.
+- 리버서블이 아닌 스플릿(왼손·오른손 PCB 가 따로)을 가져오면 PCB 는 한쪽만 (오른손은 KiCad 에서 거울로), 펌웨어는 `board.split = "mirror"` 로 양손.
 - MX·Choc 겸용 소켓, Choc v2 전용 소켓 — 원본이 이런 소켓이면 우리 소켓으로 바꾸고 맞춤 오차를 메모로 남김.
 - ZMK/QMK 설정은 생성만 — 여기에 빌드 도구가 없어 실제 빌드는 미검증 (GitHub Actions 로 확인).
 - 키별 RGB 의 Choc LED 위치(`[0, -4.7]`)는 실물 미검증.

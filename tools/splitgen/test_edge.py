@@ -84,6 +84,11 @@ CASES = [
     ("RGB_ProMicro_단면_TRRS", base(rgb={"per_key": True}, wiring__diode_offset=None, board__holes=[], mcu__preset="pro_micro",
                                     board__reversible=False, parts__battery=None, parts__power=None,
                                     parts__trrs={"at": [-35.0, 60.0]}, board__outline_boxes=WIDE), "PASS"),
+    ("거울스플릿_ProMicro_TRRS", base(mcu__preset="pro_micro", board__reversible=False, board__split="mirror", board__holes=[],
+                                   parts__battery=None, parts__power=None, parts__trrs={"at": [-35.0, 60.0]},
+                                   board__outline_boxes=WIDE), "PASS"),
+    ("거울스플릿_무선", base(board__reversible=False, board__split="mirror"), "PASS"),
+    ("잘못된_split", base(board__split="left"), "board.split"),
     ("RGB_Choc", base(rgb={"per_key": True}, wiring__diode_offset=None, board__holes=[], layout__unit=[18.0, 17.0],
                       switch__footprint="choc_hotswap_reversible"), "PASS"),
     ("RP2040Zero_엔코더_매트릭스", base(mcu__preset="rp2040_zero", parts__battery=None, parts__power=None, parts__reset=None,
@@ -122,6 +127,16 @@ def main():
                 rows_ = int(_re.search(r"rows = <(\d+)>", t).group(1))
                 if len(set(rcs)) != len(rcs) or any(int(c) >= cols or int(r) >= rows_ for r, c in rcs):
                     ok, got = False, f"ZMK 행렬 변환 오류: RC {len(rcs)}개 중 중복 {len(rcs) - len(set(rcs))}, 범위 밖 있음"
+        if ok and expect == "PASS" and cfg.get("board", {}).get("split") == "mirror":   # 거울 스플릿 → 펌웨어 양손
+            import json as _json
+            kj = list((OUT / name / "qmk").rglob("keyboard.json"))
+            zy = list((OUT / name / "zmk-config").rglob("*.zmk.yml"))
+            if kj and not _json.loads(kj[0].read_text(encoding="utf-8")).get("split", {}).get("enabled"):
+                ok, got = False, "QMK split 꺼짐"
+            if zy and "siblings" not in zy[0].read_text(encoding="utf-8"):
+                ok, got = False, "ZMK 양손 shield 없음"
+            if not kj and not zy:
+                ok, got = False, "펌웨어 설정 없음"
         bad += not ok
         print(f"{'OK ' if ok else 'NG '} {name:30s} 기대 {expect:16s} → {got[:150]}", flush=True)
     print(f"\n{'모두 기대대로' if not bad else f'기대와 다름 {bad}개'}")

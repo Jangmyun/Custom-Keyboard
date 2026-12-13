@@ -26,6 +26,16 @@ def norm_deg(a):
     return a - 360 if a > 180 else a + 360 if a <= -180 else a
 
 
+def fw_split(m):
+    """펌웨어 기준 스플릿 여부와 (오른손 핀까지 채운) 모델. 리버서블이면 그대로, board.split = "mirror" 면
+    오른손 PCB 가 왼손의 거울 (같은 GPIO) 이라 보고 오른손 핀 = 왼손 핀."""
+    if m["reversible"]:
+        return True, m
+    if m["board"].get("split") == "mirror":
+        return True, dict(m, signals={n: dict(f, right=f["left"]) for n, f in m["signals"].items()})
+    return False, m
+
+
 def encoders(pt):
     """parts.encoder 는 표 하나 또는 표 목록."""
     e = pt.get("encoder", [])
@@ -165,6 +175,8 @@ def build(cfg):
     lay, brd, wiring = cfg["layout"], cfg.get("board", {}), cfg.get("wiring", {})
     lib = cfg["name"]
     reversible = brd.get("reversible", True)
+    if brd.get("split") not in (None, "mirror", "none"):
+        raise ValueError(f"board.split = {brd.get('split')!r}: \"mirror\" (오른손 PCB = 왼손 거울) 또는 \"none\"")
     keys = layout_keys(lay)
     mode = wiring.get("mode", "direct")
     pt = cfg.get("parts", {})

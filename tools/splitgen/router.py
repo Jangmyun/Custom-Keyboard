@@ -22,7 +22,10 @@ DIRS = [(0, 1, 1.0), (0, -1, 1.0), (1, 0, 1.0), (-1, 0, 1.0),
 VIA_COST = 30.0
 LAYER_BIAS = (1.0, 1.15)         # 앞면(F) 약간 우선
 WINDOW = 15.0                    # 연결마다 A* 를 출발·목표 bbox + 이 여백 안에서 먼저 시도 (mm)
-MAX_EXPAND = 1_500_000           # 연결 하나당 A* 노드 확장 상한 (넘으면 실패로)
+MAX_EXPAND = 1_500_000
+SOFT_COST = 40.0                 # 뜯을 후보 찾기에서 다른 넷 배선을 가로지르는 칸 값
+RIPUP_ROUNDS = 2
+HEUR_W = 1.0                     # 가중 A*: f = g + W·h (W > 1 이면 덜 펼쳐 빨라지고 경로는 조금 길어질 수 있음)           # 연결 하나당 A* 노드 확장 상한 (넘으면 실패로)
 POWER = ["GND", "B+", "BAT", "RST", "VCC", "3V3", "5V", "VBUS", "RAW", "VSYS"]
 
 
@@ -94,7 +97,7 @@ class Router:
                     continue
                 layers = [L for L, lid in ((0, pcbnew.F_Cu), (1, pcbnew.B_Cu)) if p.IsOnLayer(lid)]
                 name = p.GetNetname()
-                real = name and not name.startswith("unconnected-")
+                real = bool(name)       # 연결 없는 핀도 같은 번호 패드가 둘(양면 잭 등)이면 이어야 한다
                 val = self.nid(name) if real else BLOCK
                 self.mark_pad(p, layers, val, G * 0.5)
                 if p.GetDrillSizeX() > 0:
@@ -119,6 +122,7 @@ class Router:
                 L = 0 if t.GetLayer() == pcbnew.F_Cu else 1
                 self.mark_segment(L, pcbnew.ToMM(t.GetStart().x), pcbnew.ToMM(t.GetStart().y),
                                   pcbnew.ToMM(t.GetEnd().x), pcbnew.ToMM(t.GetEnd().y), pcbnew.ToMM(t.GetWidth()) / 2, n)
+        self.base = self.cop.copy()        # 배선 전 (패드·구멍·기존 트랙) — 뜯어낼 때 되돌릴 기준
 
     def pad_cells_for(self, p):
         """패드 하나의 연결 지점 셀 (패드 안쪽)."""
@@ -208,74 +212,115 @@ class Router:
             out[ys0:ys1, xs0:xs1] |= mask[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx]
         return out
 
-    def blocked_maps(self, n, win):
-        """창(i0, i1, j0, j1) 안의 막힘 지도. 가장자리 효과를 피해 커널 반경만큼 넓혀 계산하고 잘라낸다."""
+    def blocked_maps(self, n, win, soft=False):
+        """창(i0, i1, j0, j1) 안의 막힘 지도. 가장자리 효과를 피해 커널 반경만큼 넓혀 계산하고 잘라낸다.
+        soft: 다른 넷의 '배선한' 트랙·비아는 막지 않고 따로 (지날 수는 있지만 비싼 칸) — 뜯어낼 넷 찾기용."""
         i0, i1, j0, j1 = win
         a0, a1 = max(0, i0 - self.KR), min(self.H, i1 + self.KR)
         b0, b1 = max(0, j0 - self.KR), min(self.W, j1 + self.KR)
         sub = self.cop[:, a0:a1, b0:b1]
         other = (sub != FREE) & (sub != n)
+        routed = other & (self.base[:, a0:a1, b0:b1] == FREE) if soft else None
+        if soft:
+            other = other & ~routed
         hard = sub == BLOCK
         edge = self.EDGE_BLOCK[a0:a1, b0:b1]
         bt = np.stack([self.dilate(other[L], self.K_TRACK) | edge | hard[L] for L in (0, 1)])
         bv = self.dilate(other[0] | other[1], self.K_VIA) | edge | hard[0] | hard[1]
         ci, cj = slice(i0 - a0, i0 - a0 + (i1 - i0)), slice(j0 - b0, j0 - b0 + (j1 - j0))
-        return bt[:, ci, cj], bv[ci, cj]
+        if not soft:
+            return bt[:, ci, cj], bv[ci, cj]
+        st = np.stack([self.dilate(routed[L], self.K_TRACK) for L in (0, 1)]) & ~bt
+        sv = self.dilate(routed[0] | routed[1], self.K_VIA) & ~bv
+        return bt[:, ci, cj], bv[ci, cj], st[:, ci, cj], sv[ci, cj]
 
     # ------------------------------------------------------------ 탐색
-    def astar(self, starts, goals, bt, bv, win):
+    def astar(self, starts, goals, bt, bv, win, soft=None):
+        """창 안 2층 격자 A*. soft = (st, sv): 그 칸에 들어가면 SOFT_COST 를 더한다 (다른 넷 배선을 가로지르는 경로 찾기).
+
+        속도: 막힘 지도를 bytes 로 바꿔 두고, 칸은 (층, y, x) 튜플 대신 창 안 평면 번호 정수로 다룬다 (numpy 원소 접근·튜플 해시 회피).
+        """
+        st, sv = soft if soft else (None, None)
         i0, i1, j0, j1 = win
-        goal_set = set(goals)
-        gy = np.array([g[1] for g in goals])
-        gx = np.array([g[2] for g in goals])
-        gy0, gy1, gx0, gx1 = gy.min(), gy.max(), gx.min(), gx.max()
+        H, W = i1 - i0, j1 - j0
+        P = H * W
+        btb = np.ascontiguousarray(bt, dtype=np.uint8).tobytes()
+        bvb = np.ascontiguousarray(bv, dtype=np.uint8).tobytes()
+        stb = np.ascontiguousarray(st, dtype=np.uint8).tobytes() if st is not None else None
+        svb = np.ascontiguousarray(sv, dtype=np.uint8).tobytes() if sv is not None else None
+        enc = lambda c: c[0] * P + (c[1] - i0) * W + (c[2] - j0)
+        goal_set = {enc(g) for g in goals if i0 <= g[1] < i1 and j0 <= g[2] < j1}
+        if not goal_set:
+            return None
+        gy0 = min(g[1] for g in goals) - i0
+        gy1 = max(g[1] for g in goals) - i0
+        gx0 = min(g[2] for g in goals) - j0
+        gx1 = max(g[2] for g in goals) - j0
 
-        def h(iy, ix):
-            dy = max(gy0 - iy, 0, iy - gy1)
-            dx = max(gx0 - ix, 0, ix - gx1)
-            return max(dx, dy) + 0.414 * min(dx, dy)
+        def h(y, x):
+            dy = gy0 - y if y < gy0 else (y - gy1 if y > gy1 else 0)
+            dx = gx0 - x if x < gx0 else (x - gx1 if x > gx1 else 0)
+            return (dx + 0.414 * dy) if dx > dy else (dy + 0.414 * dx)
 
-        dist, prev, pq = {}, {}, []
-        for s in starts:
-            if i0 <= s[1] < i1 and j0 <= s[2] < j1:
-                dist[s] = 0.0
-                heapq.heappush(pq, (h(s[1], s[2]), 0.0, s))
+        INF = 1e18
+        dist = [INF] * (2 * P)            # 리스트가 dict 보다 빠르다 (창 크기만큼 한 번 할당)
+        prev = [-1] * (2 * P)
+        pq = []
+        for c in starts:
+            if i0 <= c[1] < i1 and j0 <= c[2] < j1:
+                k = enc(c)
+                dist[k] = 0.0
+                heapq.heappush(pq, (h(c[1] - i0, c[2] - j0), 0.0, k))
+        bias0, bias1 = LAYER_BIAS
+        dirs = [(dy, dx, c, dy * W + dx) for dy, dx, c in DIRS]
         expanded = 0
+        push, pop = heapq.heappush, heapq.heappop
         while pq:
-            f, d, s = heapq.heappop(pq)
-            if d > dist.get(s, 1e18):
+            f, d, k = pop(pq)
+            if d > dist[k]:
                 continue
-            if s in goal_set:
-                path = [s]
-                while path[-1] in prev:
+            if k in goal_set:
+                path = [k]
+                while prev[path[-1]] >= 0:
                     path.append(prev[path[-1]])
-                return path[::-1]
+                out = []
+                for q in reversed(path):
+                    L, r = divmod(q, P)
+                    y, x = divmod(r, W)
+                    out.append((L, y + i0, x + j0))
+                return out
             expanded += 1
             if expanded > MAX_EXPAND:
                 return None
-            L, iy, ix = s
-            for dy, dx, c in DIRS:
-                ny, nx = iy + dy, ix + dx
-                if not (i0 <= ny < i1 and j0 <= nx < j1):
+            L, r = divmod(k, P)
+            y, x = divmod(r, W)
+            bias = bias1 if L else bias0
+            for dy, dx, c, off in dirs:
+                ny, nx = y + dy, x + dx
+                if ny < 0 or ny >= H or nx < 0 or nx >= W:
                     continue
-                t = (L, ny, nx)
-                if bt[L, ny - i0, nx - j0] and t not in goal_set:
+                t = k + off
+                if btb[t] and t not in goal_set:
                     continue
-                nd = d + c * LAYER_BIAS[L]
-                if nd < dist.get(t, 1e18):
+                nd = d + c * bias
+                if stb is not None and stb[t]:
+                    nd += SOFT_COST
+                if nd < dist[t]:
                     dist[t] = nd
-                    prev[t] = s
-                    heapq.heappush(pq, (nd + h(ny, nx), nd, t))
-            if not bv[iy - i0, ix - j0]:
-                t = (1 - L, iy, ix)
-                nd = d + VIA_COST
-                if nd < dist.get(t, 1e18):
+                    prev[t] = k
+                    hy = gy0 - ny if ny < gy0 else (ny - gy1 if ny > gy1 else 0)      # 휴리스틱 인라인 (함수 호출이 병목)
+                    hx = gx0 - nx if nx < gx0 else (nx - gx1 if nx > gx1 else 0)
+                    push(pq, (nd + HEUR_W * ((hx + 0.414 * hy) if hx > hy else (hy + 0.414 * hx)), nd, t))
+            if not bvb[r]:
+                t = k + P if L == 0 else k - P
+                nd = d + VIA_COST + (SOFT_COST if svb is not None and svb[r] else 0)
+                if nd < dist[t]:
                     dist[t] = nd
-                    prev[t] = s
-                    heapq.heappush(pq, (nd + h(iy, ix), nd, t))
+                    prev[t] = k
+                    push(pq, (nd + HEUR_W * h(y, x), nd, t))
         return None
 
-    def los(self, a, b, L, bt, win):
+    def los(self, a, b, L, bt, win, n=None):
         (xa, ya), (xb, yb) = self.xy(a), self.xy(b)
         n = int(math.hypot(xb - xa, yb - ya) / (G * 0.4)) + 1
         for k in range(n + 1):
@@ -283,16 +328,16 @@ class Router:
             iy, ix = self.cell(xa + (xb - xa) * t, ya + (yb - ya) * t)
             if not (win[0] <= iy < win[1] and win[2] <= ix < win[3]):
                 return False
-            if bt[L, iy - win[0], ix - win[2]] and self.cop[L, iy, ix] == FREE:
+            if bt[L, iy - win[0], ix - win[2]] and self.cop[L, iy, ix] != n:     # 막힌 칸은 자기 넷 칸일 때만 통과
                 return False
         return True
 
-    def smooth(self, run, L, bt, win):
+    def smooth(self, run, L, bt, win, n=None):
         out = [run[0]]
         i = 0
         while i < len(run) - 1:
             j = len(run) - 1
-            while j > i + 1 and not self.los(run[i], run[j], L, bt, win):
+            while j > i + 1 and not self.los(run[i], run[j], L, bt, win, n):
                 j -= 1
             out.append(run[j])
             i = j
@@ -313,7 +358,7 @@ class Router:
         added = []
         for run in runs:
             L = run[0][0]
-            pts = self.smooth(run, L, bt, win) if len(run) > 1 else run
+            pts = self.smooth(run, L, bt, win, n) if len(run) > 1 else run
             for a, b in zip(pts, pts[1:]):
                 self.tracks.append((name, L, self.xy(a), self.xy(b)))
                 added += self.mark_segment(L, *self.xy(a), *self.xy(b), self.tw / 2, n)   # 트랙 중심선 = 다음 분기 출발점
@@ -392,6 +437,52 @@ class Router:
                 self.stitches.add((round(xx, 3), round(yy, 3)))
                 self.mark_disk((0, 1), xx, yy, self.via_d / 2 + G * 0.5, gnd)
 
+    def groups(self, name):
+        merged = []
+        for g in self.pad_cells.get(name, []):
+            gs = set(g)
+            for m in merged:
+                if m & gs:
+                    m |= gs
+                    break
+            else:
+                merged.append(gs)
+        return merged
+
+    def ripup(self, name):
+        """넷 하나의 배선(트랙·비아)을 뜯어 격자를 배선 전으로 되돌린다."""
+        n = self.nid(name)
+        m = self.cop == n
+        self.cop[m] = self.base[m]
+        self.tracks = [t for t in self.tracks if t[0] != name]
+        self.vias = [v for v in self.vias if v[0] != name]
+
+    def blockers(self, name):
+        """name 을 다른 넷 배선을 가로질러서라도 잇는 경로를 찾고, 그 경로가 지나는 넷들 (뜯어낼 후보)."""
+        merged = self.groups(name)
+        if len(merged) < 2:
+            return set()
+        n = self.nid(name)
+        owner = {v: k for k, v in self.net_ids.items()}
+        tree, rest, found = set(merged[0]), merged[1:], set()
+        win = (0, self.H, 0, self.W)
+        bt, bv, st, sv = self.blocked_maps(n, win, soft=True)
+        while rest:
+            goals = set().union(*rest)
+            path = self.astar(list(tree), list(goals), bt, bv, win, soft=(st, sv))
+            if path is None:
+                return found
+            for L, iy, ix in path:
+                if st[L, iy, ix] or sv[iy, ix]:
+                    sub = self.cop[:, max(0, iy - self.KR):iy + self.KR + 1, max(0, ix - self.KR):ix + self.KR + 1]
+                    base = self.base[:, max(0, iy - self.KR):iy + self.KR + 1, max(0, ix - self.KR):ix + self.KR + 1]
+                    for v in np.unique(sub[(sub >= 0) & (sub != n) & (base == FREE)]):
+                        found.add(owner[int(v)])
+            hit = next(r for r in rest if path[-1] in r)
+            rest.remove(hit)
+            tree |= hit | set(path)
+        return found
+
     def run(self, order, log):
         failed, routed = [], []
         for name in order:
@@ -399,6 +490,23 @@ class Router:
             (routed if ok else failed).append(name)
             if not ok:
                 log(f"  route {name}: FAIL")
+        # 뜯고 다시 놓기: 실패한 넷마다 길을 막는 넷을 뜯어내고, 실패 넷을 먼저 놓은 뒤 뜯은 넷을 다시 놓는다
+        for rnd in range(RIPUP_ROUNDS):
+            if not failed:
+                break
+            for name in list(failed):
+                if name not in failed:
+                    continue
+                block = self.blockers(name) - {name}
+                if not block or len(block) > 6:
+                    continue
+                for b in block | {name}:
+                    self.ripup(b)
+                ok = self.route_net(name)
+                again = [b for b in sorted(block) if not self.route_net(b)]
+                log(f"  ripup {name} ← {sorted(block)}: {'ok' if ok else 'FAIL'}, 다시 실패 {again}")
+                failed = [f for f in failed if f != name and f not in block] + ([] if ok else [name]) + again
+                routed = [r for r in routed if r not in failed] + [x for x in [name, *block] if x not in failed and x not in routed]
         return routed, failed
 
 

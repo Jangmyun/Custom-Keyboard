@@ -43,10 +43,16 @@ def write(m, out_dir):
     u = m["layout"].get("unit", 19.05)
     u = u if isinstance(u, (int, float)) else u[1]
     matrix = m["mode"] == "matrix"
-    C = len({k["col"] for k in keys}) if matrix else K
-    R = len({k["row"] for k in keys}) if matrix else 1
-    rc = (lambda k, right: f"RC({keys[k]['row']},{keys[k]['col'] + (C if right else 0)})") if matrix else \
-        (lambda k, right: f"RC(0,{k + (K if right else 0)})")
+    sig = m["signals"]
+    rows_all = sorted(int(n[3:]) for n in sig if re.match(r"ROW\d+$", n))
+    cols_all = sorted(int(n[3:]) for n in sig if re.match(r"COL\d+$", n))
+    encs = [q for q in m["parts"] if q["kind"] == "encoder"]
+    enc_sw = [q for q in encs if q["nets"].get("S1", "").startswith("COL")]          # 매트릭스 안 누름
+    enc_direct = [q for q in encs if q not in enc_sw]                                  # GPIO 누름
+    C = len(cols_all) if matrix else K + len(enc_direct)
+    R = len(rows_all) if matrix else 1
+    rc = (lambda k, right: f"RC({rows_all.index(keys[k]['row'])},{cols_all.index(keys[k]['col']) + (C if right else 0)})") \
+        if matrix else (lambda k, right: f"RC(0,{k + (C if right else 0)})")     # 오른손 col-offset = C 와 맞춤
     vrows = visual_rows(keys, u)
     map_lines = []
     seq = []
@@ -73,6 +79,30 @@ def write(m, out_dir):
 
     kscan = ('        compatible = "zmk,kscan-gpio-matrix";\n        diode-direction = "col2row";\n        wakeup-source;\n'
              if matrix else '        compatible = "zmk,kscan-gpio-direct";\n        wakeup-source;\n')
+    enc_nodes = ""
+    sides_e = ["left", "right"] if split else ["left"]
+    for i, q in enumerate(encs):
+        for sd in sides_e:
+            enc_nodes += (f"\n    enc{i}_{sd}: encoder_{i}_{sd} {{\n        compatible = \"alps,ec11\";\n        steps = <80>;\n"
+                          f"        status = \"disabled\";\n    }};\n")
+    if encs:
+        refs = " ".join(f"&enc{i}_{sd}" for i in range(len(encs)) for sd in sides_e)
+        enc_nodes += (f"\n    sensors: sensors {{\n        compatible = \"zmk,keymap-sensors\";\n        sensors = <{refs}>;\n"
+                      f"        triggers-per-rotation = <20>;\n    }};\n")
+    extra_rc = []
+    for q in enc_sw:                 # 매트릭스 누름: 다이오드 행 = DE 부품의 1번 넷
+        d = next(x for x in m["parts"] if x["kind"] == "diode" and x["nets"].get("2") == q["nets"]["S2"])
+        r, c = rows_all.index(int(d["nets"]["1"][3:])), cols_all.index(int(q["nets"]["S1"][3:]))
+        extra_rc.append(f"RC({r},{c})")
+        if split:
+            extra_rc.append(f"RC({r},{c + C})")
+    for j, q in enumerate(enc_direct):
+        extra_rc.append(f"RC(0,{K + j})")
+        if split:
+            extra_rc.append(f"RC(0,{K + j + C})")
+    if extra_rc:
+        map_lines.append("  ".join(extra_rc))
+        total += len(extra_rc)
     (sh / f"{n}.dtsi").write_text(f'''/* {m["name"]} — splitgen 이 만든 ZMK shield. 키 {K}개{" (한쪽)" if split else ""}, {"매트릭스 " + str(R) + "×" + str(C) if matrix else "직결"} */
 #include <dt-bindings/zmk/matrix_transform.h>
 
@@ -93,22 +123,63 @@ def write(m, out_dir):
 
     kscan0: kscan {{
 {kscan}    }};
-}};
+{enc_nodes}}};
 ''', encoding="utf-8")
 
     for s, shield in zip(sides, shields):
         side = s or "left"
         f = lambda net: gpio(m["signals"][net][side])
         if matrix:
-            rows = sorted({k["row"] for k in keys})
-            cols = sorted({k["col"] for k in keys})
+            rows, cols = rows_all, cols_all
             body = ("    row-gpios =\n" + ",\n".join(f"            <{f(f'ROW{r}')} (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>"
                                                      for r in rows) + ";\n"
                     "    col-gpios =\n" + ",\n".join(f"            <{f(f'COL{c}')} GPIO_ACTIVE_HIGH>" for c in cols) + ";\n")
         else:
-            body = "    input-gpios =\n" + ",\n".join(f"            <{f(f'K{k}')} (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // K{k}"
-                                                    for k in range(K)) + ";\n"
+            body = "    input-gpios =\n" + ",\n".join(
+                [f"            <{f(f'K{k}')} (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // K{k}" for k in range(K)]
+                + [f"            <{f(q['nets']['S1'])} (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // {q['ref']} 누름" for q in enc_direct]) + ";\n"
         extra = f"\n&default_transform {{\n    col-offset = <{C}>;\n}};\n" if s == "right" else ""
+        for i, q in enumerate(encs):                 # 엔코더 A·B (이 손 GPIO)
+            extra += (f"\n&enc{i}_{side} {{\n    a-gpios = <{f(q['nets']['A'])} (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;\n"
+                      f"    b-gpios = <{f(q['nets']['B'])} (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;\n    status = \"okay\";\n}};\n")
+        if "SDA" in sig:                             # OLED (SSD1306 128x32, I2C 0x3C) — 핀은 splitgen 배정 그대로
+            def psel(fn_):
+                mm = re.match(r"P(\d)\.(\d\d)$", sig[fn_][side])
+                return f"{mm.group(1)}, {int(mm.group(2))}"
+            extra += f"""
+&pinctrl {{
+    i2c0_default: i2c0_default {{
+        group1 {{ psels = <NRF_PSEL(TWIM_SDA, {psel('SDA')})>, <NRF_PSEL(TWIM_SCL, {psel('SCL')})>; }};
+    }};
+    i2c0_sleep: i2c0_sleep {{
+        group1 {{ psels = <NRF_PSEL(TWIM_SDA, {psel('SDA')})>, <NRF_PSEL(TWIM_SCL, {psel('SCL')})>; low-power-enable; }};
+    }};
+}};
+
+&i2c0 {{
+    status = "okay";
+    compatible = "nordic,nrf-twim";
+    pinctrl-0 = <&i2c0_default>;
+    pinctrl-1 = <&i2c0_sleep>;
+    pinctrl-names = "default", "sleep";
+    oled: ssd1306@3c {{
+        compatible = "solomon,ssd1306fb";
+        reg = <0x3c>;
+        width = <128>;
+        height = <32>;
+        segment-offset = <0>;
+        page-offset = <0>;
+        display-offset = <0>;
+        multiplex-ratio = <31>;
+        segment-remap;
+        com-invdir;
+        com-sequential;
+        prechargep = <0x22>;
+    }};
+}};
+
+/ {{ chosen {{ zephyr,display = &oled; }}; }};
+"""
         what = {"left": "왼손 (부품면 F 위)", "right": "오른손 (PCB 뒤집어 B 면 위)", None: "단면"}[s]
         (sh / f"{shield}.overlay").write_text(f'/* {m["name"]} {what}. splitgen pinmap.json 기준 */\n#include "{n}.dtsi"\n\n'
                                               f"&kscan0 {{\n{body}}};\n{extra}", encoding="utf-8")
@@ -122,23 +193,30 @@ def write(m, out_dir):
         w = len(r) * (2 if split else 1)
         lines.append(" ".join(f"{b:10s}" for b in binds[i:i + w]).rstrip())
         i += w
+    if extra_rc:
+        lines.append(" ".join(f"{b:10s}" for b in binds[i:i + len(extra_rc)]).rstrip())
+    nsens = len(encs) * (2 if split else 1)
+    sensor_b = ("\n            sensor-bindings = <" + " ".join(["&inc_dec_kp C_VOL_UP C_VOL_DN"] * nsens) + ">;") if encs else ""
     (cfg / f"{n}.keymap").write_text(f'''/* {m["name"]} 시험용 키맵 — 화면 순서로 A–Z, 1–0. 실제 배열로 고쳐 쓰세요. */
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
-
 / {{
     keymap {{
         compatible = "zmk,keymap";
         base {{
             bindings = <
 {chr(10).join(lines)}
-            >;
+            >;{sensor_b}
         }};
     }};
 }};
 ''', encoding="utf-8")
     used = {f for s in m["signals"].values() for f in s.values()}
     conf = "CONFIG_ZMK_SLEEP=y\nCONFIG_ZMK_IDLE_SLEEP_TIMEOUT=1800000\n"
+    if encs:
+        conf += "CONFIG_EC11=y\nCONFIG_EC11_TRIGGER_GLOBAL_THREAD=y\n"
+    if "SDA" in sig:
+        conf += "CONFIG_ZMK_DISPLAY=y\n"
     if used & {"P0.09", "P0.10"}:
         conf = "# P0.09 / P0.10 (NFC 핀)을 일반 GPIO로\nCONFIG_NFCT_PINS_AS_GPIOS=y\n\n" + conf
     (cfg / f"{n}.conf").write_text(conf, encoding="utf-8")

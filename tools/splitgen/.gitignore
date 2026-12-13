@@ -6,3 +6,4 @@ ui/work/
 ui/server.log
 testdata/*.log
 testdata/report*
+testdata/fidelity.json

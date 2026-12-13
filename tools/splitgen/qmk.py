@@ -7,6 +7,7 @@
 이 환경에는 QMK 빌드 도구가 없어 컴파일은 검증하지 않았다 (`qmk compile`).
 """
 import json
+import re
 
 TARGETS = {
     "pro_micro": ("atmega32u4", "caterina", "bitbang"),
@@ -35,8 +36,9 @@ def write(m, out_dir):
     u = m["layout"].get("unit", 19.05)
     u = u if isinstance(u, (int, float)) else u[1]
     matrix = m["mode"] == "matrix"
-    rows = sorted({k["row"] for k in keys}) if matrix else [0]
-    cols = sorted({k["col"] for k in keys}) if matrix else list(range(K))
+    sig = m["signals"]       # 행·열은 신호에서 (엔코더 누름만 쓰는 행·열도 포함)
+    rows = sorted(int(n[3:]) for n in sig if re.match(r"ROW\d+$", n)) if matrix else [0]
+    cols = sorted(int(n[3:]) for n in sig if re.match(r"COL\d+$", n)) if matrix else list(range(K))
     R = len(rows)
     side_pins = {}
     for side in ("left", "right") if split else ("left",):
@@ -64,6 +66,21 @@ def write(m, out_dir):
                 e.update(r=key["rot"], rx=e["x"] + 0.5, ry=e["y"] + 0.5)
             layout.append(e)
     layout.sort(key=lambda e: (round(e["y"] * 2), e["x"]))
+    encs = [q for q in m["parts"] if q["kind"] == "encoder"]
+    for q in encs:                   # 엔코더 누름: 매트릭스면 그 [행, 열], 직결이면 직결 핀 줄 끝
+        if q["nets"]["S1"].startswith("COL"):
+            d = next(x for x in m["parts"] if x["kind"] == "diode" and x["nets"].get("2") == q["nets"]["S2"])
+            rc = [rows.index(int(d["nets"]["1"][3:])), cols.index(int(q["nets"]["S1"][3:]))]
+        else:
+            for side in side_pins:
+                side_pins[side]["direct"][0].append(pin(m["signals"][q["nets"]["S1"]][side]))
+            rc = [0, len(side_pins["left"]["direct"][0]) - 1]
+        ex, ey = (q["at"][0] - x0) / u, (q["at"][1] - y0) / u
+        layout.append({"matrix": rc, "x": round(ex, 3), "y": round(ey, 3)})
+        if split:
+            layout.append({"matrix": [rc[0] + (R if matrix else 1), rc[1]], "x": round(width + 1.5 + (width - 1) - ex, 3),
+                           "y": round(ey, 3)})
+    layout.sort(key=lambda e: (round(e["y"] * 2), e["x"]))
     kb = {
         "manufacturer": "splitgen", "keyboard_name": m["name"], "maintainer": "splitgen",
         "processor": proc, "bootloader": boot, "usb": {"vid": "0xFEED", "pid": "0x0001", "device_version": "0.0.1"},
@@ -73,16 +90,41 @@ def write(m, out_dir):
     }
     if matrix:
         kb["diode_direction"] = "COL2ROW"
+    if encs:
+        kb["features"]["encoder"] = True
+        kb["encoder"] = {"rotary": [{"pin_a": pin(m["signals"][q["nets"]["A"]]["left"]),
+                                     "pin_b": pin(m["signals"][q["nets"]["B"]]["left"])} for q in encs]}
+    if "SDA" in m["signals"]:
+        kb["features"]["oled"] = True
+    nled = sum(q["kind"] == "led" for q in m["parts"])
+    if nled:                  # 키마다 RGB (WS2812 호환 SK6812MINI-E)
+        kb["features"]["rgblight"] = True
+        kb["ws2812"] = {"pin": pin(m["signals"]["RGB"]["left"])}
+        kb["rgblight"] = {"led_count": nled * (2 if split else 1), "animations": {"all": True}}
+        if split:
+            kb["rgblight"]["split_count"] = [nled, nled]
+            kb["rgblight"]["split"] = True
+    if split and "DATA" not in m["signals"]:
+        print("QMK: 리버서블이지만 양손 연결(TRRS)이 없어 스플릿 설정 없이 한 손용으로 만듦")
+        split = False
     if split:
         kb["split"] = {"enabled": True, "bootmagic": {"matrix": [R, 0]}, "matrix_pins": {"right": side_pins["right"]},
                        "usb_detect": {"enabled": True}}
         if "DATA" in m["signals"]:
             kb["split"]["serial"] = {"driver": serial, "pin": pin(m["signals"]["DATA"]["left"])}
+        if encs:
+            kb["split"]["encoder"] = {"right": {"rotary": [{"pin_a": pin(m["signals"][q["nets"]["A"]]["right"]),
+                                                           "pin_b": pin(m["signals"][q["nets"]["B"]]["right"])} for q in encs]}}
     d = out_dir / "qmk" / n
     (d / "keymaps" / "default").mkdir(parents=True, exist_ok=True)
+    cfg_h = ["#pragma once", ""]
     if split:     # 같은 PCB 양손이라 핀으로 손을 가릴 수 없음 → EEPROM 에 손 정보 (처음 한 번 각각 굽기)
-        (d / "config.h").write_text("#pragma once\n\n// 양손 같은 PCB: 처음에 왼손은 :uf2-split-left / :dfu-split-left 등으로 한 번 굽는다\n"
-                                    "#define EE_HANDS\n", encoding="utf-8")
+        cfg_h += ["// 양손 같은 PCB: 처음에 왼손은 :uf2-split-left / :dfu-split-left 등으로 한 번 굽는다", "#define EE_HANDS"]
+    if "SDA" in m["signals"] and proc == "RP2040":     # RP2040 I2C 핀 (ATmega 는 D1/D0 고정)
+        cfg_h += ["#define I2C_DRIVER I2CD1", f"#define I2C1_SDA_PIN {pin(m['signals']['SDA']['left'])}",
+                  f"#define I2C1_SCL_PIN {pin(m['signals']['SCL']['left'])}"]
+    if len(cfg_h) > 2:
+        (d / "config.h").write_text("\n".join(cfg_h) + "\n", encoding="utf-8")
     (d / "keyboard.json").write_text(json.dumps(kb, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     keymap = {"keyboard": n, "keymap": "default", "layout": "LAYOUT",
               "layers": [[FILL[i] if i < len(FILL) else "KC_NO" for i in range(len(layout))]]}

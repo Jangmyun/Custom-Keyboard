@@ -4,13 +4,15 @@
 모델은 dict 하나: parts(참조번호·풋프린트·위치·패드 넷), signals(GPIO 넷 → 좌/우 핀 기능), keys, board 설정.
 패드 넷 None = 연결 없음 (PCB 쓰기에서 회로도와 같은 unconnected-(...) 이름을 붙인다).
 """
+import copy
 import math
 import re
 
 from mcu import PRESETS, footprint_pads, is_gpio
 
 DIODE_PITCH = 7.62          # Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal, 원점 = 1번(캐소드) 패드
-SWITCHES = ("mx_hotswap_reversible", "choc_hotswap_reversible", "mx_solder_reversible", "choc_solder_reversible")
+SWITCHES = ("mx_hotswap_reversible", "choc_hotswap_reversible", "mx_solder_reversible", "choc_solder_reversible",
+            "mx_hotswap", "choc_hotswap")          # 뒤 둘 = 단면 핫스왑 (리버서블 아닌 보드)
 POWER_NET = {"gnd": "GND", "rst": "RST", "bat": "B+", "vcc": "VCC"}
 
 
@@ -22,6 +24,12 @@ def rotate(x, y, deg):
 def norm_deg(a):
     a = math.fmod(a, 360.0)
     return a - 360 if a > 180 else a + 360 if a <= -180 else a
+
+
+def encoders(pt):
+    """parts.encoder 는 표 하나 또는 표 목록."""
+    e = pt.get("encoder", [])
+    return [e] if isinstance(e, dict) else list(e)
 
 
 def d2(a, b):
@@ -37,8 +45,8 @@ def unit_xy(lay):
 def layout_keys(lay):
     """키 목록 [{x, y, rot, row, col, diode}]. 순서 = 본체(행 우선) 다음 엄지. keys 를 주면 그대로 쓴다."""
     if "keys" in lay:
-        return [dict(x=k["x"], y=k["y"], rot=k.get("rot", 0.0), row=k.get("row"), col=k.get("col"), diode=k.get("diode"))
-                for k in lay["keys"]]
+        return [dict(x=k["x"], y=k["y"], rot=k.get("rot", 0.0), row=k.get("row"), col=k.get("col"), diode=k.get("diode"),
+                 swap=k.get("swap", False)) for k in lay["keys"]]
     ux, uy = unit_xy(lay)
     stagger = lay["column_stagger"]
     keys = [dict(x=c * ux, y=r * uy + stagger[c], rot=0.0, row=r, col=c, diode=None)
@@ -110,7 +118,15 @@ def plan_mcu(p, fpads, signals, reversible, roles, center, pad_xy):
         funcs[s["net"]] = {sd: fn[a]["F"] for sd in sides}
         used.update((a, b))
 
-    for s in [s for s in signals if s.get("same")]:
+    for s in [s for s in signals if s.get("want") and not reversible]:     # 하드웨어 핀 지정 (Pro Micro I2C = D1/D0)
+        n = next((n for n in free if n not in used and fn[n]["F"] == s["want"]), None)
+        if n is not None:
+            tgt[n]["F"] = s["net"]
+            funcs[s["net"]] = {"F": s["want"]}
+            used.add(n)
+            s["placed"] = True
+
+    for s in [s for s in signals if s.get("same") and not s.get("placed")]:
         n = next((n for n in same_free if n not in used), None)
         if n is not None:
             for sd in sides:
@@ -120,10 +136,11 @@ def plan_mcu(p, fpads, signals, reversible, roles, center, pad_xy):
             continue
         a, b = next(((a, b) for a, b in sorted(singles, key=single_key) if a not in used), (None, None))
         if a is None:
-            raise ValueError(f"{s['net']}: 양손 같은 GPIO 자리가 없음")
+            raise ValueError(f"{s['net']}: 양손 같은 GPIO 자리가 없음 — 리버서블에서 양손 같은 핀이 필요한 신호(TRRS DATA, "
+                             f"OLED SDA·SCL)가 이 MCU 의 점퍼 자리보다 많다. board.reversible = false 로 하거나 OLED/TRRS 중 하나를 빼세요")
         take_single(s, a, b)
 
-    rest_sig = [s for s in signals if not s.get("same")]
+    rest_sig = [s for s in signals if not s.get("same") and not s.get("placed")]
     free_left = [n for n in free if n not in used]
     first, rest = rest_sig[:len(free_left)], rest_sig[len(free_left):]
     for s in sorted(first, key=lambda s: -d2(s["at"], center)):
@@ -142,6 +159,9 @@ def plan_mcu(p, fpads, signals, reversible, roles, center, pad_xy):
 
 # ---------------------------------------------------------------- 모델
 def build(cfg):
+    cfg = copy.deepcopy(cfg)          # 호출한 쪽 설정은 건드리지 않는다 (엔코더 자동 매트릭스 자리 등)
+    if not re.match(r"^[A-Za-z][\w-]{0,40}$", str(cfg.get("name", ""))):
+        raise ValueError(f"보드 이름 {cfg.get('name')!r}: 영문으로 시작, 영문·숫자·_·- 만 (파일 이름·펌웨어 이름에 씀)")
     lay, brd, wiring = cfg["layout"], cfg.get("board", {}), cfg.get("wiring", {})
     lib = cfg["name"]
     reversible = brd.get("reversible", True)
@@ -150,6 +170,8 @@ def build(cfg):
     pt = cfg.get("parts", {})
 
     mc = cfg["mcu"]
+    if mc.get("preset") not in PRESETS:
+        raise ValueError(f"알 수 없는 MCU 프리셋 {mc.get('preset')!r} (가능: {', '.join(sorted(PRESETS))})")
     p = dict(PRESETS[mc["preset"]], preset=mc["preset"])
     mx, my = mc["at"]
     mrot = mc.get("rotation", 0.0)
@@ -163,7 +185,8 @@ def build(cfg):
         return (-x if mback else x, y)
 
     def pad_xy(num):
-        dx, dy = rotate(*pad_local(num), mrot)
+        # 뒷면(뒤집은) 풋프린트: KiCad 의 좌우 뒤집기는 y 를 뒤집으므로 위치 = 회전(x거울(로컬), 각도 + 180°)
+        dx, dy = rotate(*pad_local(num), mrot + 180 if mback else mrot)
         return (mx + dx, my + dy)
 
     parts = []
@@ -184,46 +207,100 @@ def build(cfg):
         for k, key in enumerate(keys):
             signals.append(dict(net=f"K{k}", at=(key["x"], key["y"])))
     elif mode == "matrix":
-        rows = sorted({k["row"] for k in keys})
-        cols = sorted({k["col"] for k in keys})
+        if any(k.get("row") is None or k.get("col") is None for k in keys):
+            raise ValueError("매트릭스 배선인데 행·열이 없는 키가 있음 (layout.keys 의 row·col)")
+        for e in encoders(pt):       # 매트릭스 위치가 없는 엔코더 누름: 마지막 행의 빈 열 (없으면 새 열)
+            if "matrix" not in e:
+                lr = max(k["row"] for k in keys)
+                taken = {k["col"] for k in keys if k["row"] == lr} | {tuple(x["matrix"])[1] for x in encoders(pt)
+                                                                         if "matrix" in x and x["matrix"][0] == lr}
+                allc = sorted({k["col"] for k in keys})
+                e["matrix"] = [lr, next((c for c in allc if c not in taken), max(allc) + 1)]
+        enc_rc = [tuple(e["matrix"]) for e in encoders(pt) if "matrix" in e]
+        rows = sorted({k["row"] for k in keys} | {r for r, _ in enc_rc})
+        cols = sorted({k["col"] for k in keys} | {c for _, c in enc_rc})
         for kind, vals, attr in (("ROW", rows, "row"), ("COL", cols, "col")):
             for v in vals:
-                ks = [k for k in keys if k[attr] == v]
+                ks = [k for k in keys if k[attr] == v] or [dict(x=e["at"][0], y=e["at"][1]) for e in encoders(pt)]
                 signals.append(dict(net=f"{kind}{v}", at=(sum(k["x"] for k in ks) / len(ks), sum(k["y"] for k in ks) / len(ks))))
     else:
         raise ValueError(mode)
+
+    # 로터리 엔코더 (EC11): A·B 는 GPIO (양손 달라도 됨), C = GND. 누름 스위치는 매트릭스 [행, 열] 이면 다이오드로, 아니면 GPIO
+    for i, e in enumerate(encoders(pt)):
+        signals.append(dict(net=f"ENC{i}_A", at=tuple(e["at"])))
+        signals.append(dict(net=f"ENC{i}_B", at=tuple(e["at"])))
+        if "matrix" not in e or mode != "matrix":
+            signals.append(dict(net=f"ENC{i}_S", at=tuple(e["at"])))
+    # OLED (I2C 4핀): SCL·SDA 는 양손 같은 GPIO 여야 (리버서블이면 점퍼). 단면 Pro Micro 는 하드웨어 I2C 핀(D0/D1)
+    if "oled" in pt:
+        i2c = p.get("i2c", {})
+        if reversible and i2c:      # 하드웨어 I2C 핀이 정해진 MCU(ATmega)는 리버서블에서 양손 같은 핀으로 못 맞춤
+            raise ValueError(f"{mc['preset']} 의 I2C 는 {i2c.get('sda')}/{i2c.get('scl')} 고정이라 리버서블 보드에서 OLED 를 "
+                             f"쓸 수 없음 — board.reversible = false 로 하거나 RP2040 계열 MCU 를 쓰세요")
+        for net in ("SDA", "SCL"):
+            signals.insert(0, dict(net=net, at=tuple(pt["oled"]["at"]), same=reversible, want=i2c.get(net.lower())))
 
     roles = {"gnd"}
     if "reset" in pt:
         roles.add("rst")
     if "battery" in pt:
         roles.add("bat")
-    if "trrs" in pt:
+    if "trrs" in pt or "oled" in pt or cfg.get("rgb", {}).get("per_key"):
         roles.add("vcc")
+    if cfg.get("rgb", {}).get("per_key"):      # LED 체인 데이터 (양손 같은 핀: 펌웨어가 한 핀만 씀)
+        signals.insert(0, dict(net="RGB", at=(keys[0]["x"], keys[0]["y"]), same=reversible))
+    if "trrs" in pt:
         signals.insert(0, dict(net="DATA", at=tuple(pt["trrs"]["at"]), same=True))
     for r in roles:
         if not p.get(r):
             raise ValueError(f"{mc['preset']} 에는 {r} 핀이 없음 (parts 에서 빼 주세요)")
 
+    rgb = cfg.get("rgb", {}).get("per_key", False)
+    if rgb:                   # 키마다 LED 가 LED 창(키 아래 5.08)을 쓰므로 다이오드는 오른쪽 아래 SMD 로
+        wiring = dict(wiring)
+        wiring.setdefault("diode_footprint", "sod123")
+        wiring.setdefault("diode_offset", [5.5, 6.2] if sw_fp.startswith("mx") else [6.0, -7.0])
     doff = wiring.get("diode_offset", [0.0, 5.8] if sw_fp.startswith("mx") else [0.0, -5.6])   # 소켓 반대쪽
     for k, key in enumerate(keys):
         x, y, r = key["x"], key["y"], key["rot"]
         nets = {"1": "GND", "2": f"K{k}"} if mode == "direct" else {"1": f"COL{key['col']}", "2": f"/K{k}"}
+        if key.get("swap"):       # 소켓 1·2 핀 역할 바꿈 (가져온 보드: 원본에서 다이오드 쪽 패드 자리 맞춤)
+            nets = {"1": nets["2"], "2": nets["1"]}
         part(ref=f"SW{k + 1}", kind="switch", fp=("custom", sw_fp), at=(x, y), rot=r, value="MX" if "mx" in sw_fp else "Choc",
              nets=nets, ref_offset=rotate(0, 3.0, r), sym=("Switch", "SW_Push"))
         if mode == "matrix":
-            if key.get("diode"):          # 명시한 다이오드 중심·각도
-                d = key["diode"]
-                dr = d.get("rot", r)
-                ox, oy = rotate(-DIODE_PITCH / 2, 0, dr)
-                dat = (d["x"] + ox, d["y"] + oy)
+            d = key.get("diode") or {}
+            dfp = d.get("fp", wiring.get("diode_footprint", "tht"))      # "tht" = DO-35 (원점 1번 핀) | "sod123" (SMD, 원점 가운데)
+            if "x" in d:              # 명시한 다이오드 중심·각도·면
+                dr, (cx, cy) = d.get("rot", r), (d["x"], d["y"])
             else:
-                cx, cy = rotate(*doff, r)
-                ox, oy = rotate(-DIODE_PITCH / 2, 0, r)
-                dat, dr = (x + cx + ox, y + cy + oy), r
-            part(ref=f"D{k + 1}", kind="diode", fp=("kicad", "Diode_THT", "D_DO-35_SOD27_P7.62mm_Horizontal"),
-                 at=dat, rot=dr, value="1N4148", nets={"1": f"ROW{key['row']}", "2": f"/K{k}"},
-                 ref_hidden=True, sym=("Device", "D"))
+                ox_, oy_ = rotate(*doff, r)
+                dr, (cx, cy) = r, (x + ox_, y + oy_)
+            if dfp == "sod123":
+                fpd, dat = ("kicad", "Diode_SMD", "D_SOD-123"), (cx, cy)
+            else:
+                ox, oy = rotate(-DIODE_PITCH / 2, 0, dr)
+                fpd, dat = ("kicad", "Diode_THT", "D_DO-35_SOD27_P7.62mm_Horizontal"), (cx + ox, cy + oy)
+            part(ref=f"D{k + 1}", kind="diode", fp=fpd, at=dat, rot=dr, back=d.get("back", False), value="1N4148",
+                 nets={"1": f"ROW{key['row']}", "2": f"/K{k}"}, ref_hidden=True, sym=("Device", "D"))
+
+    if rgb:                   # 키마다 SK6812MINI-E, 행마다 방향을 바꾸는 뱀 모양 순서로 DOUT → 다음 DIN
+        # LED 창: MX 는 아래 5.08 (Cherry MX LED 구멍), Choc 는 소켓 반대편 위쪽 4.7 (확인 필요 — 설정 rgb.offset 으로 바꿈)
+        loff = cfg["rgb"].get("offset", [0.0, 5.08] if sw_fp.startswith("mx") else [0.0, -4.7])
+        rkey = (lambda k: keys[k]["row"]) if all(k.get("row") is not None for k in keys) else (lambda k: round(keys[k]["y"] / 9.5))
+        rows_ = sorted({rkey(k) for k in range(len(keys))})
+        order = []
+        for i, rr in enumerate(rows_):       # 행 = 매트릭스 행 (없으면 y 반 칸 단위)
+            ks = sorted((k for k in range(len(keys)) if rkey(k) == rr), key=lambda k: keys[k]["x"])
+            order += ks if i % 2 == 0 else ks[::-1]
+        for i, k in enumerate(order):
+            key = keys[k]
+            dx, dy = rotate(*loff, key["rot"])
+            part(ref=f"LED{i + 1}", kind="led", fp=("custom", "sk6812mini_e"), at=(key["x"] + dx, key["y"] + dy),
+                 rot=key["rot"], value="SK6812MINI-E",
+                 nets={"3": "RGB" if i == 0 else f"LD{i}", "1": f"LD{i + 1}" if i + 1 < len(order) else None,
+                       "2": "GND", "4": "VCC"}, ref_hidden=True, sym=("LED", "SK6812MINI"))
 
     # MCU + 점퍼
     tgt, funcs, fn = plan_mcu(p, fpads, signals, reversible, roles, (mx, my), pad_xy)
@@ -283,23 +360,68 @@ def build(cfg):
         part(ref="SW_RST", kind="reset", fp=rfp, **opt("reset"),
              value="RESET", nets={"1": "RST", "2": "GND"}, ref_offset=pt["reset"].get("ref_offset"), sym=("Switch", "SW_Push"))
     bat_net = "BAT" if "power" in pt else "B+"
-    if "battery" in pt:
-        part(ref="BT1", kind="battery", fp=("kicad", "Connector_JST", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"),
-             **opt("battery"), value="BATT", nets={"1": bat_net, "2": "GND"}, ref_offset=pt["battery"].get("ref_offset"),
+    if "battery" in pt:           # footprint = "jst_ph" (기본) | "pads" (선 납땜 패드 2개, pitch = 간격)
+        bc = pt["battery"]
+        bfp = (("custom", "battery_pads") if bc.get("footprint") == "pads"
+               else ("kicad", "Connector_JST", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"))
+        part(ref="BT1", kind="battery", fp=bfp, pitch=bc.get("pitch", 2.54),
+             **opt("battery"), value="BATT", nets={"1": bat_net, "2": "GND"}, ref_offset=bc.get("ref_offset"),
              sym=("Connector_Generic", "Conn_01x02"))
     if "power" in pt:
         if "battery" not in pt:
             raise ValueError("parts.power 는 battery 와 함께")
-        part(ref="SW_PWR", kind="power", fp=("custom", "slide_spdt"), **opt("power"), value="POWER",
+        pfp = (("kicad", "Button_Switch_SMD", "SW_SPDT_Shouhan_MSK12C02") if pt["power"].get("footprint") == "msk12c02"
+               else ("custom", "slide_spdt"))         # footprint = "slide_tht" (기본) | "msk12c02" (SMD)
+        part(ref="SW_PWR", kind="power", fp=pfp, **opt("power"), value="POWER",
              nets={"2": "B+", "1": "BAT", "3": None}, ref_offset=pt["power"].get("ref_offset", (0, -2.9)),
              sym=("Switch", "SW_SPDT"))
-    if "trrs" in pt:
-        part(ref="J1", kind="trrs", fp=("custom", "trrs"), **opt("trrs"), value="TRRS",
-             nets={"S": "VCC", "T": "DATA", "R2": "GND", "R1": None}, ref_offset=pt["trrs"].get("ref_offset"),
-             sym=("Connector_Audio", "AudioJack4"))
-    for k, h in enumerate(brd.get("holes", [])):
-        part(ref=f"H{k + 1}", kind="hole", fp=("kicad", "MountingHole", "MountingHole_2.2mm_M2"), at=tuple(h[:2]),
-             value="MountingHole_2.2mm_M2", nets={}, sym=("Mechanical", "MountingHole"))
+    for i, e in enumerate(encoders(pt)):
+        enets = {"A": f"ENC{i}_A", "B": f"ENC{i}_B", "C": "GND"}
+        if "matrix" in e and mode == "matrix":
+            r, c = e["matrix"]
+            enets.update({"S1": f"COL{c}", "S2": f"KE{i}"})
+            if "diode_at" in e:      # 다이오드 중심을 직접 (가져온 보드: 원본 다이오드 자리)
+                dr = e.get("diode_rot", 0.0)
+                cx, cy = e["diode_at"]
+            else:                    # 엔코더 기준 오프셋 (기본: 엔코더 위쪽 12 mm)
+                dr = e.get("rot", 0.0)
+                dx, dy = rotate(*e.get("diode", [0.0, -12.0]), dr)
+                cx, cy = e["at"][0] + dx, e["at"][1] + dy
+            if e.get("diode_fp", wiring.get("diode_footprint", "tht")) == "sod123":
+                dfpe, dat = ("kicad", "Diode_SMD", "D_SOD-123"), (cx, cy)
+            else:
+                ox, oy = rotate(-DIODE_PITCH / 2, 0, dr)
+                dfpe, dat = ("kicad", "Diode_THT", "D_DO-35_SOD27_P7.62mm_Horizontal"), (cx + ox, cy + oy)
+            part(ref=f"DE{i + 1}", kind="diode", fp=dfpe, back=e.get("diode_back", False),
+                 at=dat, rot=dr, value="1N4148",
+                 nets={"1": f"ROW{r}", "2": f"KE{i}"}, ref_hidden=True, sym=("Device", "D"))
+        else:
+            enets.update({"S1": f"ENC{i}_S", "S2": "GND"})
+        part(ref=f"ENC{i + 1}", kind="encoder",
+             fp=("custom", "ec11_small") if e.get("footprint") == "ec11_small" else      # MCU 위에 겹쳐 올리는 작은 고정 패드
+             ("kicad", "Rotary_Encoder", "RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm"),
+             at=tuple(e["at"]), rot=e.get("rot", 0.0), back=e.get("back", False), value="EC11", nets=enets,
+             ref_offset=e.get("ref_offset"), sym=("Device", "RotaryEncoder_Switch"))
+    if "oled" in pt:              # 핀 순서 GND, VCC, SCL, SDA (Corne·Sofle·Lily58 OLED 모듈)
+        part(ref="J2", kind="oled", fp=("kicad", "Connector_PinHeader_2.54mm", "PinHeader_1x04_P2.54mm_Vertical"),
+             **opt("oled"), value="OLED", nets={"1": "GND", "2": "VCC", "3": "SCL", "4": "SDA"},
+             ref_offset=pt["oled"].get("ref_offset"), sym=("Connector_Generic", "Conn_01x04"))
+    if "trrs" in pt:              # footprint = "pj320a" (기본, PJ-320A) | "mj4pp9" (MJ-4PP-9)
+        if pt["trrs"].get("footprint", "pj320a") == "mj4pp9":
+            part(ref="J1", kind="trrs", fp=("custom", "mj4pp9"), **opt("trrs"), value="TRRS_MJ-4PP-9",
+                 nets={"1": "VCC", "2": "GND", "3": "DATA", "4": None}, ref_offset=pt["trrs"].get("ref_offset"),
+                 sym=("Connector_Generic", "Conn_01x04"))
+        else:
+            part(ref="J1", kind="trrs", fp=("custom", "trrs"), **opt("trrs"), value="TRRS",
+                 nets={"S": "VCC", "T": "DATA", "R2": "GND", "R1": None}, ref_offset=pt["trrs"].get("ref_offset"),
+                 sym=("Connector_Audio", "AudioJack4"))
+    for k, h in enumerate(brd.get("holes", [])):     # [x, y] = M2 (KiCad 풋프린트), [x, y, 지름] = 그 지름의 NPTH 구멍
+        if len(h) > 2:
+            part(ref=f"H{k + 1}", kind="hole", fp=("custom", "hole"), hole_d=float(h[2]), at=tuple(h[:2]),
+                 value=f"Hole_{h[2]}mm", nets={}, sym=("Mechanical", "MountingHole"))
+        else:
+            part(ref=f"H{k + 1}", kind="hole", fp=("kicad", "MountingHole", "MountingHole_2.2mm_M2"), at=tuple(h[:2]),
+                 value="MountingHole_2.2mm_M2", nets={}, sym=("Mechanical", "MountingHole"))
 
     # GND 를 MCU 말고 쓰는 부품이 없으면 (매트릭스만, 리셋·TRRS·배터리 없음) MCU GND 핀은 비워 둔다 (ERC 단일 핀 넷)
     gnd_users = [q for q in parts if q["kind"] != "mcu" and "GND" in q["nets"].values()]

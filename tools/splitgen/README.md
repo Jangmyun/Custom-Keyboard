@@ -21,13 +21,16 @@ KiCad 10 내장 파이썬만 쓴다 (`tomllib`, `pcbnew`, `numpy`). 추가 설�
 - 그림에서 MCU·리셋·배터리·전원·TRRS·구멍·엄지(또는 `layout.keys`) 키를 **끌어서 배치**, R / Shift+R 로 15° 회전,
   오른쪽에서 좌표·각도를 숫자로. 보드 이름·MCU·스위치·배선 방식·양면 공용은 드롭다운으로.
 - 바꿀 때마다 GPIO 배정표와 **실시간 점검**(패드 겹침·기판 밖, 근사)이 바로 갱신. Ctrl+Z 되돌리기, Ctrl+S 저장.
+- **키 자유 편집** 버튼: 열 엇갈림 배치를 키 목록으로 바꿔 모든 키를 끌기·회전. D = 선택 키 복제(옆 칸, 매트릭스면 새 열), Delete = 삭제.
+- 보드 폼에 **키마다 RGB**, 부품 선택 시 풋프린트 종류(리셋·배터리·전원·TRRS), 엔코더·OLED 끌기.
+- 생성 옵션: 자동 배선·거버·**플레이트**, 결과에 배선 겹쳐 보기, 펌웨어 `firmware.zip`, DXF 내려받기.
 - **생성·검사** (자동 배선·거버 선택): 진행 로그(배선 진행 포함), PASS/FAIL, DRC 목록(누르면 그림에 위치 표시), 렌더,
   파일 내려받기(거버 zip, 펌웨어 설정 `firmware.zip`), **KiCad 에서 열기**.
 - 설정 탭에서 TOML 을 직접 고쳐 적용할 수도 있다 (그림에서 고치면 TOML 이 다시 써져 주석은 사라짐).
 
 구조: `ui/server.py` (표준 라이브러리 HTTP 서버, KiCad 파이썬) + `ui/index.html` (단일 파일, 바닐라 JS + SVG).
 미리보기는 서버에서 `model.py` 와 풋프린트 모양으로 바로 계산하고 (수십 ms), 생성·배선은 `splitgen.py` 를 따로 띄운다.
-작업 파일은 `ui/work/<이름>/`.
+작업 파일은 `ui/work/<이름>/`. 서버는 127.0.0.1 에서만, 같은 출처의 JSON 요청만 받는다 (다른 웹페이지가 조작하지 못하게).
 
 ## 출력 (`examples/build/<name>/`, `-o` 로 바꿈)
 
@@ -42,6 +45,8 @@ KiCad 10 내장 파이썬만 쓴다 (`tomllib`, `pcbnew`, `numpy`). 추가 설�
 | `zmk-config/` | 무선 MCU(nice!nano 계열, XIAO nRF52840): ZMK shield·키맵·build.yaml·GitHub Actions. 양손 overlay 핀은 pinmap 그대로 |
 | `qmk/<name>/` | 유선 MCU: QMK `keyboard.json`(매트릭스·스플릿 시리얼=TRRS DATA·오른손 핀), `config.h`(EE_HANDS), 시험 키맵 |
 | `<name>_gerber.zip`, `render_*.png` | `--gerber`, `--render` 를 줄 때 (JLCPCB 층 구성은 duo34 와 같음) |
+| `<name>_bom.csv`, `<name>_cpl.csv` | `--bom`: JLCPCB 조립(SMT)용. SMD 부품만(다이오드 SOD-123, 핫스왑 소켓, MSK12C02 등), LCSC 번호는 비워 둠. 리버서블 보드는 소켓이 양면에 있어 조립 주문에는 맞지 않음 (단면 설정 권장) |
+| `<name>_plate.kicad_pcb`, `<name>_plate.dxf` (+ `_plate_gerber.zip`) | `--plate`: 스위치 플레이트. 키 둘레 외곽(MCU 자리는 비움), MX 14.0 / Choc 13.8 mm 컷아웃(키와 함께 회전, 모서리 R0.5), 판 안의 고정 구멍 |
 
 ZMK·QMK 파일은 생성만 하고 이 환경에서 빌드는 검증하지 않았다 (ZMK 는 GitHub Actions, QMK 는 `qmk compile`).
 duo34 로 만든 ZMK 양손 핀·행렬 변환은 손으로 쓴 `keyboards/duo34/zmk-config` 와 같다.
@@ -54,7 +59,8 @@ duo34 로 만든 ZMK 양손 핀·행렬 변환은 손으로 쓴 `keyboards/duo34
 2. **kicad-cli** — ERC, DRC(회로도 패리티 포함). 배치만이면 `unconnected_items` 는 개수만 알리고, `--route` 면 0 이어야 PASS.
 3. `board.max_size` 를 주면 보드 크기.
 
-생성 끝에 **실크 정리**: 외곽에 걸치거나 다른 부품 패드·실크와 겹치는 실크 선은 지우고 참조번호는 숨긴다
+생성 끝에 **다이오드 비켜 놓기**: 다이오드 패드가 다른 넷 패드·구멍에 붙으면 0.4~2 mm 옮겨 빈 자리에 둔다
+(가져온 보드에서 원본보다 큰 우리 소켓 패드와 부딪히는 경우). 그다음 **실크 정리**: 외곽에 걸치거나 다른 부품 패드·실크와 겹치는 실크 선은 지우고 참조번호는 숨긴다
 (선을 지운 풋프린트는 `<이름>_<참조>` 로 프로젝트 라이브러리에 따로 저장 — 라이브러리 불일치 없음).
 
 ## MCU 프리셋 (`mcu.preset`)
@@ -79,7 +85,8 @@ duo34 로 만든 ZMK 양손 핀·행렬 변환은 손으로 쓴 `keyboards/duo34
 
 ## 스위치 (`switch.footprint`, 모두 양면 장착)
 
-`mx_hotswap_reversible` (Kailh MX 소켓), `choc_hotswap_reversible` (Kailh PG1350 소켓), `mx_solder_reversible`, `choc_solder_reversible`.
+양면: `mx_hotswap_reversible` (Kailh MX 소켓), `choc_hotswap_reversible` (Kailh PG1350 소켓), `mx_solder_reversible`, `choc_solder_reversible`.
+단면(소켓 B 면만, 리버서블 아닌 보드용): `mx_hotswap`, `choc_hotswap`.
 Choc 는 `layout.unit = [18, 17]` 처럼 가로·세로 간격을 따로 줄 수 있다.
 
 ## 설정
@@ -90,16 +97,20 @@ Choc 는 `layout.unit = [18, 17]` 처럼 가로·세로 간격을 따로 줄 수
 |---|---|
 | `layout.rows`, `layout.column_stagger`, `layout.unit` | 본체 격자, 열별 y 오프셋, 키 간격 (숫자 또는 `[x, y]`) |
 | `layout.thumbs` | `{x, y, rot, matrix = [행, 열]}` |
-| `layout.keys` | 위 대신 키 전체를 `{x, y, rot, row, col, diode = {x, y, rot}}` 로 (유니바디·가져오기) |
+| `layout.keys` | 위 대신 키 전체를 `{x, y, rot, row, col, diode = {x, y, rot, back, fp}, swap}` 로 (유니바디·가져오기). `diode` 는 다이오드 중심·각도·면·`fp` (`"tht"` DO-35 / `"sod123"`), `swap = true` 면 소켓 1·2 핀 역할을 바꿈 (원본과 다이오드 쪽 패드 자리 맞춤) |
 | `wiring.mode` | `direct` (키마다 GPIO) / `matrix` (COL2ROW, 1N4148 THT) |
 | `wiring.diode_offset` | 매트릭스 다이오드 중심, 키 기준 (MX 기본 `[0, 5.8]`, Choc `[0, -5.6]`) |
+| `wiring.diode_footprint` | 키마다 정하지 않았을 때 다이오드 풋프린트 `"tht"` (기본) / `"sod123"` |
 | `mcu.preset`, `mcu.at`, `mcu.rotation`, `mcu.back` | `back` 은 단면 보드에서 모듈을 뒷면에 |
 | `parts.reset` | `{at, rot, footprint = "tht6mm" \| "b3u", ref_offset}` |
-| `parts.battery`, `parts.power` | 무선 MCU 만. 전원 스위치 없으면 배터리 → B+ 직결 |
-| `parts.trrs` | 유선 양손 연결 PJ-320A (양면 풋프린트: S=VCC, T=DATA, R2=GND) |
+| `parts.battery`, `parts.power` | 무선 MCU 만. 전원 스위치 없으면 배터리 → B+ 직결. battery `footprint = "jst_ph" \| "pads"` (`pitch` = 패드 간격), power `footprint = "slide_tht" \| "msk12c02"` (SMD) |
+| `parts.encoder` | EC11 로터리 엔코더 `{at, rot, back, matrix = [행, 열], diode_at}` (표 하나 또는 목록). A·B = GPIO, C = GND, 누름 = 매트릭스 키(없으면 마지막 행 빈 열 자동) 또는 직결 GPIO |
+| `[rgb] per_key = true` | 키마다 역실장 SK6812MINI-E (MX: 스위치 LED 창 아래 5.08 mm / Choc: 소켓 반대편 위 4.7 mm — Choc 값은 실물 확인 필요, `rgb.offset` 으로 바꿈, 양면 패드·LED 구멍, Lotus58 과 같은 배치). 행마다 방향을 바꾸는 뱀 순서로 DOUT→DIN, 데이터 핀은 양손 같은 GPIO. 다이오드는 오른쪽 아래 SOD-123 으로 비켜 놓고, LED 패드-구멍 0.13 mm 용 DRC 규칙, 회로도 PWR_FLAG 를 자동으로. QMK `rgblight` 설정 |
+| `parts.oled` | I2C OLED 4핀 헤더 (GND·VCC·SCL·SDA). 리버서블이면 SCL·SDA 양손 같은 GPIO(점퍼), 단면 Pro Micro 는 하드웨어 I2C D1/D0 |
+| `parts.trrs` | 유선 양손 연결. `footprint = "pj320a"` (기본, S=VCC·T=DATA·R2=GND) 또는 `"mj4pp9"` (1=VCC·2=GND·3=DATA), 둘 다 양면 |
 | `board.reversible` | 한 장으로 좌우 공용. 유니바디·단면은 `false` |
 | `board.outline` | 외곽 점 목록. 없으면 `outline_boxes` + `outline_round` 로 키 둘레 자동 |
-| `board.holes`, `board.max_size` | M2 구멍, 최대 크기 |
+| `board.holes`, `board.max_size` | 구멍 `[x, y]` (M2) 또는 `[x, y, 지름]` (2.6 mm 넘으면 M3), 최대 크기 |
 | `[[silk]]` | `{text, at, size, side}`. `{name}`, `{version}`, `{side}`(LEFT/RIGHT) 치환 |
 
 ## KLE 에서 시작 (`kle.py`)
@@ -112,7 +123,9 @@ python kle.py examples/kle_split42.json -o my.toml --name my42 --mcu supermini_n
 ```
 
 회전 묶음(r, rx, ry)·키 크기·x/y 이동을 KLE 규칙대로 풀고, 위 왼쪽 글자가 `행,열`(VIA 식)이면 그 매트릭스를 쓴다.
-글자가 없으면 키 18개 이하는 직결, 넘으면 y 줄·x 순서로 행·열을 추정. MCU·부품 위치는 임시라 설정에서 옮겨 쓴다.
+글자가 없으면 키 18개 이하는 직결, 넘으면 y 줄·x 순서로 행·열을 추정.
+**MCU 자동 배치**: 1 mm 격자·0/90° 후보 중 키와 겹치지 않는(+1.5 mm) 자리에서 보드 테두리가 가장 덜 커지는 곳, 같으면 안쪽(검지·엄지) 가까이.
+리셋·배터리 등 다른 부품 위치는 설정이나 웹 UI 에서 정한다.
 
 ## 자동 배선 (`--route`, `router.py`)
 
@@ -129,18 +142,25 @@ python kle.py examples/kle_split42.json -o my.toml --name my42 --mcu supermini_n
 | 스크립트 | 내용 |
 |---|---|
 | `regress_duo34.py` | `examples/duo34.toml` 결과가 `keyboards/duo34` 원본과 풋프린트 34개·패드 207개 넷·외곽까지 같은지 (`SAME`) |
+| `test_edge.py` | 엣지 케이스 16개: 엔코더·OLED·TRRS 조합, Choc 간격, 45° 키, 지름 구멍, SOD-123 뒷면, GPIO 부족·잘못된 조합의 친절한 거부 메시지 |
 | `test_presets.py` | 프리셋 × 리버서블/단면 × 직결/매트릭스 (무선은 배터리, 유선은 TRRS) |
 | `test_router.py` | 두 예제를 자동 배선 → 실패 0, DRC 0, 미배선 0 |
+| `score.py` | 점수판: 가져오기 정확도·생성 PASS·고유 DRC·자동 배선 완성도를 지표로 모아 `testdata/score_history.md` 에 기록 |
+| `fidelity.py` | 가져오기 정확도: 원본 대비 키 위치·각도, 행·열 분할, MCU 핀이 원본 구멍에 맞는지, TRRS 핀, 부품·구멍 (`testdata/fidelity.json`) |
 | `fetch_testdata.py` → `test_import.py [--route]` | 오픈소스 키보드 15개 (`testdata/repos.toml`, 커밋 고정) 를 `import_kicad.py` 로 가져와 생성·검사. 결과 `testdata/report.md` |
 
 `import_kicad.py` 는 기존 KiCad PCB 에서 키 위치·각도, MX/Choc·핫스왑/납땜, 매트릭스 행·열(다이오드 넷 추적) 또는 직결,
-MCU 종류·위치·방향·면, 리셋·TRRS·배터리·전원 스위치, M2 구멍, 외곽을 읽어 설정을 만든다 (단면, 리버서블 아님).
+MCU 종류·위치·방향·면, 리셋·TRRS·배터리·전원 스위치, 구멍(M2/M3), 엔코더·OLED, 외곽을 읽어 설정을 만든다.
+원본이 리버서블(양면 소켓 + MCU 점퍼, 또는 같은 자리 앞·뒤 MCU 풋프린트)이면 리버서블 설정으로 가져오고, 양손 같은 GPIO 가 모자라는 등 리버서블로 안 되면 이유를 적고 단면으로 (`--name` 은 파일·펌웨어 이름 규칙에 맞게 바꿈).
+MCU 와 TRRS 잭은 우리 풋프린트 핀이 원본 구멍에 겹치도록 각도 후보(원본 각도 + 90° 단위)마다 최근접 구멍 짝짓기(ICP)로 맞춘다.
 KiCad 5 형식은 KiCad 10 파이썬이 읽다 죽으므로 사본을 `kicad-cli pcb upgrade` 로 올려서 읽는다.
 
 ## 아직 안 되는 것
 
 - MCU 칩을 기판에 직접 싣는 설계 (Corne v4, Ferris 등) — 모듈 기반만.
-- LED, OLED, 엔코더, 조이스틱 등 부가 부품.
-- KLE 가져오기, ZMK/QMK 설정 생성.
-- 부품 자동 배치: MCU·리셋·배터리·TRRS·구멍 위치는 설정에 적고, 겹치면 DRC 가 알려 준다.
-- 라우터: 기존 배선을 뜯어 다시 놓는 rip-up 없음, 전원 넷도 기본 선폭, 순수 파이썬이라 키 40개 이상이면 수 분.
+- 조이스틱·트랙볼·디스플레이(OLED 128×32 외) 같은 부가 부품, 케이스 생성 연동.
+- 리버서블이 아닌 스플릿(왼손·오른손 PCB 가 따로)을 가져오면 한쪽 PCB 만, 펌웨어도 한 손 기준.
+- MX·Choc 겸용 소켓, Choc v2 전용 소켓 — 원본이 이런 소켓이면 우리 소켓으로 바꾸고 맞춤 오차를 메모로 남김.
+- ZMK/QMK 설정은 생성만 — 여기에 빌드 도구가 없어 실제 빌드는 미검증 (GitHub Actions 로 확인).
+- 키별 RGB 의 Choc LED 위치(`[0, -4.7]`)는 실물 미검증.
+- 라우터는 순수 파이썬 A* (가중 A* 는 실패가 늘어 쓰지 않음) — 키 60개 근처면 수 분.

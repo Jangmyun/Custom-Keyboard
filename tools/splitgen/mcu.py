@@ -33,7 +33,8 @@ PRESETS = {
         footprint="ProMicro", symbol="ProMicro_ATmega32U4", value="ProMicro",
         description="Pro Micro ATmega32U4 (also Elite-C left/right rows)", wireless=False,
         pads=header(12, PRO_MICRO_L, PRO_MICRO_R),
-        gpio=r"[BCDEF]\d$", silk=(-9, -16.2, 9, 16.5), bat=None, gnd="GND", rst="RST", vcc="VCC"),
+        gpio=r"[BCDEF]\d$", silk=(-9, -16.2, 9, 16.5), bat=None, gnd="GND", rst="RST", vcc="VCC",
+        i2c={"sda": "D1", "scl": "D0"}),                 # ATmega32U4 하드웨어 I2C
     # Pro Micro 배열 RP2040 (SparkFun Pro Micro RP2040, Elite-Pi, 0xCB Helios 등). TRRS 전원은 RAW(USB 5 V)
     "rp2040_pro_micro": dict(
         footprint="ProMicro_RP2040", symbol="ProMicro_RP2040", value="ProMicro_RP2040",

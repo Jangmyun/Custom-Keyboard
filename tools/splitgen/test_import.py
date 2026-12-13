@@ -22,6 +22,7 @@ sys.path.insert(0, str(HERE))
 
 # 원본 배치를 그대로 옮겨서 생기는 문제 (외곽이 키에 딱 붙음 등). 전기 연결과 무관
 LAYOUT_DRC = {"copper_edge_clearance", "silk_edge_clearance", "silk_over_copper", "silk_overlap", "courtyards_overlap",
+              "npth_inside_courtyard", "pth_inside_courtyard",
               "hole_clearance", "clearance", "hole_to_hole", "solder_mask_bridge", "text_height", "text_thickness"}
 
 

@@ -71,6 +71,8 @@ a { color: var(--acc); }
   <span class="mut">|</span>
   <label class="chk"><input type="checkbox" id="optRoute">자동 배선</label>
   <label class="chk"><input type="checkbox" id="optGerber">거버</label>
+  <label class="chk" title="스위치 플레이트 (kicad_pcb + DXF)"><input type="checkbox" id="optPlate">플레이트</label>
+  <label class="chk" title="마지막 자동 배선 결과를 그림에 겹쳐 보기"><input type="checkbox" id="showTracks" checked>배선 보기</label>
   <button id="saveBtn" title="ui/work/<이름>/<이름>.toml (Ctrl+S)">저장</button>
   <button id="genBtn" class="primary">생성·검사</button>
   <span id="status">준비</span>
@@ -95,7 +97,10 @@ a { color: var(--acc); }
         <span>스위치</span><select id="bSw"></select>
         <span>배선</span><select id="bMode"><option value="direct">직결 (키마다 GPIO)</option><option value="matrix">매트릭스 (다이오드)</option></select>
         <span>양면 공용</span><label class="chk"><input type="checkbox" id="bRev">한 PCB 를 뒤집어 양손</label>
+        <span>RGB</span><label class="chk"><input type="checkbox" id="bRgb">키마다 SK6812MINI-E</label>
       </div>
+      <div style="display:flex;gap:6px;align-items:center"><button id="freeKeys" title="열 엇갈림 배치를 키 목록으로 바꿔 모든 키를 끌 수 있게">키 자유 편집</button>
+        <span class="mut" style="font-size:12px">D: 선택 키 복제 · Delete: 선택 키 삭제</span></div>
       <div class="mut" style="font-size:12px">KLE JSON 파일을 화면에 끌어다 놓으면 새 보드로 시작해요.</div>
       <div style="display:flex;gap:6px"><input id="impPath" placeholder="기존 .kicad_pcb 경로 (가져오기)" style="flex:1">
         <button id="impBtn">가져오기</button></div>
@@ -122,8 +127,8 @@ a { color: var(--acc); }
 "use strict";
 const $ = (s) => document.querySelector(s);
 const NS = "http://www.w3.org/2000/svg";
-let cfg = null, pv = null, sel = null, view = null, drcMarks = [];
-const DRAG_KINDS = new Set(["mcu", "reset", "battery", "power", "trrs", "hole", "switch"]);
+let cfg = null, pv = null, sel = null, view = null, drcMarks = [], routed = null;
+const DRAG_KINDS = new Set(["mcu", "reset", "battery", "power", "trrs", "hole", "switch", "encoder", "oled"]);
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -137,7 +142,11 @@ function cfgTarget(p) {
   // 부품 → 설정 안 위치 객체 { get(), set(x, y), rot: [obj, key] }
   const P = cfg.parts || {};
   if (p.kind === "mcu") return { obj: cfg.mcu, at: "at", rot: "rotation" };
-  if (["reset", "battery", "power", "trrs"].includes(p.kind)) return { obj: P[p.kind], at: "at", rot: "rot" };
+  if (["reset", "battery", "power", "trrs", "oled"].includes(p.kind)) return { obj: P[p.kind], at: "at", rot: "rot" };
+  if (p.kind === "encoder") {          // parts.encoder = 표 하나 또는 목록, ENC1 = 첫 번째
+    const i = +p.ref.slice(3) - 1, E = P.encoder;
+    return { obj: Array.isArray(E) ? E[i] : E, at: "at", rot: "rot" };
+  }
   if (p.kind === "hole") { const i = +p.ref.slice(1) - 1; return { arr: cfg.board.holes, i }; }
   if (p.kind === "switch") {
     const k = +p.ref.slice(2) - 1, L = cfg.layout;
@@ -147,26 +156,29 @@ function cfgTarget(p) {
   }
   return null;
 }
-function setPos(p, x, y) {
+function setPos(p, x, y, noHist) {
   const t = cfgTarget(p); if (!t) return false;
-  remember();
+  if (!noHist) remember();
   x = Math.round(x * 100) / 100; y = Math.round(y * 100) / 100;
   if (t.arr) { t.arr[t.i][0] = x; t.arr[t.i][1] = y; }
   else if (t.xy) { t.obj.x = x; t.obj.y = y; }
   else t.obj[t.at] = [x, y];
   return true;
 }
-function setRot(p, r) {
+function setRot(p, r, noHist) {
   const t = cfgTarget(p); if (!t || !t.rot) return false;
-  remember();
+  if (!noHist) remember();
   r = ((r + 180) % 360 + 360) % 360 - 180;
   t.obj[t.rot] = Math.round(r * 100) / 100; return true;
 }
 
 // ------------------------------------------------------------ 서버
+let reqSeq = 0;
 async function refresh(body, keepView) {
+  const my = ++reqSeq;
   const res = await api(body.toml !== undefined ? "/api/parse" : "/api/model", body);
-  if (res.cfg) cfg = res.cfg;
+  if (my !== reqSeq) return;            // 그새 더 새 요청이 나갔으면 이 응답은 버린다 (끌기·회전이 덮이지 않게)
+  if (res.cfg && body.toml !== undefined) cfg = res.cfg;   // 서버가 바꾼 설정은 TOML 을 새로 읽을 때만 받는다
   if (res.toml !== undefined && document.activeElement !== $("#toml")) $("#toml").value = res.toml;
   const err = $("#err");
   if (res.error) { err.style.display = "block"; err.textContent = res.error; status("설정 오류", "bad"); if (!res.preview) return; }
@@ -177,7 +189,7 @@ async function refresh(body, keepView) {
   if (!res.error) status(`${pv.parts.filter(p => p.kind === "switch").length}키 · ${pv.mode === "matrix" ? "매트릭스" : "직결"} · ${pv.mcu} · ${pv.size[0]}×${pv.size[1]} mm${pv.reversible ? " · 양면 공용" : ""}`);
 }
 let pending = null, history = [];
-function remember() { history.push(JSON.stringify(cfg)); if (history.length > 100) history.shift(); }
+function remember() { history.push(JSON.stringify(cfg)); if (history.length > 100) history.shift(); routed = null; }   // 고치면 지난 배선은 맞지 않으니 숨김
 function undo() { if (!history.length) return status("되돌릴 것 없음"); cfg = JSON.parse(history.pop()); refresh({ cfg }, true); }
 function pushCfg() {          // 끌기 중 과도한 요청 방지
   if (pending) clearTimeout(pending);
@@ -186,7 +198,8 @@ function pushCfg() {          // 끌기 중 과도한 요청 방지
 
 // ------------------------------------------------------------ 그리기
 function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-function partTransform(p) { return `translate(${p.at[0]} ${p.at[1]}) rotate(${-p.rot})${p.back ? " scale(-1 1)" : ""}`; }
+// KiCad 뒷면 풋프린트 = 회전(x거울, θ+180°) = 회전(y거울, θ) — 좌우 뒤집기가 실제로는 y 를 뒤집는다
+function partTransform(p) { return `translate(${p.at[0]} ${p.at[1]}) rotate(${-p.rot})${p.back ? " scale(1 -1)" : ""}`; }
 function padColor(pd) { if (pd.npth) return "var(--hole)"; if (pd.layer === "FB") return "var(--th)"; return pd.layer === "F" ? "var(--cuF)" : "var(--cuB)"; }
 function bounds() {
   const xs = pv.outline.map(p => p[0]), ys = pv.outline.map(p => p[1]);
@@ -217,9 +230,14 @@ function draw(refit) {
     }
     if (!["jumper", "diode", "switch"].includes(p.kind) || (sel && sel.ref === p.ref)) {
       const t = el("text", { x: 0, y: y0 - 1, "font-size": 2.2, "text-anchor": "middle", fill: "var(--mut)",
-        transform: `${p.back ? "scale(-1 1) " : ""}rotate(${p.rot})`, "pointer-events": "none" }, g);
+        transform: `${p.back ? "scale(1 -1) " : ""}rotate(${p.rot})`, "pointer-events": "none" }, g);
       t.textContent = p.ref;
     }
+  }
+  if (routed && $("#showTracks").checked) {      // 자동 배선 결과 (마지막 생성)
+    for (const [xa, ya, xb, yb, L] of routed.tracks) el("line", { x1: xa, y1: ya, x2: xb, y2: yb, stroke: L ? "var(--cuB)" : "var(--cuF)",
+      "stroke-width": 0.25, "stroke-linecap": "round", opacity: 0.85, "pointer-events": "none" }, svg);
+    for (const [x, y] of routed.vias) el("circle", { cx: x, cy: y, r: 0.3, fill: "var(--th)", "pointer-events": "none" }, svg);
   }
   for (const m of drcMarks) el("circle", { cx: m.x, cy: m.y, r: 1.6, fill: "none", stroke: "var(--bad)", "stroke-width": 0.5 }, svg);
   showIssues(issues);
@@ -231,8 +249,8 @@ function draw(refit) {
 // ------------------------------------------------------------ 실시간 점검 (근사: 패드 원 겹침, 외곽 밖 패드)
 function padsWorld(p) {
   const a = -p.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-  return p.pads.map(pd => { const x = p.back ? -pd.x : pd.x;
-    return { x: p.at[0] + x * c - pd.y * s, y: p.at[1] + x * s + pd.y * c, r: (pd.npth ? Math.min(pd.w, pd.h) : Math.max(pd.w, pd.h)) / 2,
+  return p.pads.map(pd => { const x = pd.x, y = p.back ? -pd.y : pd.y;
+    return { x: p.at[0] + x * c - y * s, y: p.at[1] + x * s + y * c, r: (pd.npth ? Math.min(pd.w, pd.h) : Math.max(pd.w, pd.h)) / 2,
       layer: pd.npth ? "FB" : pd.layer, n: pd.n }; });
 }
 function inPoly(x, y, poly) {
@@ -273,6 +291,7 @@ function showBoard() {
   $("#bSw").value = (cfg.switch || {}).footprint || "mx_hotswap_reversible";
   $("#bMode").value = (cfg.wiring || {}).mode || "direct";
   $("#bRev").checked = (cfg.board || {}).reversible !== false;
+  $("#bRgb").checked = !!(cfg.rgb || {}).per_key;
 }
 function boardEdit(fn) { return () => { remember(); fn(); pushCfg(); }; }
 $("#bName").onchange = boardEdit(() => { cfg.name = $("#bName").value.trim() || "board"; });
@@ -280,6 +299,7 @@ $("#bMcu").onchange = boardEdit(() => { cfg.mcu.preset = $("#bMcu").value; });
 $("#bSw").onchange = boardEdit(() => { (cfg.switch = cfg.switch || {}).footprint = $("#bSw").value; });
 $("#bMode").onchange = boardEdit(() => { (cfg.wiring = cfg.wiring || {}).mode = $("#bMode").value; });
 $("#bRev").onchange = boardEdit(() => { (cfg.board = cfg.board || {}).reversible = $("#bRev").checked; });
+$("#bRgb").onchange = boardEdit(() => { if ($("#bRgb").checked) cfg.rgb = { per_key: true }; else delete cfg.rgb; });
 
 function showSignals() {
   const sides = pv.reversible ? ["left", "right"] : ["left"];
@@ -289,6 +309,13 @@ function showSignals() {
 }
 
 // ------------------------------------------------------------ 선택·편집
+const FP_OPTS = {        // 부품 종류별 풋프린트 선택지 (첫 번째 = 기본)
+  reset: [["tht6mm", "6 mm 택트 (THT)"], ["b3u", "B3U (SMD 소형)"]],
+  power: [["slide_tht", "미니 슬라이드 (THT)"], ["msk12c02", "MSK12C02 (SMD)"]],
+  battery: [["jst_ph", "JST PH 2핀"], ["pads", "선 납땜 패드 2개"]],
+  trrs: [["pj320a", "PJ-320A"], ["mj4pp9", "MJ-4PP-9"]],
+  encoder: [["ec11", "EC11E (표준 고정 패드)"], ["ec11_small", "EC11E 작은 고정 패드 (MCU 위에 겹칠 때)"]],
+};
 function showPart(p) {
   if (!p) { $("#partInfo").innerHTML = '<span class="mut">부품을 누르면 위치·각도를 고칠 수 있어요.</span>'; return; }
   const t = cfgTarget(p);
@@ -298,13 +325,53 @@ function showPart(p) {
     <span>Y (mm)</span><input id="pY" type="number" step="0.1" value="${p.at[1].toFixed(2)}" ${t ? "" : "disabled"}>
     <span>각도 (°)</span><input id="pR" type="number" step="1" value="${p.rot}" ${t && t.rot ? "" : "disabled"}>
     <span>넷</span><span class="mut" style="font-size:12px">${nets || "—"}</span></div>
-    ${t ? "" : '<p class="mut">이 부품은 다른 설정에서 자동으로 정해져요 (본체 격자 키 = column_stagger, 점퍼·다이오드 = MCU·키 위치).</p>'}`;
+    ${t ? "" : '<p class="mut">이 부품은 다른 설정에서 자동으로 정해져요 (본체 격자 키 = column_stagger, 점퍼·다이오드 = MCU·키 위치).</p>'}
+    ${FP_OPTS[p.kind] ? `<div class="kv" style="margin-top:4px"><span>풋프린트</span><select id="pFp">${FP_OPTS[p.kind].map(([v, l]) =>
+      `<option value="${v}" ${((t && t.obj) || {}).footprint === v || (!((t && t.obj) || {}).footprint && v === FP_OPTS[p.kind][0][0]) ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}`;
+  if (FP_OPTS[p.kind] && t && t.obj) $("#pFp").onchange = () => {     // 엔코더는 목록일 수 있어 설정 안 그 객체에
+    remember(); const v = $("#pFp").value;
+    if (v === FP_OPTS[p.kind][0][0] && p.kind === "encoder") delete t.obj.footprint; else t.obj.footprint = v;
+    pushCfg(); };
   if (t) {
-    const upd = () => { setPos(p, +$("#pX").value, +$("#pY").value); if (t.rot) setRot(p, +$("#pR").value); pushCfg(); };
+    const upd = () => { remember(); setPos(p, +$("#pX").value, +$("#pY").value, true); if (t.rot) setRot(p, +$("#pR").value, true); pushCfg(); };
     for (const id of ["#pX", "#pY", "#pR"]) $(id).onchange = upd;
   }
 }
 function select(p) { sel = p ? { ref: p.ref } : null; tab("tPart"); draw(false); }
+
+// ------------------------------------------------------------ 키 편집 (layout.keys 로 바꾼 뒤)
+function freeKeys() {
+  if (!cfg || cfg.layout.keys) return true;
+  remember();
+  const matrix = (cfg.wiring || {}).mode === "matrix";
+  cfg.layout = { unit: cfg.layout.unit || 19.05, keys: pv.keys.map(k => {
+    const e = { x: +k.x.toFixed(3), y: +k.y.toFixed(3), rot: k.rot || 0 };
+    if (matrix) { e.row = k.row; e.col = k.col; }
+    return e; }) };
+  pushCfg(); status("키 자유 편집: 모든 키를 끌 수 있어요", "ok"); return true;
+}
+$("#freeKeys").onclick = freeKeys;
+function selKeyIndex() {
+  const p = sel && pv.parts.find(q => q.ref === sel.ref);
+  return p && p.kind === "switch" ? +p.ref.slice(2) - 1 : -1;
+}
+function deleteKey() {
+  const i = selKeyIndex(); if (i < 0) return;
+  if (!cfg.layout.keys) { status("먼저 '키 자유 편집'을 누르세요", "bad"); return; }
+  if (cfg.layout.keys.length <= 1) return;
+  remember(); cfg.layout.keys.splice(i, 1); sel = null; pushCfg();
+}
+function duplicateKey() {
+  const i = selKeyIndex(); if (i < 0) return;
+  if (!cfg.layout.keys) { status("먼저 '키 자유 편집'을 누르세요", "bad"); return; }
+  remember();
+  const k = { ...cfg.layout.keys[i] }, u = Array.isArray(cfg.layout.unit) ? cfg.layout.unit[0] : (cfg.layout.unit || 19.05);
+  const a = (k.rot || 0) * Math.PI / 180;
+  k.x = +(k.x + u * Math.cos(a)).toFixed(3); k.y = +(k.y - u * Math.sin(a)).toFixed(3);
+  if (k.col !== undefined) k.col = Math.max(...cfg.layout.keys.filter(q => q.row === k.row).map(q => q.col)) + 1;
+  delete k.diode; delete k.swap;
+  cfg.layout.keys.push(k); sel = { ref: `SW${cfg.layout.keys.length}` }; pushCfg();
+}
 
 // ------------------------------------------------------------ 마우스
 function svgPt(e) { const s = $("#cv"), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(s.getScreenCTM().inverse()); }
@@ -343,8 +410,12 @@ document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); return save(); }
   if (e.key === "f" || e.key === "F") fit();
   if ((e.key === "r" || e.key === "R") && sel) { const p = pv.parts.find(q => q.ref === sel.ref);
-    if (p && setRot(p, p.rot + (e.shiftKey ? -15 : 15))) pushCfg(); }
+    const t = p && cfgTarget(p);         // 지금 각도는 설정에서 (미리보기는 서버 응답 전이라 늦을 수 있음)
+    const cur = t && t.rot ? (t.obj[t.rot] ?? p.rot) : 0;
+    if (p && setRot(p, cur + (e.shiftKey ? -15 : 15))) pushCfg(); }
   if (e.key === "Escape") select(null);
+  if ((e.key === "Delete" || e.key === "Backspace") && sel) deleteKey();
+  if ((e.key === "d" || e.key === "D") && sel) duplicateKey();
 });
 
 // ------------------------------------------------------------ 탭·버튼
@@ -356,16 +427,16 @@ async function save() { if (!cfg) return; const r = await api("/api/save", { cfg
   status(r.error ? r.error : `저장: ${r.path}`, r.error ? "bad" : "ok"); }
 $("#saveBtn").onclick = save;
 $("#loadBtn").onclick = async () => { const res = await fetch("/api/load?path=" + encodeURIComponent($("#exSel").value)); const j = await res.json();
-  if (j.cfg) cfg = j.cfg; $("#toml").value = j.toml || ""; sel = null;
+  if (j.cfg) cfg = j.cfg; $("#toml").value = j.toml || ""; sel = null; routed = null; history = [];
   if (j.error) { $("#err").style.display = "block"; $("#err").textContent = j.error; } else $("#err").style.display = "none";
-  pv = j.preview || pv; drcMarks = []; draw(true);
+  pv = j.preview || null; drcMarks = []; draw(true);
   try { localStorage.setItem("splitgen.last", $("#exSel").value); } catch (_) {}
   if (pv) status(`${cfg.name} 불러옴`); };
 
 $("#genBtn").onclick = async () => {
   if (!cfg) return;
   $("#genBtn").disabled = true; tab("tRes"); $("#log").textContent = ""; $("#resBody").innerHTML = "";
-  const opts = { route: $("#optRoute").checked, gerber: $("#optGerber").checked };
+  const opts = { route: $("#optRoute").checked, gerber: $("#optGerber").checked, plate: $("#optPlate").checked };
   $("#resHead").innerHTML = `<span class="mut">생성 중${opts.route ? " (자동 배선은 1–3분)" : ""}…</span>`;
   status("생성 중…");
   const { job } = await api("/api/generate", { cfg, opts });
@@ -391,7 +462,7 @@ function showResult(j) {
   const files = r.files || [];
   const imgs = files.filter(f => /render_(top|bottom)\.png$/.test(f));
   if (imgs.length) h += `<div class="imgs">${imgs.map(f => `<img src="/files/${f}?t=${Date.now()}">`).join("")}</div>`;
-  const keep = files.filter(f => /\.(kicad_pro|kicad_pcb|kicad_sch|zip|json)$/.test(f));
+  const keep = files.filter(f => /\.(kicad_pro|kicad_pcb|kicad_sch|zip|json|dxf)$/.test(f));
   const pro = files.find(f => f.endsWith(".kicad_pro"));
   if (pro) h += `<p><button id="openKicad">KiCad 에서 열기</button></p>`;
   if (keep.length) h += `<h3 style="font-size:14px;margin:8px 0 4px">파일 (ui/work/)</h3>` + keep.map(f => `<div><a href="/files/${f}" download>${f}</a></div>`).join("");
@@ -399,8 +470,10 @@ function showResult(j) {
   if (pro) $("#openKicad").onclick = async () => { const r2 = await api("/api/open", { path: pro }); status(r2.error || "KiCad 여는 중…"); };
   document.querySelectorAll("#resBody li[data-i]").forEach(li => li.onclick = () => {
     const v = r.drc[+li.dataset.i]; drcMarks = v.items; draw(false); });
+  routed = r.tracks ? { tracks: r.tracks, vias: r.vias } : null;
   drcMarks = (r.drc || []).flatMap(v => v.items); draw(false);
 }
+$("#showTracks").onchange = () => draw(false);
 
 $("#impBtn").onclick = async () => {
   const path = $("#impPath").value.trim(); if (!path) return;

@@ -1,5 +1,6 @@
 """모델 → <name>.kicad_pcb (부품 배치·넷·외곽선·실크, 배선 없음) + <name>.pretty/ + fp-lib-table. KiCad 파이썬 필요."""
 import math
+import re
 from pathlib import Path
 
 import pcbnew
@@ -45,7 +46,6 @@ def add_line(fp, layer, pts, w=0.12):
         s.SetWidth(MM(w))
         s.SetStart(pcbnew.VECTOR2I(MM(x0), MM(y0)))
         s.SetEnd(pcbnew.VECTOR2I(MM(x1), MM(y1)))
-        s.Move(pcbnew.VECTOR2I(0, 0))
         fp.Add(s)
 
 
@@ -105,6 +105,50 @@ def fp_mx_hotswap_reversible(board, lib):
     add_line(fp, pcbnew.F_Fab, rect_pts(-9.525, -9.525, 9.525, 9.525), 0.1)
     for name in ("SW_Cherry_MX_PCB.wrl", "SW_Hotswap_Kailh_MX.wrl", "Keycap_1u.wrl"):
         add_model(fp, name)
+    return fp
+
+
+def _smd(fp, num, x, y, size, layer):
+    p = add_pad(fp, num, x, y, size, shape="rect")
+    lset = pcbnew.LSET()
+    for l in ((pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste) if layer == pcbnew.F_Cu else (pcbnew.B_Cu, pcbnew.B_Mask, pcbnew.B_Paste)):
+        lset.AddLayer(l)
+    p.SetLayerSet(lset)
+    return p
+
+
+def fp_hotswap_single(board, lib, kind):
+    """단면 핫스왑 (스위치 F 면, 소켓 B 면). 리버서블이 아닌 보드용 — 반대 면 패드·장공이 없어 원본 배치와 덜 부딪힌다.
+    MX = kiswitch SW_Hotswap_Kailh_MX 패드, Choc = PG1350 (리버서블 판의 B 면 쪽과 같음)."""
+    fp = pcbnew.FOOTPRINT(board)
+    if kind == "mx":
+        fp.SetFPID(pcbnew.LIB_ID(lib, "SW_MX_Hotswap"))
+        add_pad(fp, "", 0, 0, 4.0, 4.0, npth=True)
+        for sx in (-1, 1):
+            add_pad(fp, "", sx * 5.08, 0, 1.75, 1.75, npth=True)
+        add_pad(fp, "", -3.81, -2.54, 3.0, 3.0, npth=True)
+        add_pad(fp, "", 2.54, -5.08, 3.0, 3.0, npth=True)
+        _smd(fp, "2", -7.085, -2.54, (2.55, 2.5), pcbnew.B_Cu)
+        _smd(fp, "1", 5.842, -5.08, (2.55, 2.5), pcbnew.B_Cu)
+        body = [(-6.0, -0.8), (-2.3, -0.8), (-0.3, -2.8), (4.8, -2.8), (4.8, -6.8), (-4.0, -6.8), (-6.0, -4.8), (-6.0, -0.8)]
+        add_line(fp, pcbnew.B_Fab, body, 0.1)
+        for name in ("SW_Cherry_MX_PCB.wrl", "SW_Hotswap_Kailh_MX.wrl", "Keycap_1u.wrl"):
+            add_model(fp, name)
+        half = 7
+    else:
+        fp.SetFPID(pcbnew.LIB_ID(lib, "SW_Choc_Hotswap"))
+        add_pad(fp, "", 0, 0, 3.43, 3.43, npth=True)
+        for sx in (-1, 1):
+            add_pad(fp, "", sx * 5.5, 0, 1.7, 1.7, npth=True)
+        add_pad(fp, "", 0, 5.95, 3.0, 3.0, npth=True)
+        add_pad(fp, "", -5.0, 3.75, 3.0, 3.0, npth=True)
+        _smd(fp, "1", 3.275, 5.95, (2.6, 2.6), pcbnew.B_Cu)
+        _smd(fp, "2", -8.275, 3.75, (2.6, 2.6), pcbnew.B_Cu)
+        half = 7
+    for lay in (pcbnew.F_SilkS,):
+        for sx in (-1, 1):
+            add_line(fp, lay, [(sx * half, -half), (sx * 5.5, -half)])
+            add_line(fp, lay, [(sx * half, half), (sx * 5.5, half)])
     return fp
 
 
@@ -198,6 +242,76 @@ def fp_trrs(board, lib):
     return fp
 
 
+def fp_mj4pp9(board, lib):
+    """MJ-4PP-9 TRRS 잭, 양면 (Sofle MJ-4PP-9 와 같은 배치를 가운데 기준으로): 앞·뒷면 장착 핀이 x 거울이고
+    같은 번호끼리 같은 넷. 패드는 1.5×2.2 (원본 1.7×2.5 는 4번·1번 사이가 0.05 mm 라 간격 규칙 위반). 잭 입구는 +y."""
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetFPID(pcbnew.LIB_ID(lib, "TRRS_MJ-4PP-9_Reversible"))
+    for sx in (-1, 1):
+        for y in (1.5, 8.5):
+            add_pad(fp, "", sx * 0.875, y, 1.2, 1.2, npth=True)
+    for num, x, y in (("1", 2.975, 10.3), ("2", 2.975, 6.3), ("3", 2.975, 3.3), ("4", 1.225, 11.8)):
+        for sx in (-1, 1):
+            p = add_pad(fp, num, sx * x, y, (1.5, 2.2), 1.0)
+            p.SetShape(pcbnew.PAD_SHAPE_OVAL)
+    for lay in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+        add_line(fp, lay, rect_pts(-4.4, -0.8, 4.4, 13.4))
+    return fp
+
+
+def fp_ec11_small(board, lib):
+    """EC11E 작은 고정 패드판 (Lotus58 의 Encoder_Alps_EC11E_Small): KiCad EC11E 와 같은 핀 자리, 고정 패드(MP)만
+    2.6×1.4 / 슬롯 2.2×1.0 으로 작고 안쪽 (7.5, -2.8)·(7.5, 7.8). MCU 바로 위에 엔코더를 겹쳐 올릴 때."""
+    fp = fp_load("Rotary_Encoder", "RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm", board)
+    fp.SetFPID(pcbnew.LIB_ID(lib, "RotaryEncoder_EC11E_Small"))
+    for p, y in zip([p for p in fp.Pads() if p.GetNumber() == "MP"], (-2.8, 7.8)):
+        p.SetFPRelativePosition(pcbnew.VECTOR2I(MM(7.5), MM(y)))
+        p.SetSize(pcbnew.VECTOR2I(MM(2.6), MM(1.4)))
+        p.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+        p.SetDrillSize(pcbnew.VECTOR2I(MM(2.2), MM(1.0)))
+    return fp
+
+
+def fp_battery_pads(board, lib, pitch):
+    """배터리 선을 바로 납땜하는 패드 2개 (1 = +, 2 = -), 간격 pitch mm. 스루홀이라 어느 면에서나 납땜."""
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetFPID(pcbnew.LIB_ID(lib, f"Battery_Pads_P{pitch:.2f}mm"))
+    add_pad(fp, "1", 0, 0, (1.8, 1.8), 0.9, shape="rect")
+    add_pad(fp, "2", pitch, 0, 1.8, 0.9)
+    for lay in (pcbnew.F_SilkS, pcbnew.B_SilkS):
+        add_line(fp, lay, [(-0.4, -1.6), (0.4, -1.6)])          # + 표시
+        add_line(fp, lay, [(0, -2.0), (0, -1.2)])
+    return fp
+
+
+def fp_hole(board, lib, d):
+    """원본과 같은 지름의 고정용 구멍 (NPTH). KiCad M2/M3 풋프린트보다 둘레 여유가 작아 원본 배치에 그대로 들어간다."""
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetFPID(pcbnew.LIB_ID(lib, f"Hole_NPTH_{d:.2f}mm"))
+    add_pad(fp, "", 0, 0, d, d, npth=True)
+    fp.SetExcludedFromBOM(True)
+    return fp
+
+
+def fp_sk6812mini_e(board, lib):
+    """역실장 SK6812MINI-E (스위치 LED 창 아래, 빛이 기판 구멍으로), 양면: 앞·뒷면 패드가 위아래 거울.
+    패드 배치·구멍은 Lotus58 MX_SK6812MINI-E_REVERSIBLE 과 같음. 번호 = KiCad LED:SK6812MINI 심볼 (1 DOUT, 2 VSS, 3 DIN, 4 VDD)."""
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetFPID(pcbnew.LIB_ID(lib, "LED_SK6812MINI-E_Reversible"))
+    for num, x, yf in (("1", -2.64, -0.75), ("4", -2.64, 0.75), ("2", 2.64, -0.75), ("3", 2.64, 0.75)):
+        for layer, y in ((pcbnew.F_Cu, yf), (pcbnew.B_Cu, -yf)):     # 뒷면은 위아래가 바뀐 자리
+            p = add_pad(fp, num, x, y, (1.52, 0.82), shape="rect")
+            lset = pcbnew.LSET()
+            for l in ((pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste) if layer == pcbnew.F_Cu
+                      else (pcbnew.B_Cu, pcbnew.B_Mask, pcbnew.B_Paste)):
+                lset.AddLayer(l)
+            p.SetLayerSet(lset)
+    hole = [(-1.75, -0.92), (-1.05, -1.57), (1.05, -1.57), (1.75, -0.92), (1.75, 0.92), (1.05, 1.57), (-1.05, 1.57),
+            (-1.75, 0.92), (-1.75, -0.92)]
+    add_line(fp, pcbnew.Edge_Cuts, hole, 0.1)                       # LED 몸통이 들어가는 구멍
+    return fp
+
+
 def fp_slide_switch(board, lib):
     """SPDT 미니 슬라이드(SS12D00G3 등). 핀 간격 2.54 / 3.0 mm 두 종류라 양 끝 핀은 장공으로 둘 다 받는다."""
     fp = pcbnew.FOOTPRINT(board)
@@ -236,12 +350,19 @@ def make_fp(q, board, m):
         return fp_load(q["fp"][1], q["fp"][2], board)
     return {"mx_hotswap_reversible": lambda: fp_mx_hotswap_reversible(board, lib),
             "choc_hotswap_reversible": lambda: fp_choc_hotswap_reversible(board, lib),
+            "mx_hotswap": lambda: fp_hotswap_single(board, lib, "mx"),
+            "choc_hotswap": lambda: fp_hotswap_single(board, lib, "choc"),
             "mx_solder_reversible": lambda: fp_switch_solder_reversible(board, lib, "mx"),
             "choc_solder_reversible": lambda: fp_switch_solder_reversible(board, lib, "choc"),
             "trrs": lambda: fp_trrs(board, lib),
+            "mj4pp9": lambda: fp_mj4pp9(board, lib),
+            "battery_pads": lambda: fp_battery_pads(board, lib, q.get("pitch", 2.54)),
+            "hole": lambda: fp_hole(board, lib, q.get("hole_d", 2.2)),
+            "sk6812mini_e": lambda: fp_sk6812mini_e(board, lib),
             "mcu": lambda: fp_mcu(board, lib, m["mcu"], m["fpads"]),
             "slide_spdt": lambda: fp_slide_switch(board, lib),
-            "jumper": lambda: fp_jumper(board, lib)}[q["fp"][1]]()
+            "jumper": lambda: fp_jumper(board, lib),
+            "ec11_small": lambda: fp_ec11_small(board, lib)}[q["fp"][1]]()
 
 
 # ---------------------------------------------------------------- 보드
@@ -274,8 +395,72 @@ def outline_of(m):
     out.Inflate(MM(grow), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.02))
     out.Inflate(MM(-shrink), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.02))
     out.Simplify()
-    assert out.OutlineCount() == 1, "외곽이 여러 조각: outline_boxes 로 이어 주세요"
+    if out.OutlineCount() != 1:
+        raise ValueError(f"키 외곽이 {out.OutlineCount()}조각으로 떨어짐 — board.outline_boxes 로 이어 주세요")
     return out
+
+
+def nudge_diodes(board, outline, clr=0.2):
+    """다이오드 패드가 다른 넷 패드·구멍에 붙으면 조금씩(0.4~2 mm, 8 방향) 옮겨 처음으로 비는 자리에 둔다.
+    가져온 보드에서 원본 소켓보다 우리 소켓 패드가 커서 생기는 단락을 없앤다. 반환: 옮긴 다이오드 수."""
+    inner = pcbnew.SHAPE_POLY_SET(outline)
+    inner.Inflate(MM(-0.3), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.02))
+    others = {}
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            for L in (pcbnew.F_Cu, pcbnew.B_Cu):
+                if p.IsOnLayer(L) or p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                    others.setdefault(L, []).append((f, p))
+
+    def court(f):
+        f.BuildCourtyardCaches()
+        return [(L, f.GetCourtyard(L)) for L in (pcbnew.F_CrtYd, pcbnew.B_CrtYd) if f.GetCourtyard(L).OutlineCount()]
+
+    def bad(fp, strict=True):
+        if strict and fp.GetReference().startswith("J"):     # MCU 점퍼는 다른 부품 마당(courtyard)과도 안 겹치게 (원본 전원 스위치 자리 등)
+            mine = court(fp)
+            for f2 in board.GetFootprints():
+                if f2 is fp or re.match(r"^(J[LRP]\w*[FB]|U\d+)$", f2.GetReference()) or                         not f2.GetBoundingBox().Intersects(fp.GetBoundingBox()):     # 점퍼끼리·MCU 와는 원래 붙어 있음
+                    continue
+                for L, c2 in court(f2):
+                    for L1, c1 in mine:
+                        if L1 == L and c1.Collide(c2.Outline(0), 0):
+                            return True
+        for p in fp.Pads():
+            if not inner.Contains(p.GetPosition()):
+                return True
+            for L in (pcbnew.F_Cu, pcbnew.B_Cu):
+                if not p.IsOnLayer(L):
+                    continue
+                sh = p.GetEffectiveShape(L)
+                bb = p.GetBoundingBox()
+                bb.Inflate(MM(clr))
+                for f2, q in others.get(L, []):
+                    if f2 is fp or (q.GetNetname() and q.GetNetname() == p.GetNetname()) or not q.GetBoundingBox().Intersects(bb):
+                        continue
+                    if sh.Collide(q.GetEffectiveShape(L), MM(clr)):
+                        return True
+        return False
+
+    moved = 0
+    for fp in board.GetFootprints():
+        if not re.match(r"^(D\d+|DE\d+|J[LRP]\w*[FB])$", fp.GetReference()) or not bad(fp):     # 다이오드·MCU 점퍼
+            continue
+        home = fp.GetPosition()
+        rs = (0.4, 0.8, 1.2, 1.6, 2.0) + ((2.5, 3.0, 3.5) if fp.GetReference().startswith("J") else ())
+        spots = [home + pcbnew.VECTOR2I(MM(r * math.cos(math.radians(a))), MM(r * math.sin(math.radians(a))))
+                 for r in rs for a in range(0, 360, 45)]
+        for strict in (True, False):      # 마당까지 비는 자리 → 없으면 패드만 비는 자리 (단락이 먼저)
+            if not strict and not bad(fp.SetPosition(home) or fp, False):
+                break
+            hit = next((q for q in spots if not bad(fp.SetPosition(q) or fp, strict)), None)
+            if hit is not None:
+                fp.SetPosition(hit)
+                moved += 1
+                break
+        else:
+            fp.SetPosition(home)
+    return moved
 
 
 def silk_cleanup(board, outline, edge=0.3, clr=0.15):
@@ -284,6 +469,12 @@ def silk_cleanup(board, outline, edge=0.3, clr=0.15):
     반환: (정리한 개수, 선을 지운 풋프린트 참조번호 집합 — 라이브러리와 달라지므로 따로 저장해야 함)."""
     inner = pcbnew.SHAPE_POLY_SET(outline)
     inner.Inflate(MM(-edge), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.02))
+    holes = []                # 안쪽 구멍(LED 창 등) 테두리 상자 + 여유 — 글자 상자가 걸치면 정리
+    for i in range(outline.OutlineCount()):
+        for j in range(outline.HoleCount(i)):
+            hb = outline.Hole(i, j).BBox()
+            hb.Inflate(MM(edge))
+            holes.append(hb)
     copper = {pcbnew.F_SilkS: pcbnew.F_Cu, pcbnew.B_SilkS: pcbnew.B_Cu}
     pads = {L: [(f, p, p.GetEffectiveShape(c), p.GetBoundingBox()) for f in board.GetFootprints() for p in f.Pads()
                 if p.IsOnLayer(c) or p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH] for L, c in copper.items()}
@@ -292,6 +483,8 @@ def silk_cleanup(board, outline, edge=0.3, clr=0.15):
         for g in f.GraphicalItems():
             if g.GetLayer() in copper and g.Type() == pcbnew.PCB_SHAPE_T:
                 items.append((f, g, "shape"))
+            elif g.GetLayer() in copper and g.Type() == pcbnew.PCB_TEXT_T:      # 풋프린트 안 글자 (다이오드 "K" 등)
+                items.append((f, g, "ftext"))
         if f.Reference().IsVisible() and f.Reference().GetLayer() in copper:
             items.append((f, f.Reference(), "text"))
     for t in board.GetDrawings():
@@ -304,7 +497,7 @@ def silk_cleanup(board, outline, edge=0.3, clr=0.15):
         bb = g.GetBoundingBox()
         corners = [pcbnew.VECTOR2I(x, y) for x in (bb.GetLeft(), bb.GetRight()) for y in (bb.GetTop(), bb.GetBottom())]
         pts = [g.GetStart(), g.GetEnd()] if kind == "shape" and g.GetShape() == pcbnew.SHAPE_T_SEGMENT else corners
-        bad = not all(inner.Contains(q) for q in pts)
+        bad = not all(inner.Contains(q) for q in pts) or any(hb.Intersects(bb) for hb in holes)
         if not bad:
             for pf, pd, ps, pb in pads[L]:
                 if pf is not f and pb.Intersects(bb) and sh.Collide(ps, MM(clr)):
@@ -321,7 +514,7 @@ def silk_cleanup(board, outline, edge=0.3, clr=0.15):
         removed += 1
         if kind == "text":
             g.SetVisible(False)
-        elif kind == "shape":
+        elif kind in ("shape", "ftext"):
             f.Remove(g)
             changed.add(f.GetReference())
         else:
@@ -384,8 +577,8 @@ def write(m, out_dir, sym_pins):
             fp.SetExcludedFromBOM(True)
         for p in fp.Pads():
             num = p.GetNumber()
-            if not num:
-                continue
+            if not num or (num not in q["nets"] and num not in sym_pins[ref]):
+                continue          # 심볼에 없는 고정용 패드 (MSK12C02 의 SH 등): 넷 없음
             n = q["nets"].get(num)
             if n is None:
                 pin = sym_pins[ref][num].replace("/", "{slash}")
@@ -395,6 +588,28 @@ def write(m, out_dir, sym_pins):
         fpids[ref] = (f"{fpid.GetLibNickname().wx_str()}:{fpid.GetLibItemName().wx_str()}", not fp.IsExcludedFromBOM())
 
     outline = outline_of(m)
+    if not m["board"].get("outline"):      # 자동 외곽: 회전한 키 모서리 밖으로 나간 패드도 덮도록 패드 + 0.8 mm 를 더한다
+        extra = pcbnew.SHAPE_POLY_SET()
+        for fp in board.GetFootprints():
+            for p in fp.Pads():
+                if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH and fp.GetReference().startswith("H"):
+                    continue
+                p.TransformShapeToPolygon(extra, pcbnew.F_Cu if p.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu, MM(0.8), MM(0.02),
+                                          pcbnew.ERROR_OUTSIDE)
+        merged = pcbnew.SHAPE_POLY_SET(outline)
+        merged.BooleanAdd(extra)
+        merged.Simplify()
+        # 바깥 윤곽만 (합칠 때 생기는 안쪽 구멍은 버린다 — Edge.Cuts 자기 교차 방지). 떨어진 패드 섬은 버리고 알린다
+        anchor = outline.Outline(0).CPoint(0)
+        main = [i for i in range(merged.OutlineCount()) if merged.Outline(i).PointInside(anchor) or
+                merged.Outline(i).PointOnEdge(anchor)]
+        i0 = main[0] if main else max(range(merged.OutlineCount()), key=lambda i: merged.Outline(i).Area())
+        if merged.OutlineCount() > 1:
+            far = sorted({fp.GetReference() for fp in board.GetFootprints() for p in fp.Pads()
+                          if not merged.Outline(i0).PointInside(p.GetPosition())})
+            print(f"경고: 키 외곽에서 떨어진 패드 — 기판 밖에 남음: {', '.join(far[:8])} (board.outline_boxes 로 덮어 주세요)")
+        outline = pcbnew.SHAPE_POLY_SET()
+        outline.AddOutline(merged.Outline(i0))
     bb = outline.BBox()
     bw, bh = pcbnew.ToMM(bb.GetWidth()), pcbnew.ToMM(bb.GetHeight())
     edge = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_POLY)
@@ -410,7 +625,8 @@ def write(m, out_dir, sym_pins):
         for s in sides:
             lay = pcbnew.F_SilkS if s == "F" else pcbnew.B_SilkS
             txt = pcbnew.PCB_TEXT(board)
-            txt.SetText(t["text"].format(name=name, version=m["version"], side="LEFT" if s == "F" else "RIGHT"))
+            txt.SetText(t["text"].replace("{name}", name).replace("{version}", m["version"])     # { 가 든 글자도 안전
+                        .replace("{side}", "LEFT" if s == "F" else "RIGHT"))
             txt.SetLayer(lay)
             size = t.get("size", 1.0)
             txt.SetTextSize(pcbnew.VECTOR2I(MM(size), MM(size)))
@@ -420,7 +636,10 @@ def write(m, out_dir, sym_pins):
                 txt.SetMirrored(True)
             board.Add(txt)
 
-    m["silk_removed"], changed = silk_cleanup(board, outline)
+    m["diodes_nudged"] = nudge_diodes(board, outline)
+    full = pcbnew.SHAPE_POLY_SET()        # 안쪽 구멍(LED 창 등)까지 포함한 기판 모양으로 실크 정리
+    board.GetBoardPolygonOutlines(full, True)
+    m["silk_removed"], changed = silk_cleanup(board, full if full.OutlineCount() else outline)
     variants = []          # 실크를 깎은 풋프린트 → 프로젝트 라이브러리에 '<이름>_<참조>' 로 (라이브러리 불일치 방지)
     for fp in board.GetFootprints():
         ref = fp.GetReference()
@@ -441,10 +660,13 @@ def write(m, out_dir, sym_pins):
     lib.mkdir(exist_ok=True)
     io = pcbnew.PCB_IO_MGR.FindPlugin(pcbnew.PCB_IO_MGR.KICAD_SEXP)
     done = set()
-    for q in m["parts"]:
-        if q["fp"][0] == "custom" and q["fp"][1] not in done:
-            done.add(q["fp"][1])
-            io.FootprintSave(str(lib), make_fp(q, board, m))
+    for q in m["parts"]:          # 같은 종류라도 크기 다른 변형(구멍 지름·패드 간격)은 이름이 달라 따로 저장
+        if q["fp"][0] == "custom":
+            fp = make_fp(q, board, m)
+            nm = fp.GetFPID().GetLibItemName().wx_str()
+            if nm not in done:
+                done.add(nm)
+                io.FootprintSave(str(lib), fp)
     for v in variants:
         io.FootprintSave(str(lib), v)
     (out_dir / "fp-lib-table").write_text(

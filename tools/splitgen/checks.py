@@ -57,11 +57,10 @@ def electrical(m, pcb_path):
             errors.append(f"{side} B+: {funcs('B+')}")
         if "SW_RST" in fps and (set(funcs("RST")) != {p["rst"]} or find(pad_net("SW_RST", "1")[0]) != find("RST")):
             errors.append(f"{side} RST: {funcs('RST')}")
-        if "J1" in fps:
-            if set(funcs("VCC")) != {p["vcc"]} or find(pad_net("J1", "S")[0]) != find("VCC"):
-                errors.append(f"{side} TRRS VCC: {funcs('VCC')}")
-            if find(pad_net("J1", "T")[0]) != find("DATA") or find(pad_net("J1", "R2")[0]) != find("GND"):
-                errors.append(f"{side} TRRS 핀 넷")
+        if "J1" in fps:           # 잭 종류와 상관없이 VCC·DATA·GND 핀이 하나씩 있어야
+            jn = {find(q.GetNetname()) for q in fps["J1"].Pads() if q.GetNetname()}
+            if set(funcs("VCC")) != {p["vcc"]} or not {find("VCC"), find("DATA"), find("GND")} <= jn:
+                errors.append(f"{side} TRRS: VCC {funcs('VCC')}, 잭 넷 {sorted(jn)}")
         for g, fl in groups.items():
             if g.startswith("J_") and len(fl) == 1:     # 납땜 안 한 점퍼 쪽: 핀 하나뿐인 떠 있는 넷
                 continue
@@ -81,6 +80,8 @@ def electrical(m, pcb_path):
     for k, key in enumerate(m["keys"]):
         ref = f"SW{k + 1}"
         want = ({"1": "GND", "2": f"K{k}"} if m["mode"] == "direct" else {"1": f"COL{key['col']}", "2": f"/K{k}"})
+        if key.get("swap"):
+            want = {"1": want["2"], "2": want["1"]}
         for num, nn in want.items():
             if set(pad_net(ref, num)) != {nn}:
                 errors.append(f"{ref} 패드 {num}: {pad_net(ref, num)} ≠ {nn}")

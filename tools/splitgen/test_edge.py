@@ -1,0 +1,132 @@
+"""엣지 케이스 시험: 흔치 않은 설정에서 죽거나 잘못 만들지 않는지. 각 경우 = (이름, 설정 dict, 기대)
+기대 = "PASS" (생성·전기 검사·ERC·DRC·패리티 통과) 또는 오류 메시지에 들어 있어야 할 글자 (친절한 거부).
+
+실행: "C:/Program Files/KiCad/10.0/bin/python.exe" test_edge.py [이름 ...]
+"""
+import tomlw
+import copy
+import shutil
+import subprocess
+import zlib
+import sys
+import tomllib
+from pathlib import Path
+
+HERE = Path(__file__).parent
+PY = sys.executable
+OUT = HERE / "examples" / "build" / "edge"
+sys.path.insert(0, str(HERE))
+BASE = tomllib.loads((HERE / "examples" / "split36_matrix.toml").read_text(encoding="utf-8"))
+
+
+tv = tomlw.value
+
+
+def to_toml(cfg):
+    out = [f"{k} = {tv(v)}" for k, v in cfg.items() if not isinstance(v, (dict, list)) or (isinstance(v, list) and v and not isinstance(v[0], dict))]
+    for k, v in cfg.items():
+        if isinstance(v, dict):
+            out += ["", f"[{k}]"] + [f"{kk} = {tv(vv)}" for kk, vv in v.items()]
+    for k, v in cfg.items():
+        if isinstance(v, list) and v and isinstance(v[0], dict):
+            for it in v:
+                out += ["", f"[[{k}]]"] + [f"{kk} = {tv(vv)}" for kk, vv in it.items()]
+    return "\n".join(out) + "\n"
+
+
+def base(**over):
+    c = copy.deepcopy(BASE)
+    c.pop("silk", None)
+    for path, v in over.items():
+        d = c
+        ks = path.split("__")
+        for k in ks[:-1]:
+            d = d.setdefault(k, {})
+        if v is None:
+            d.pop(ks[-1], None)
+        else:
+            d[ks[-1]] = v
+    return c
+
+
+WIDE = [[-10.5, 54.0, 40.0, 73.5], [-60.0, 0.0, -9.0, 120.0], [85.0, 0.0, 125.0, 60.0]]
+CASES = [
+    ("기본_split36", base(), "PASS"),
+    ("엔코더2_직결_GPIO부족", base(wiring__mode="direct", layout__rows=2,
+                                   parts__encoder=[{"at": [102.0, 12.0]}, {"at": [102.0, 40.0]}],
+                                   board__outline_boxes=WIDE), "GPIO 부족"),
+    ("엔코더2_직결_리버서블", base(wiring__mode="direct", layout__rows=1,
+                                   parts__encoder=[{"at": [102.0, 12.0]}, {"at": [102.0, 40.0]}],
+                                   board__outline_boxes=WIDE), "PASS"),
+    ("OLED_TRRS_ProMicro_리버서블_거부", base(mcu__preset="pro_micro", parts__battery=None, parts__power=None,
+                                         parts__trrs={"at": [-35.0, 60.0]}, parts__oled={"at": [-45.0, 90.0]},
+                                         board__outline_boxes=WIDE), "리버서블 보드에서 OLED"),
+    ("OLED_ProMicro_단면", base(mcu__preset="pro_micro", parts__battery=None, parts__power=None, board__reversible=False,
+                               parts__trrs={"at": [-35.0, 60.0]}, parts__oled={"at": [-45.0, 90.0]},
+                               board__outline_boxes=WIDE), "PASS"),
+    ("Choc_XIAO_배터리패드_MSK", base(mcu__preset="xiao_ble", layout__unit=[18.0, 17.0], switch__footprint="choc_hotswap_reversible",
+                                      wiring__diode_offset=None, board__holes=[],
+                                      parts__battery={"at": [33.0, 66.0], "footprint": "pads", "pitch": 5.0},
+                                      parts__power={"at": [28.0, 71.0], "footprint": "msk12c02"}), "PASS"),
+    ("단면_SOD123_뒷면다이오드", base(board__reversible=False, switch__footprint="mx_hotswap",
+                                     wiring__diode_footprint="sod123"), "PASS"),
+    ("45도_엄지", base(layout__thumbs=[{"x": 49.0, "y": 62.5, "rot": 45.0, "matrix": [3, 2]},
+                                      {"x": 70.0, "y": 70.0, "rot": -45.0, "matrix": [3, 3]}]), "PASS"),
+    ("지름_구멍", base(board__holes=[[9.525, 12.0, 3.2], [8.9, 38.0, 2.2], [47.625, 12.0]]), "PASS"),
+    ("부품_없음_무선", base(parts__reset=None, parts__battery=None, parts__power=None), "PASS"),
+    ("전원만_배터리없음", base(parts__battery=None), "battery 와 함께"),
+    ("유선MCU에_배터리", base(mcu__preset="pico"), "bat"),
+    ("GPIO_부족_직결", base(wiring__mode="direct", mcu__preset="xiao_ble", parts__battery=None, parts__power=None), "GPIO 부족"),
+    ("없는_프리셋", base(mcu__preset="esp32"), "알 수 없는 MCU 프리셋"),
+    ("Pico_유니바디_단면", base(mcu__preset="pico", board__reversible=False, parts__battery=None, parts__power=None,
+                               parts__trrs={"at": [-35.0, 70.0]}, mcu__at=[-35.0, 30.0], board__outline_boxes=WIDE), "PASS"),
+    ("RGB_리버서블_nicenano", base(rgb={"per_key": True}, wiring__diode_offset=None, board__holes=[]), "PASS"),
+    ("RGB_ProMicro_단면_TRRS", base(rgb={"per_key": True}, wiring__diode_offset=None, board__holes=[], mcu__preset="pro_micro",
+                                    board__reversible=False, parts__battery=None, parts__power=None,
+                                    parts__trrs={"at": [-35.0, 60.0]}, board__outline_boxes=WIDE), "PASS"),
+    ("RGB_Choc", base(rgb={"per_key": True}, wiring__diode_offset=None, board__holes=[], layout__unit=[18.0, 17.0],
+                      switch__footprint="choc_hotswap_reversible"), "PASS"),
+    ("RP2040Zero_엔코더_매트릭스", base(mcu__preset="rp2040_zero", parts__battery=None, parts__power=None, parts__reset=None,
+                                        parts__encoder={"at": [102.0, 30.0]}, board__outline_boxes=WIDE), "PASS"),
+]
+
+
+def main():
+    want = sys.argv[1:]
+    OUT.mkdir(parents=True, exist_ok=True)
+    bad = 0
+    for name, cfg, expect in CASES:
+        if want and name not in want:
+            continue
+        cfg["name"] = "e_" + str(zlib.crc32(name.encode()) % 10 ** 6)     # 실행마다 같은 이름 (hash() 는 매번 바뀜)
+        shutil.rmtree(OUT / name, ignore_errors=True)                       # 지난 실행 결과가 섞이지 않게
+        f = OUT / f"{name}.toml"
+        f.write_text(to_toml(cfg), encoding="utf-8")
+        r = subprocess.run([PY, str(HERE / "splitgen.py"), str(f), "-o", str(OUT / name)], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        out = [l for l in (r.stdout + r.stderr).splitlines() if "image handler" not in l]
+        if expect == "PASS":
+            ok = r.returncode == 0
+            got = "PASS" if ok else ("FAIL " + "; ".join(l.strip() for l in out if l.strip().startswith(("DRC", "ERC", "패리티",
+                                                                                                         "left", "right")) and not l.startswith(("left:", "right:")))[:200]
+                                     or out[-1])
+        else:
+            ok = r.returncode != 0 and any(expect in l for l in out)
+            got = next((l.strip() for l in out[::-1] if "Error" in l or "부족" in l or "없음" in l), out[-1] if out else "?")
+        if ok and expect == "PASS":       # 펌웨어 행렬 변환: RC 중복 없음, 개수 = columns × rows 안
+            import re as _re
+            for dt in (OUT / name / "zmk-config").rglob("*.dtsi"):
+                t = dt.read_text(encoding="utf-8")
+                rcs = _re.findall(r"RC\((\d+),(\d+)\)", t)
+                cols = int(_re.search(r"columns = <(\d+)>", t).group(1))
+                rows_ = int(_re.search(r"rows = <(\d+)>", t).group(1))
+                if len(set(rcs)) != len(rcs) or any(int(c) >= cols or int(r) >= rows_ for r, c in rcs):
+                    ok, got = False, f"ZMK 행렬 변환 오류: RC {len(rcs)}개 중 중복 {len(rcs) - len(set(rcs))}, 범위 밖 있음"
+        bad += not ok
+        print(f"{'OK ' if ok else 'NG '} {name:30s} 기대 {expect:16s} → {got[:150]}", flush=True)
+    print(f"\n{'모두 기대대로' if not bad else f'기대와 다름 {bad}개'}")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -47,7 +47,7 @@ def export(out, name, gerber, render):
     import zipfile
     pcb = str(out / f"{name}.kicad_pcb")
     if gerber:
-        g = out / "gerber"
+        g = out / f"gerber_{name}"
         shutil.rmtree(g, ignore_errors=True)
         g.mkdir()
         subprocess.run([checks.KCLI, "pcb", "export", "gerbers", "--layers",
@@ -75,6 +75,8 @@ def main():
     ap.add_argument("--route", action="store_true", help="자동 배선")
     ap.add_argument("--gerber", action="store_true", help="JLCPCB 용 거버+드릴 zip")
     ap.add_argument("--render", action="store_true", help="위·아래 렌더 PNG")
+    ap.add_argument("--plate", action="store_true", help="스위치 플레이트 (kicad_pcb + DXF, --gerber 면 판 거버도)")
+    ap.add_argument("--bom", action="store_true", help="JLCPCB 조립용 BOM·CPL CSV (SMD 부품)")
     a = ap.parse_args()
     cfg_path = Path(a.config).resolve()
     cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))
@@ -89,7 +91,10 @@ def main():
     (out / "pinmap.json").write_text(json.dumps(pinmap(m, size, poly), indent=1, ensure_ascii=False), encoding="utf-8")
     (out / f"{m['name']}.kicad_dru").write_text(
         '(version 1)\n# 키보드 전류(수 mA)에는 GND 면 열 방출 스포크 1개로 충분 (좁은 곳 패드)\n'
-        '(rule "thermal spokes"\n  (constraint min_resolved_spokes 1))\n', encoding="utf-8")
+        '(rule "thermal spokes"\n  (constraint min_resolved_spokes 1))\n'
+        + ('# 역실장 LED: 패드가 LED 창 가장자리에서 0.13 mm (Lotus58 등 실제 보드와 같은 풋프린트)\n'
+           '(rule "led cutout"\n  (condition "A.memberOfFootprint(\'LED*\')")\n  (constraint edge_clearance (min 0.1mm)))\n'
+           if any(q["kind"] == "led" for q in m["parts"]) else ""), encoding="utf-8")
     shutil.copytree(HERE / "resources" / "3d", out / "3d", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("*.py"))
 
@@ -120,6 +125,19 @@ def main():
     for side in ("left", "right") if m["reversible"] else ("left",):
         print(f"{side}: " + ", ".join(f"{n}={f[side]}" for n, f in m["signals"].items()))
     export(out, m["name"], a.gerber, a.render)
+    if a.bom:
+        import bom
+        ng, nr = bom.write(out / f"{m['name']}.kicad_pcb", out, m["name"])
+        print(f"조립: {m['name']}_bom.csv ({ng} 종류), {m['name']}_cpl.csv ({nr} 개) — LCSC 번호는 직접 채우기")
+    if a.plate:
+        import subprocess
+        import plate
+        path, size, nc, nh = plate.write(m, out)
+        subprocess.run([checks.KCLI, "pcb", "export", "dxf", "--layers", "Edge.Cuts", "--output-units", "mm", "--mode-single", "-o",
+                        str(out / f"{m['name']}_plate.dxf"), str(path)], capture_output=True)
+        print(f"플레이트: {path.name} ({size[0]:.1f} x {size[1]:.1f} mm, 컷아웃 {nc}, 구멍 {nh}), {m['name']}_plate.dxf")
+        if a.gerber:
+            export(out, f"{m['name']}_plate", True, False)
     print("PASS" if not errors else "FAIL\n  " + "\n  ".join(errors))
     sys.exit(1 if errors else 0)
 

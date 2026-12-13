@@ -8,6 +8,7 @@
 
 실행: python kle.py layout.json -o board.toml [--name 이름] [--mcu supermini_nrf52840] [--unit 19.05] [--all]
 """
+import tomlw
 import argparse
 import json
 import math
@@ -88,18 +89,58 @@ def matrix_of(keys):
     return [(o[0], o[1]) for o in out]
 
 
-def toml_value(v):
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    if isinstance(v, str):
-        return f'"{v}"'
-    if isinstance(v, float):
-        return f"{round(v, 3)}"
-    if isinstance(v, (list, tuple)):
-        return "[" + ", ".join(toml_value(x) for x in v) + "]"
-    if isinstance(v, dict):
-        return "{ " + ", ".join(f"{k} = {toml_value(x)}" for k, x in v.items()) + " }"
-    return repr(v)
+def corners(cx, cy, w, h, deg):
+    """회전 사각형 꼭짓점 (KiCad 방향: 화면 반시계 +)."""
+    a = math.radians(deg)
+    c, s_ = math.cos(a), math.sin(a)
+    return [(cx + x * c + y * s_, cy - x * s_ + y * c) for x, y in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
+
+
+def overlap(p, q):
+    """두 볼록 다각형이 겹치는지 (분리축 정리)."""
+    for poly in (p, q):
+        for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+            nx, ny = y2 - y1, x1 - x2
+            a = [nx * x + ny * y for x, y in p]
+            b = [nx * x + ny * y for x, y in q]
+            if max(a) < min(b) or max(b) < min(a):
+                return False
+    return True
+
+
+def place_mcu(keys, unit, preset, gap=1.5):
+    """MCU 자리 자동: 1 mm 격자·0/90° 후보 중 키 사각형과 겹치지 않는 곳에서 보드 테두리 상자가 가장 덜 커지는 곳
+    (같으면 키 무리 안쪽 가장자리, 즉 엄지·검지 쪽에 가까운 곳). 반환 (x, y, 각도, 외곽 추가 상자)."""
+    try:
+        from mcu import PRESETS
+        x0, y0, x1, y1 = PRESETS[preset]["silk"]
+        w, h = x1 - x0, y1 - y0
+    except (ImportError, KeyError):
+        w, h = 18.0, 33.0
+    sq = [corners(k["x"], k["y"], unit, unit, k["rot"]) for k in keys]
+    pts = [p for c in sq for p in c]
+    bx0, by0 = min(p[0] for p in pts), min(p[1] for p in pts)
+    bx1, by1 = max(p[0] for p in pts), max(p[1] for p in pts)
+    inner_x = max(k["x"] for k in keys)          # 왼손 기준 안쪽(검지) = x 큰 쪽
+    best = None
+    for rot in (0, 90):
+        ww, hh = (w, h) if rot == 0 else (h, w)
+        for ix in range(int(bx0 - ww), int(bx1 + ww) + 1):
+            for iy in range(int(by0 - hh), int(by1 + hh) + 1):
+                r = corners(ix, iy, ww + 2 * gap, hh + 2 * gap, 0)
+                if any(overlap(r, s_) for s_ in sq):
+                    continue
+                nx0, ny0 = min(bx0, ix - ww / 2), min(by0, iy - hh / 2)
+                nx1, ny1 = max(bx1, ix + ww / 2), max(by1, iy + hh / 2)
+                grow = (nx1 - nx0) * (ny1 - ny0) - (bx1 - bx0) * (by1 - by0)
+                score = (round(grow / 50), abs(ix - inner_x) + abs(iy - (by0 + by1) / 2) * 0.5)
+                if best is None or score < best[0]:
+                    best = (score, ix, iy, rot, ww, hh)
+    _, ix, iy, rot, ww, hh = best
+    return float(ix), float(iy), float(rot), (ix - ww / 2 - 2, iy - hh / 2 - 2, ix + ww / 2 + 2, iy + hh / 2 + 2)
+
+
+toml_value = tomlw.value
 
 
 def convert(data, name, mcu, unit, use_all, max_direct):
@@ -120,13 +161,13 @@ def convert(data, name, mcu, unit, use_all, max_direct):
         if mode == "matrix":
             e.update(row=row, col=col)
         out_keys.append(e)
-    xmax = max(e["x"] for e in out_keys)
-    mx, my = xmax + unit / 2 + 14, 20.0
-    lines = [f"# KLE 에서 kle.py 로 변환. MCU·부품 위치는 임시 — 옮겨 쓰세요.", f'name = "{name}"', 'version = "kle"', ""]
+    mx, my, mrot, box = place_mcu(out_keys, unit, mcu)
+    lines = [f"# KLE 에서 kle.py 로 변환. MCU 는 키와 겹치지 않는 자리 중 보드가 가장 덜 커지는 곳 (자동)", f'name = "{name}"',
+             'version = "kle"', ""]
     lines += [f"# {n}" for n in notes] + ([""] if notes else [])
     lines += ["[layout]", f"unit = {unit}", "keys = ["] + [f"  {toml_value(e)}," for e in out_keys] + ["]", ""]
-    lines += ["[wiring]", f'mode = "{mode}"', "", "[mcu]", f'preset = "{mcu}"', f"at = [{mx:.2f}, {my:.2f}]", "rotation = 0", ""]
-    lines += ["[board]", "reversible = true", f"outline_boxes = [[{xmax:.2f}, -9.5, {mx + 10:.2f}, {my + 20:.2f}]]"]
+    lines += ["[wiring]", f'mode = "{mode}"', "", "[mcu]", f'preset = "{mcu}"', f"at = [{mx:.2f}, {my:.2f}]", f"rotation = {mrot}", ""]
+    lines += ["[board]", "reversible = true", f"outline_boxes = [[{box[0]:.2f}, {box[1]:.2f}, {box[2]:.2f}, {box[3]:.2f}]]"]
     return "\n".join(lines) + "\n", dict(keys=len(out_keys), mode=mode, notes=notes)
 
 

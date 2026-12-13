@@ -113,7 +113,8 @@ def place(m):
     pitch, per = (50.8, 7) if m["mode"] == "matrix" else (25.4, 12)
     for i, q in enumerate(sw):
         x, y = snap(30 + (i % per) * pitch), snap(30 + (i // per) * 15.24)
-        pos[q["ref"]] = (x, y, 0)
+        swapped = str(q["nets"].get("1", "")).startswith("/K")       # 1·2 핀 바꾼 키: 기호를 돌려 다이오드 쪽 핀을 오른쪽에
+        pos[q["ref"]] = (x, y, 180 if swapped else 0)
         pos[q["ref"].replace("SW", "D")] = (x + 13.97, y, 180)   # SW_Push 2번 핀 +5.08, 선 5.08, 180° 회전한 D 의 A 핀 -3.81
     y0 = snap(30 + ((len(sw) - 1) // per + 1) * 15.24 + 25)
     h = (max(sum(q[1] < 0 for q in m["fpads"]), sum(q[1] >= 0 for q in m["fpads"])) - 1) / 2 * G
@@ -125,8 +126,11 @@ def place(m):
         for q in m["parts"]:
             if q["kind"] == kind:
                 pos[q["ref"]] = (snap(240 + i * 40), snap(y0), 0)
+    extra = [q for q in m["parts"] if q["ref"] not in pos and q["kind"] != "hole"]     # 엔코더·OLED·엔코더 다이오드 등
+    for i, q in enumerate(sorted(extra, key=lambda q: sort_key(q["ref"]))):
+        pos[q["ref"]] = (snap(240 + (i % 3) * 40), snap(y0 + 30 + (i // 3) * 25), 0)
     holes = sorted((q for q in m["parts"] if q["kind"] == "hole"), key=lambda q: sort_key(q["ref"]))
-    yb = snap(y0 + 2 * h + 25)
+    yb = snap(y0 + max(2 * h, 30 + ((len(extra) + 2) // 3) * 25) + 25)
     for i, q in enumerate(holes):
         pos[q["ref"]] = (snap(40 + i * 30.48), yb, 0)
     return pos, yb + 25
@@ -135,6 +139,17 @@ def place(m):
 def write(m, out_dir, footprints):
     """footprints: {참조번호: ('lib:이름', BOM 포함)} — PCB 쪽 값 그대로."""
     blocks = symbol_blocks(m)
+    # 전원 입력 핀(power_in, 예: SK6812 VDD/VSS)이 있으면 그 넷에 PWR_FLAG — 모듈 핀은 수동이라 ERC 가 '구동 없음'으로 봄
+    flag_nets = []
+    for q in m["parts"]:
+        b = blocks[f"{q['sym'][0]}:{q['sym'][1]}"]
+        pin_in = set(re.findall(r'\(pin power_in \w+\s*\(at [^)]*\)[\s\S]*?\(number "([^"]+)"', b))
+        for num in pin_in:
+            net = q["nets"].get(num)
+            if net and net not in flag_nets:
+                flag_nets.append(net)
+    if flag_nets:
+        blocks["power:PWR_FLAG"] = lib_block("power", "PWR_FLAG").replace('(symbol "PWR_FLAG"', '(symbol "power:PWR_FLAG"', 1)
     pos, ybottom = place(m)
     paper = "A3" if ybottom < 280 and max(v[0] for v in pos.values()) < 400 else "A2"
     root = uid("root-sheet")
@@ -185,7 +200,8 @@ def write(m, out_dir, footprints):
             if not net:
                 ncs.append(f'\t(no_connect (at {ax:.2f} {ay:.2f}) (uuid "{uid(ref, "nc", num)}"))')
                 continue
-            if m["mode"] == "matrix" and num == "2" and q["kind"] in ("switch", "diode"):
+            if m["mode"] == "matrix" and net.startswith("/K") and (q["kind"] == "switch" or
+                                                                 (q["kind"] == "diode" and q["ref"][1:].isdigit())):
                 if q["kind"] == "switch":     # 스위치 → 다이오드 A 는 선으로 잇고 로컬 라벨 (PCB 넷 이름 "/K0")
                     wires.append(f'\t(wire (pts (xy {ax:.2f} {ay:.2f}) (xy {ax + 5.08:.2f} {ay:.2f})) '
                                  f'(stroke (width 0) (type default)) (uuid "{uid(ref, "wire")}"))')
@@ -198,6 +214,23 @@ def write(m, out_dir, footprints):
 		(effects (font (size 1.27 1.27)) (justify {just}))
 		(uuid "{uid(ref, "label", num)}")
 		(property "Intersheetrefs" "${{INTERSHEET_REFS}}" (at {ax:.2f} {ay:.2f} 0) (hide yes) {EFF})
+	)''')
+    for i, net in enumerate(flag_nets):      # PWR_FLAG + 같은 이름 전역 라벨
+        fx, fy = snap(30 + i * 25.4), snap(ybottom - 20)
+        out.append(f'''	(symbol (lib_id "power:PWR_FLAG") (at {fx:.2f} {fy:.2f} 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no)
+		(uuid "{uid("flag", net)}")
+{prop("Reference", f"#FLG0{i + 1}", fx, fy - 3.81, True)}
+{prop("Value", "PWR_FLAG", fx, fy + 3.81)}
+{prop("Footprint", "", fx, fy, True)}
+{prop("Datasheet", "", fx, fy, True)}
+{prop("Description", "", fx, fy, True)}
+		(pin "1" (uuid "{uid("flag", net, "pin")}"))
+		(instances (project "{name}" (path "/{root}" (reference "#FLG0{i + 1}") (unit 1))))
+	)''')
+        labels.append(f'''	(global_label "{net}" (shape passive) (at {fx:.2f} {fy:.2f} 270) (fields_autoplaced yes)
+		(effects (font (size 1.27 1.27)) (justify right))
+		(uuid "{uid("flag", net, "label")}")
+		(property "Intersheetrefs" "${{INTERSHEET_REFS}}" (at {fx:.2f} {fy:.2f} 0) (hide yes) {EFF})
 	)''')
     out += labels + ncs + wires
     if note:

@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT))
 import pcbnew  # noqa: E402
 
 import kicad_pcb  # noqa: E402
+import tomlw  # noqa: E402
 import model  # noqa: E402
 from mcu import PRESETS  # noqa: E402
 
@@ -40,42 +41,28 @@ KICAD = r"C:/Program Files/KiCad/10.0/bin/kicad.exe"
 
 
 # ---------------------------------------------------------------- TOML 쓰기
-def tv(v):
-    if isinstance(v, bool):
-        return "true" if v else "false"
-    if isinstance(v, int):
-        return str(v)
-    if isinstance(v, float):
-        s = f"{v:.3f}".rstrip("0").rstrip(".")
-        return s if "." in s or "e" in s else s + ".0"
-    if isinstance(v, str):
-        return json.dumps(v, ensure_ascii=False)
-    if isinstance(v, list):
-        return "[" + ", ".join(tv(x) for x in v) + "]"
-    if isinstance(v, dict):
-        return "{ " + ", ".join(f"{k} = {tv(x)}" for k, x in v.items()) + " }"
-    raise TypeError(type(v))
+tv = tomlw.value
 
 
 def to_toml(cfg):
     out = []
     for k, v in cfg.items():
         if not isinstance(v, (dict, list)) or (isinstance(v, list) and not (v and isinstance(v[0], dict))):
-            out.append(f"{k} = {tv(v)}")
+            out.append(f"{tomlw.key(k)} = {tv(v)}")
     for k, v in cfg.items():
         if isinstance(v, dict):
-            out += ["", f"[{k}]"]
+            out += ["", f"[{tomlw.key(k)}]"]
             for kk, vv in v.items():
                 if isinstance(vv, list) and vv and isinstance(vv[0], (dict, list)) and len(vv) > 2:
-                    out.append(f"{kk} = [")
+                    out.append(f"{tomlw.key(kk)} = [")
                     out += [f"  {tv(x)}," for x in vv]
                     out.append("]")
                 else:
-                    out.append(f"{kk} = {tv(vv)}")
+                    out.append(f"{tomlw.key(kk)} = {tv(vv)}")
     for k, v in cfg.items():
         if isinstance(v, list) and v and isinstance(v[0], dict):
             for item in v:
-                out += ["", f"[[{k}]]"] + [f"{kk} = {tv(vv)}" for kk, vv in item.items()]
+                out += ["", f"[[{tomlw.key(k)}]]"] + [f"{tomlw.key(kk)} = {tv(vv)}" for kk, vv in item.items()]
     return "\n".join(out) + "\n"
 
 
@@ -88,7 +75,8 @@ OX, OY = kicad_pcb.OX, kicad_pcb.OY
 
 def fp_geom(q, m):
     """부품 풋프린트를 원점·0° 로 만들어 패드·몸통 모양을 뽑는다 (종류별 캐시)."""
-    key = (q["fp"], m["mcu"]["preset"] if q["kind"] == "mcu" else "", m["reversible"] if q["kind"] == "mcu" else "")
+    key = (q["fp"], m["mcu"]["preset"] if q["kind"] == "mcu" else "", m["reversible"] if q["kind"] == "mcu" else "",
+           q.get("pitch"), q.get("hole_d"))      # 크기 변형(배터리 패드 간격·구멍 지름)도 따로
     if key in _fp_cache:
         return _fp_cache[key]
     fp = kicad_pcb.make_fp(q, _board, m)
@@ -142,16 +130,34 @@ def safe_name(s):
     return re.sub(r"[^\w.-]", "_", s)[:40] or "board"
 
 
+_name_locks = {}
+
+
 def run_job(jid, cfg, opts):
+    """작업 하나: 실패해도 done 을 세워 화면이 기다리지 않게, 같은 보드 이름은 한 번에 하나씩 (같은 폴더)."""
     j = JOBS[jid]
     name = safe_name(cfg.get("name", "board"))
+    lock = _name_locks.setdefault(name, threading.Lock())
+    try:
+        with lock:
+            _run_job(j, name, cfg, opts)
+    except Exception as e:  # noqa: BLE001 — 화면에 그대로 보여 준다
+        j["log"].append(f"오류: {type(e).__name__}: {e}")
+        j["rc"] = -1
+        j["result"] = dict(files=[])
+    finally:
+        j["done"] = True
+        j["seconds"] = round(time.time() - j["t0"], 1)
+
+
+def _run_job(j, name, cfg, opts):
     d = WORK / name
     d.mkdir(parents=True, exist_ok=True)
     tpath = d / f"{name}.toml"
     tpath.write_text(to_toml(cfg), encoding="utf-8")
     out = d / "gen"
     args = [PY, "-u", str(ROOT / "splitgen.py"), str(tpath), "-o", str(out), "--render"]
-    args += [f"--{o}" for o in ("route", "gerber") if opts.get(o)]
+    args += [f"--{o}" for o in ("route", "gerber", "plate") if opts.get(o)]
     j["cmd"] = " ".join(Path(a).name if i < 3 else a for i, a in enumerate(args))
     p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                          errors="replace", cwd=ROOT)
@@ -180,13 +186,26 @@ def run_job(jid, cfg, opts):
         res["unconnected"] = len(drc.get("unconnected_items", []))
     except (OSError, ValueError, KeyError):
         pass
+    if opts.get("route"):           # 배선 결과를 미리보기에 겹쳐 그리도록 트랙·비아 좌표
+        try:
+            with _lock:
+                b = pcbnew.LoadBoard(str(next(out.glob("*.kicad_pcb"))))
+                tr, vi = [], []
+                for t in b.GetTracks():
+                    if t.Type() == pcbnew.PCB_VIA_T:
+                        vi.append([round(pcbnew.ToMM(t.GetPosition().x) - OX, 3), round(pcbnew.ToMM(t.GetPosition().y) - OY, 3)])
+                    else:
+                        tr.append([round(pcbnew.ToMM(t.GetStart().x) - OX, 3), round(pcbnew.ToMM(t.GetStart().y) - OY, 3),
+                                   round(pcbnew.ToMM(t.GetEnd().x) - OX, 3), round(pcbnew.ToMM(t.GetEnd().y) - OY, 3),
+                                   0 if t.GetLayer() == pcbnew.F_Cu else 1])
+                res["tracks"], res["vias"] = tr, vi
+        except (StopIteration, OSError):
+            pass
     try:
         res["pinmap"] = json.loads((out / "pinmap.json").read_text(encoding="utf-8"))["signals"]
     except (OSError, ValueError, KeyError):
         pass
     j["result"] = res
-    j["done"] = True
-    j["seconds"] = round(time.time() - j["t0"], 1)
 
 
 # ---------------------------------------------------------------- HTTP
@@ -228,7 +247,7 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/load":
             q = dict(x.split("=", 1) for x in u.query.split("&") if "=" in x)
             f = (ROOT / unquote(q.get("path", ""))).resolve()
-            if ROOT not in f.parents or f.suffix != ".toml":
+            if ROOT.resolve() not in f.parents or f.suffix != ".toml":
                 return self.send(400, dict(error="잘못된 경로"))
             text = f.read_text(encoding="utf-8")
             return self.api_parse(text)
@@ -236,7 +255,10 @@ class H(BaseHTTPRequestHandler):
             j = JOBS.get(path.rsplit("/", 1)[1])
             if not j:
                 return self.send(404, dict(error="작업 없음"))
-            since = int(dict(x.split("=", 1) for x in u.query.split("&") if "=" in x).get("since", 0))
+            try:
+                since = int(dict(x.split("=", 1) for x in u.query.split("&") if "=" in x).get("since", 0))
+            except ValueError:
+                since = 0
             return self.send(200, dict(log=j["log"][since:], n=len(j["log"]), done=j["done"], rc=j.get("rc"),
                                        result=j.get("result"), seconds=j.get("seconds"), cmd=j.get("cmd")))
         if path.startswith("/files/"):
@@ -263,9 +285,22 @@ class H(BaseHTTPRequestHandler):
                                        trace=traceback.format_exc(limit=3)))
         return self.send(200, dict(cfg=cfg, toml=text or to_toml(cfg), preview=pv))
 
+    def same_origin(self):
+        """다른 웹페이지가 이 로컬 서버를 조작하지 못하게: JSON 요청이고, Origin(있으면)·Host 가 이 서버."""
+        host = self.headers.get("Host", "")
+        origin = self.headers.get("Origin")
+        me = {f"127.0.0.1:{self.server.server_address[1]}", f"localhost:{self.server.server_address[1]}"}
+        ctype = self.headers.get("Content-Type", "").split(";")[0].strip()
+        return host in me and (origin is None or origin.split("//", 1)[-1] in me) and ctype == "application/json"
+
     def do_POST(self):
         path = urlparse(self.path).path
-        b = self.body()
+        if not self.same_origin():
+            return self.send(403, dict(error="이 서버 화면에서 보낸 요청만 받는다"))
+        try:
+            b = self.body()
+        except ValueError:
+            return self.send(400, dict(error="JSON 이 아님"))
         if path == "/api/parse":
             return self.api_parse(b.get("toml", ""))
         if path == "/api/model":

@@ -4,6 +4,7 @@
 - 왼손: 부품면(F)이 위. 스위치·MCU를 F 쪽에서 꽂는다.
 - 오른손: 같은 PCB를 뒤집어 B 쪽에서 꽂는다.
 - 키 매트릭스 없음(직결): 스위치 한쪽은 GND, 다른 쪽은 MCU GPIO. 다이오드 불필요.
+- MX 핫스왑(Kailh 소켓): 스위치를 꽂는 면의 반대 면에 소켓. 3D 모델은 3d/ (스위치·소켓·키캡).
 - MCU가 뒤집히면 0·2번 핀 쌍의 기능이 서로 바뀌므로(P0.06↔B+, GND↔RST) 솔더 점퍼로 고른다.
   MCU가 놓이는 면의 점퍼 4개만 납땜한다.
 
@@ -20,7 +21,7 @@ import numpy as np
 import pcbnew
 
 HERE = Path(__file__).parent
-VERSION = "v1.5"
+VERSION = "v2.0"
 KICAD_FP = Path(r"C:/Program Files/KiCad/10.0/share/kicad/footprints")
 
 MM = pcbnew.FromMM
@@ -41,7 +42,7 @@ MCU_LEN, MCU_W = 33.0, 18.0
 RST_AT = (25.0, 58.0)                        # SW_PUSH_6mm 1번 패드
 JST_AT = (36.5, 60.0)                        # JST PH 2핀 1번 패드
 PWR_AT = (31.0, 70.6)                        # 슬라이드 스위치 중심
-HOLES = [(9.525, 12.0), (9.525, 38.0), (47.625, 12.0), (47.625, 36.0), (65.8, 62.5)]  # M2
+HOLES = [(9.525, 12.0), (8.9, 38.0), (47.625, 12.0), (48.2, 36.0), (65.8, 62.5)]  # M2
 
 # SuperMini nRF52840 (= nice!nano v2 핀배열). 부품면에서 볼 때 USB 위, 왼열/오른열 위→아래
 PINS_L = ["P0.06", "P0.08", "GND", "GND", "P0.17", "P0.20", "P0.22", "P0.24", "P1.00", "P0.11", "P1.04", "P1.06"]
@@ -89,21 +90,64 @@ def rect_pts(x0, y0, x1, y1):
     return [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
 
 
-def fp_mx_reversible(board):
-    """Cherry MX PCB 마운트, 양면 장착. 1 = GND 쌍, 2 = 신호 쌍."""
+MODEL_DIR = "${KIPRJMOD}/3d"
+CHAMFER_BL, CHAMFER_BR = 4, 8            # KiCad RECT_CHAMFER_BOTTOM_LEFT / _BOTTOM_RIGHT
+
+
+def add_model(fp, name):
+    m = pcbnew.FP_3DMODEL()
+    m.m_Filename = f"{MODEL_DIR}/{name}"
+    fp.Add3DModel(m)
+
+
+def fp_mx_hotswap_reversible(board):
+    """Cherry MX + Kailh MX 핫스왑 소켓, 양면 장착. 1 = GND, 2 = 신호.
+
+    스위치를 F에 꽂으면 소켓은 B (패드 위치는 kiswitch SW_Hotswap_Kailh_MX 와 같음),
+    뒤집어 B에 꽂으면 소켓은 F (x 거울상). 소켓 구멍 Ø3.05 두 자리(앞/뒤 장착)는 2.84 mm 떨어져 겹치므로
+    같은 넷끼리 장공 하나로 합친다. 장공에 가까운 -5.08 줄 패드는 모서리를 깎아 구멍 여유 0.25 mm 확보.
+    풋프린트를 좌우로 뒤집어도 구리 모양이 같다 (오른손 3D 렌더는 이를 이용해 풋프린트만 뒤집는다).
+    """
     fp = pcbnew.FOOTPRINT(board)
-    fp.SetFPID(pcbnew.LIB_ID("duo34", "SW_MX_Reversible"))
+    fp.SetFPID(pcbnew.LIB_ID("duo34", "SW_MX_Hotswap_Reversible"))
     add_pad(fp, "", 0, 0, 4.0, 4.0, npth=True)
     add_pad(fp, "", -5.08, 0, 1.75, 1.75, npth=True)
     add_pad(fp, "", 5.08, 0, 1.75, 1.75, npth=True)
-    add_pad(fp, "1", 2.54, -5.08, 2.2, 1.5)      # 앞면 장착 1번
-    add_pad(fp, "1", 3.81, -2.54, 2.2, 1.5)      # 뒷면 장착 2번 자리
-    add_pad(fp, "2", -3.81, -2.54, 2.2, 1.5)     # 앞면 장착 2번
-    add_pad(fp, "2", -2.54, -5.08, 2.2, 1.5)     # 뒷면 장착 1번 자리
+    slot_len = math.hypot(1.27, 2.54) + 3.05
+    for cx, ang in ((-3.175, 63.435), (3.175, -63.435)):    # 신호 (-3.81,-2.54)+(-2.54,-5.08) / GND 거울상
+        p = add_pad(fp, "", cx, -3.81, (slot_len, 3.05), 3.05, npth=True)
+        p.SetShape(pcbnew.PAD_SHAPE_OVAL)
+        p.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+        p.SetDrillSize(pcbnew.VECTOR2I(MM(slot_len), MM(3.05)))
+        p.SetFPRelativeOrientation(pcbnew.EDA_ANGLE(ang, pcbnew.DEGREES_T))
+    pads = [  # (번호, x, y, 층, 깎을 모서리)
+        ("2", -7.085, -2.54, pcbnew.B_Cu, 0),            # 앞면 장착 → 소켓 B
+        ("1", 5.95, -5.08, pcbnew.B_Cu, CHAMFER_BL),      # 5.842 → 5.95: 장공과 0.3 mm
+        ("1", 7.085, -2.54, pcbnew.F_Cu, 0),             # 뒷면 장착 → 소켓 F
+        ("2", -5.95, -5.08, pcbnew.F_Cu, CHAMFER_BR),
+    ]
+    for num, x, y, layer, ch in pads:
+        p = add_pad(fp, num, x, y, (2.55, 2.5), shape="rect")
+        lset = pcbnew.LSET()
+        for l in ((pcbnew.F_Cu, pcbnew.F_Mask, pcbnew.F_Paste) if layer == pcbnew.F_Cu
+                  else (pcbnew.B_Cu, pcbnew.B_Mask, pcbnew.B_Paste)):
+            lset.AddLayer(l)
+        p.SetLayerSet(lset)
+        if ch:
+            p.SetShape(pcbnew.PAD_SHAPE_CHAMFERED_RECT)
+            p.SetChamferRectRatio(0.5)
+            p.SetChamferPositions(ch)
+    # 소켓 몸통 윤곽 (kiswitch B.Fab 윤곽을 단순화) — 앞면 장착용 B, 뒷면 장착용 F(거울상)
+    body = [(-6.0, -0.8), (-2.3, -0.8), (-0.3, -2.8), (4.8, -2.8), (4.8, -6.8), (-4.0, -6.8), (-6.0, -4.8), (-6.0, -0.8)]
+    add_line(fp, pcbnew.B_Fab, body, 0.1)
+    add_line(fp, pcbnew.F_Fab, [(-x, y) for x, y in body], 0.1)
     for lay in (pcbnew.F_SilkS, pcbnew.B_SilkS):
-        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):   # 14 mm 몸통 모서리 표시
-            add_line(fp, lay, [(sx * 7, sy * 5.5), (sx * 7, sy * 7), (sx * 5.5, sy * 7)])
+        for sx in (-1, 1):                                     # 14 mm 몸통 모서리 표시 (위쪽은 소켓 패드를 피해 가로만)
+            add_line(fp, lay, [(sx * 7, 5.5), (sx * 7, 7), (sx * 5.5, 7)])
+            add_line(fp, lay, [(sx * 7, -7), (sx * 5.5, -7)])
     add_line(fp, pcbnew.F_Fab, rect_pts(-9.525, -9.525, 9.525, 9.525), 0.1)
+    for name in ("SW_Cherry_MX_PCB.wrl", "SW_Hotswap_Kailh_MX.wrl", "Keycap_1u.wrl"):
+        add_model(fp, name)
     return fp
 
 
@@ -202,7 +246,7 @@ def setnet(fp, num, name):
 # 스위치
 sws = []
 for k, (x, y) in enumerate(KEYS):
-    fp = place(fp_mx_reversible(board), f"SW{k + 1}", x, y, value="MX")
+    fp = place(fp_mx_hotswap_reversible(board), f"SW{k + 1}", x, y, value="MX")
     fp.Reference().SetTextSize(pcbnew.VECTOR2I(MM(1.0), MM(1.0)))
     fp.Reference().SetTextThickness(MM(0.16))
     fp.Reference().SetPosition(V(x, y + 3.0))
@@ -362,6 +406,8 @@ def mark_pad(p, layers, val, margin, write=True):
     x, y = pcbnew.ToMM(pos.x) - OX, pcbnew.ToMM(pos.y) - OY
     if p.GetShape() == pcbnew.PAD_SHAPE_CIRCLE:
         return mark_disk(layers, x, y, pcbnew.ToMM(p.GetSizeX()) / 2 + margin, val, write)
+    if p.GetShape() == pcbnew.PAD_SHAPE_CHAMFERED_RECT and margin < 0:     # 깎인 모서리를 피해 가운데 원
+        return mark_disk(layers, x, y, 0.8, val, write)
     if p.GetShape() == pcbnew.PAD_SHAPE_OVAL and margin < 0:     # 연결 지점은 장공 가운데 원 안으로
         return mark_disk(layers, x, y, min(pcbnew.ToMM(p.GetSizeX()), pcbnew.ToMM(p.GetSizeY())) / 2 + margin, val, write)
     b = p.GetBoundingBox()
@@ -375,12 +421,18 @@ for fp in board.GetFootprints():
         pos = p.GetPosition()
         x, y = pcbnew.ToMM(pos.x) - OX, pcbnew.ToMM(pos.y) - OY
         if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
-            mark_disk((0, 1), x, y, pcbnew.ToMM(p.GetDrillSizeX()) / 2 + 0.05, BLOCK)
+            dl, dw = pcbnew.ToMM(p.GetDrillSizeX()), pcbnew.ToMM(p.GetDrillSizeY())
+            a = math.radians(p.GetOrientation().AsDegrees())
+            half = (dl - dw) / 2          # 장공: 긴 축을 따라 원을 이어 찍는다 (원형이면 0)
+            for s in np.linspace(-half, half, max(1, int(half / 0.1) + 1)):
+                mark_disk((0, 1), x + s * math.cos(a), y - s * math.sin(a), dw / 2 + 0.05, BLOCK)
             continue
         layers = [L for L, lid in ((0, pcbnew.F_Cu), (1, pcbnew.B_Cu)) if p.IsOnLayer(lid)]
         name = p.GetNetname()
         val = nid(name) if name else BLOCK
         mark_pad(p, layers, val, G * 0.5)
+        if name == "GND" and fp.GetReference().startswith("SW") and fp.GetReference()[2:].isdigit():
+            continue      # 핫스왑 소켓 GND 패드는 각 면 GND 면이 잇는다 (배선하면 신호 길을 막음)
         if name:
             pad_cells.setdefault(name, []).append(mark_pad(p, layers, 0, -G * 0.6, write=False))
 
@@ -661,6 +713,15 @@ out = HERE / "duo34.kicad_pcb"
 board.Save(str(out))
 board = pcbnew.LoadBoard(str(out))    # 프로젝트와 함께 다시 열어야 존 채우기가 안정적
 pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+# 채운 뒤 한 면이라도 GND 면에 닿지 않는 스티칭 비아는 빼고 다시 채운다
+zones = {z.GetLayer(): z for z in board.Zones()}
+dead = [v for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T and v.GetNetname() == "GND"
+        and not all(zones[l].GetFilledPolysList(l).Contains(v.GetPosition()) for l in (pcbnew.F_Cu, pcbnew.B_Cu))]
+for v in dead:
+    board.Remove(v)
+if dead:
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+print(f"dangling GND vias removed: {len(dead)}")
 board.Save(str(out))
 
 lib = HERE / "duo34.pretty"
@@ -670,7 +731,7 @@ for g in list(_jmp.GraphicalItems()):
     if g.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
         _jmp.Remove(g)
 _jmp.SetFPID(pcbnew.LIB_ID("duo34", "SolderJumper-2_P1.3mm_Open_NoSilk"))
-for f in (fp_mx_reversible(board), fp_mcu(board), fp_slide_switch(board), _jmp):
+for f in (fp_mx_hotswap_reversible(board), fp_mcu(board), fp_slide_switch(board), _jmp):
     pcbnew.PCB_IO_MGR.FindPlugin(pcbnew.PCB_IO_MGR.KICAD_SEXP).FootprintSave(str(lib), f)
 
 # 핀맵 (펌웨어용): 키 번호 → (왼손 GPIO, 오른손 GPIO)

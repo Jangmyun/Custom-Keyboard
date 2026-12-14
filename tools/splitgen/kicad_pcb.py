@@ -584,6 +584,20 @@ def write(m, out_dir, sym_pins):
     nc.SetTrackWidth(MM(0.25))
     nc.SetViaDiameter(MM(0.6))
     nc.SetViaDrill(MM(0.3))
+    # 전원 넷은 굵게: "Power" 넷클래스 (트랙 폭만 다름) + 이름 패턴으로 묶음 → .kicad_pro 의 net_settings 에 저장,
+    # 라우터가 이 폭으로 깔고 KiCad 대화식 배선도 같은 폭을 쓴다
+    from router import POWER_NETS, POWER_W
+    pw = float(m.get("route", {}).get("power_width", POWER_W))
+    if pw > 0.25:
+        pnc = pcbnew.NETCLASS("Power")
+        pnc.SetDescription("전원 넷 (splitgen)")
+        pnc.SetClearance(MM(0.2))
+        pnc.SetTrackWidth(MM(pw))
+        pnc.SetViaDiameter(MM(0.6))
+        pnc.SetViaDrill(MM(0.3))
+        ds.m_NetSettings.SetNetclass("Power", pnc)
+        for n in POWER_NETS:
+            ds.m_NetSettings.SetNetclassPatternAssignment(n, "Power")
 
     nets = {}
 

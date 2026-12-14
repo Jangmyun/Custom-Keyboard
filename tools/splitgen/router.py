@@ -34,6 +34,8 @@ VIA_NETS = 4                     # 비아 줄이기: 한 번에 다시 놓아 �
 VIA_ROUNDS = 0                   # 비아 줄이기 횟수. 기본 끔: VIA_COST 100 위에서는 4 보드 합 −7 비아에 시간 1.3~2배 (1 로 켜기)
 HEUR_W = 1.0                     # 가중 A*: f = g + W·h (1.5 는 시험에서 실패·rip-up 이 늘어 더 느렸다 → 1.0)
 POWER = ["GND", "B+", "BAT", "RST", "VCC", "3V3", "5V", "VBUS", "RAW", "VSYS"]
+POWER_NETS = [n for n in POWER if n != "RST"]   # 굵게 까는 전원 넷 (RST 는 신호). kicad_pcb 가 "Power" 넷클래스로 묶는다
+POWER_W = 0.4                    # 전원 넷 트랙 폭 기본값 (mm). 라우터는 보드 넷클래스 폭을 읽고, 이 값은 생성기 기본값
 STITCH_R = 20.0                  # 양면 GND 면이 겹치는 곳은 어디서나 이 거리(mm) 안에 앞·뒤를 잇는 점 (비아·스루홀 GND 패드)
 
 
@@ -79,6 +81,9 @@ class Router:
         self.via_d = mm(nc.GetViaDiameter(), 0.6)
         self.via_drill = mm(nc.GetViaDrill(), 0.3)
         self.edge_clr = mm(ds.m_CopperEdgeClearance, 0.3)
+        self.ns = ds.m_NetSettings
+        self.net_w = {}                  # 넷 → 트랙 폭 (넷클래스, 최소 self.tw)
+        self.k_cache, self.edge_cache = {}, {}
 
         self.outline = pcbnew.SHAPE_POLY_SET()
         board.GetBoardPolygonOutlines(self.outline, False)
@@ -104,6 +109,8 @@ class Router:
         self.K_TRACK = self.kernel(self.clr + self.tw / 2 + guard)
         self.K_VIA = self.kernel(self.clr + self.via_d / 2 + guard)
         self.KR = max(max(abs(a), abs(b)) for a, b in self.K_VIA)
+        self.k_cache[self.tw] = self.K_TRACK
+        self.edge_cache[self.tw] = self.EDGE_BLOCK
         # 비아는 트랙보다 굵다 → 가장자리 막힘을 반지름 차이만큼 넓힌 것 (비아 자리 검사용)
         self.EDGE_VIA = self.dilate(self.EDGE_BLOCK, self.kernel(self.via_d / 2 - self.tw / 2 + G * 0.5))
         self.reset()
@@ -160,6 +167,28 @@ class Router:
 
     def nid(self, name):
         return self.net_ids.setdefault(name, len(self.net_ids))
+
+    def width(self, name):
+        """넷의 트랙 폭: 보드 넷클래스(전원 넷은 "Power") 폭. 기본 폭보다 좁게는 안 깐다."""
+        if name not in self.net_w:
+            w = self.tw
+            nc = self.ns.GetEffectiveNetClass(name) if name else None
+            if nc is not None and nc.GetTrackWidth() > 0:
+                w = max(w, round(pcbnew.ToMM(nc.GetTrackWidth()), 4))
+            self.net_w[name] = w
+        return self.net_w[name]
+
+    def k_track(self, w):
+        """폭 w 트랙 중심이 못 들어가는 칸 (다른 넷 구리에서 간격 + 반폭) 팽창 커널."""
+        if w not in self.k_cache:
+            self.k_cache[w] = self.kernel(self.clr + w / 2 + G * 0.75)
+        return self.k_cache[w]
+
+    def edge_for(self, w):
+        """폭 w 트랙의 가장자리 막힘 (기본 폭 막힘을 반폭 차이만큼 넓힘)."""
+        if w not in self.edge_cache:
+            self.edge_cache[w] = self.dilate(self.EDGE_BLOCK, self.kernel((w - self.tw) / 2 + G * 0.5))
+        return self.edge_cache[w]
 
     def kernel(self, r):
         n = int(math.ceil(r / G))
@@ -236,25 +265,29 @@ class Router:
             out[ys0:ys1, xs0:xs1] |= mask[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx]
         return out
 
-    def blocked_maps(self, n, win, soft=False):
+    def blocked_maps(self, n, win, soft=False, w=None):
         """창(i0, i1, j0, j1) 안의 막힘 지도. 가장자리 효과를 피해 커널 반경만큼 넓혀 계산하고 잘라낸다.
-        soft: 다른 넷의 '배선한' 트랙·비아는 막지 않고 따로 (지날 수는 있지만 비싼 칸) — 뜯어낼 넷 찾기용."""
+        soft: 다른 넷의 '배선한' 트랙·비아는 막지 않고 따로 (지날 수는 있지만 비싼 칸) — 뜯어낼 넷 찾기용.
+        w: 트랙 폭 (없으면 기본 폭). 트랙 막힘·가장자리 막힘이 이 폭 기준."""
+        w = self.tw if w is None else w
+        kt = self.k_track(w)
+        R = max(self.KR, max(max(abs(a), abs(b)) for a, b in kt))
         i0, i1, j0, j1 = win
-        a0, a1 = max(0, i0 - self.KR), min(self.H, i1 + self.KR)
-        b0, b1 = max(0, j0 - self.KR), min(self.W, j1 + self.KR)
+        a0, a1 = max(0, i0 - R), min(self.H, i1 + R)
+        b0, b1 = max(0, j0 - R), min(self.W, j1 + R)
         sub = self.cop[:, a0:a1, b0:b1]
         other = (sub != FREE) & (sub != n)
         routed = other & (self.base[:, a0:a1, b0:b1] == FREE) if soft else None
         if soft:
             other = other & ~routed
         hard = sub == BLOCK
-        edge = self.EDGE_BLOCK[a0:a1, b0:b1]
-        bt = np.stack([self.dilate(other[L], self.K_TRACK) | edge | hard[L] for L in (0, 1)])
+        edge = self.edge_for(w)[a0:a1, b0:b1]
+        bt = np.stack([self.dilate(other[L], kt) | edge | hard[L] for L in (0, 1)])
         bv = self.dilate(other[0] | other[1], self.K_VIA) | self.EDGE_VIA[a0:a1, b0:b1] | hard[0] | hard[1]
         ci, cj = slice(i0 - a0, i0 - a0 + (i1 - i0)), slice(j0 - b0, j0 - b0 + (j1 - j0))
         if not soft:
             return bt[:, ci, cj], bv[ci, cj]
-        st = np.stack([self.dilate(routed[L], self.K_TRACK) for L in (0, 1)]) & ~bt
+        st = np.stack([self.dilate(routed[L], kt) for L in (0, 1)]) & ~bt
         sv = self.dilate(routed[0] | routed[1], self.K_VIA) & ~bv
         return bt[:, ci, cj], bv[ci, cj], st[:, ci, cj], sv[ci, cj]
 
@@ -409,7 +442,9 @@ class Router:
                 merged.append(c)
         return merged
 
-    def commit_path(self, name, path, bt, win):
+    def commit_path(self, name, path, bt, win, w=None, strict=False):
+        """w: 트랙 폭. strict: 경로 칸이 모두 막힘 없는 칸 (굵은 트랙) → 지름길도 자기 넷 칸 예외 없이 검사."""
+        w = self.tw if w is None else w
         n = self.nid(name)
         runs, cur = [], [path[0]]
         for a, b in zip(path, path[1:]):
@@ -424,10 +459,10 @@ class Router:
         added = []
         for run in runs:
             L = run[0][0]
-            pts = self.smooth(run, L, bt, win, n) if len(run) > 1 else run
+            pts = self.smooth(run, L, bt, win, None if strict else n) if len(run) > 1 else run
             for a, b in zip(pts, pts[1:]):
-                self.tracks.append((name, L, self.xy(a), self.xy(b)))
-                added += self.mark_segment(L, *self.xy(a), *self.xy(b), self.tw / 2, n)   # 트랙 중심선 = 다음 분기 출발점
+                self.tracks.append((name, L, self.xy(a), self.xy(b), w))
+                added += self.mark_segment(L, *self.xy(a), *self.xy(b), w / 2, n)   # 트랙 중심선 = 다음 분기 출발점
             added.append(run[0])
             added.append(run[-1])
         return added
@@ -473,6 +508,7 @@ class Router:
         """셀 집합 tree 에서 rest 의 각 셀 묶음까지 차례로 A* 로 잇는다. 하나라도 못 이으면 False.
         budget = (비아 수, 길이 mm): 놓은 비아가 이만큼 되거나 길이가 넘으면 바로 False (비아 줄이기에서 헛수고 줄임)."""
         n = self.nid(name)
+        wide = self.width(name)
         rest = list(rest)
         t0, v0 = len(self.tracks), len(self.vias)
         while rest:
@@ -481,10 +517,20 @@ class Router:
                 return False
             goals = set().union(*rest)
             path = None
-            for margin in margins:
+            # 굵은 폭(전원)을 창 안에서 먼저, 안 되면 기본 폭으로 (창 → 보드 전체). 연결 하나마다 따로 정한다
+            tries = ([(wide, margins[0], True)] if wide > self.tw else []) + [(self.tw, m, False) for m in margins]
+            for w, margin, strict in tries:
                 win = self.window(list(goals) + list(tree), margin)
-                bt, bv = self.blocked_maps(n, win)
-                path = self.astar(list(tree), list(goals), bt, bv, win, via_cost=via_cost, bias=bias)
+                bt, bv = self.blocked_maps(n, win, w=w)
+                starts, gl = list(tree), list(goals)
+                if strict:              # 굵은 트랙은 끝점(패드 안)도 막힘 없는 칸에서만 — 패드 옆 다른 넷과 간격
+                    def free(c):
+                        return (win[0] <= c[1] < win[1] and win[2] <= c[2] < win[3]
+                                and not bt[c[0], c[1] - win[0], c[2] - win[2]])
+                    starts, gl = [c for c in starts if free(c)], [c for c in gl if free(c)]
+                    if not starts or not gl:
+                        continue
+                path = self.astar(starts, gl, bt, bv, win, via_cost=via_cost, bias=bias)
                 if path:
                     break
             if path is None:
@@ -493,7 +539,7 @@ class Router:
             hit = next(r for r in rest if end in r)
             rest.remove(hit)
             tree |= hit
-            tree |= set(self.commit_path(name, path, bt, win))
+            tree |= set(self.commit_path(name, path, bt, win, w, strict))
         return not budget or (len(self.vias) - v0 < budget[0]
                               and sum(math.dist(t[2], t[3]) for t in self.tracks[t0:]) <= budget[1])
 
@@ -741,11 +787,11 @@ def remove_dangling(board):
 
 def add_items(board, r, tracks, vias):
     V = lambda x, y: pcbnew.VECTOR2I(MM(float(x)), MM(float(y)))
-    for name, L, (xa, ya), (xb, yb) in tracks:
+    for name, L, (xa, ya), (xb, yb), w in tracks:
         t = pcbnew.PCB_TRACK(board)
         t.SetStart(V(xa, ya))
         t.SetEnd(V(xb, yb))
-        t.SetWidth(MM(r.tw))
+        t.SetWidth(MM(w))
         t.SetLayer(pcbnew.F_Cu if L == 0 else pcbnew.B_Cu)
         t.SetNet(board.FindNet(name))
         board.Add(t)

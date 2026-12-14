@@ -51,7 +51,7 @@ def _placed(m):
     out = []
     lib = {}                          # 같은 풋프린트는 한 번만 만들고 복사 (라이브러리 읽기가 대부분의 시간)
     for q in m["parts"]:
-        key = (q["fp"], q.get("pitch"), q.get("hole_d"))
+        key = (q["fp"], q.get("pitch"), q.get("hole_d"), str(q.get("stab")))     # 스탭 붙은 스위치는 다른 풋프린트
         if key not in lib:
             lib[key] = kicad_pcb.make_fp(q, board, m)
         fp = pcbnew.FOOTPRINT(lib[key])

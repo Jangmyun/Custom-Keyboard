@@ -37,8 +37,11 @@ def write(m, out_dir):
     keys = m["keys"]
     K = len(keys)
     split, m = fw_split(m)              # 리버서블 또는 거울 스플릿 (board.split = "mirror")
+    if split and "DATA" not in m["signals"]:    # 양손 연결이 없으면 키 배열·핀부터 한 손용 (배열이 2배로 남지 않게)
+        print("QMK: 리버서블이지만 양손 연결(TRRS)이 없어 스플릿 설정 없이 한 손용으로 만듦")
+        split = False
     u = m["layout"].get("unit", 19.05)
-    u = u if isinstance(u, (int, float)) else u[1]
+    ux, uy = (u, u) if isinstance(u, (int, float)) else u      # QMK 배열 1u = 키 간격 (Choc 는 18 × 17)
     matrix = m["mode"] == "matrix"
     sig = m["signals"]       # 행·열은 신호에서 (엔코더 누름만 쓰는 행·열도 포함)
     rows = sorted(int(n[3:]) for n in sig if re.match(r"ROW\d+$", n)) if matrix else [0]
@@ -51,26 +54,36 @@ def write(m, out_dir):
             side_pins[side] = {"rows": [f(f"ROW{r}") for r in rows], "cols": [f(f"COL{c}") for c in cols]}
         else:
             side_pins[side] = {"direct": [[f(f"K{k}") for k in range(K)]]}
-    x0 = min(k["x"] for k in keys)
-    y0 = min(k["y"] for k in keys)
-    width = (max(k["x"] for k in keys) - x0) / u + 1
+    # QMK 배열 x·y = 키 왼쪽 위 모서리 (키 단위), 1u 가 아니면 w·h (KLE 와 같은 약속)
+    x0 = min(k["x"] - k.get("w", 1) * ux / 2 for k in keys)
+    y0 = min(k["y"] - k.get("h", 1) * uy / 2 for k in keys)
+    width = max((k["x"] - x0) / ux + k.get("w", 1) / 2 for k in keys)
+
+    def place(key, mirror=False):
+        w, h = key.get("w", 1), key.get("h", 1)
+        x = (key["x"] - x0) / ux - w / 2
+        if mirror:                      # 오른손 = 왼손 거울, 양손 사이 1.5u
+            x = 2 * width + 1.5 - x - w
+        e = {"x": round(x, 3), "y": round((key["y"] - y0) / uy - h / 2, 3)}
+        if w != 1:
+            e["w"] = w
+        if h != 1:
+            e["h"] = h
+        if key["rot"]:
+            e.update(r=key["rot"] if mirror else -key["rot"], rx=round(x + w / 2, 3), ry=round(e["y"] + h / 2, 3))
+        return e
     layout = []
     slot = {}                           # id(layout 항목) → 키 글자 자리 (keycodes.slot)
     cx = (min(k["x"] for k in keys) + max(k["x"] for k in keys)) / 2
     for k, key in enumerate(keys):
         rc = [rows.index(key["row"]), cols.index(key["col"])] if matrix else [0, k]
-        e = {"matrix": rc, "x": round((key["x"] - x0) / u, 3), "y": round((key["y"] - y0) / u, 3)}
-        if key["rot"]:
-            e.update(r=-key["rot"], rx=e["x"] + 0.5, ry=e["y"] + 0.5)
+        e = {"matrix": rc, **place(key)}
         layout.append(e)
         slot[id(e)] = keycodes.slot(key, False if split else key["x"] > cx)
     if split:
         for k, key in enumerate(keys):
             rc = [R + rows.index(key["row"]), cols.index(key["col"])] if matrix else [1, k]
-            e = {"matrix": rc, "x": round(width + 1.5 + (width - 1) - (key["x"] - x0) / u, 3),
-                 "y": round((key["y"] - y0) / u, 3)}
-            if key["rot"]:
-                e.update(r=key["rot"], rx=e["x"] + 0.5, ry=e["y"] + 0.5)
+            e = {"matrix": rc, **place(key, mirror=True)}
             layout.append(e)
             slot[id(e)] = keycodes.slot(key, True, mirrored=True)
     layout.sort(key=lambda e: (round(e["y"] * 2), e["x"]))
@@ -83,11 +96,10 @@ def write(m, out_dir):
             for side in side_pins:
                 side_pins[side]["direct"][0].append(pin(m["signals"][q["nets"]["S1"]][side]))
             rc = [0, len(side_pins["left"]["direct"][0]) - 1]
-        ex, ey = (q["at"][0] - x0) / u, (q["at"][1] - y0) / u
-        layout.append({"matrix": rc, "x": round(ex, 3), "y": round(ey, 3)})
+        ek = dict(x=q["at"][0], y=q["at"][1], rot=0)          # 엔코더 누름 = 1u 키 자리
+        layout.append({"matrix": rc, **place(ek)})
         if split:
-            layout.append({"matrix": [rc[0] + (R if matrix else 1), rc[1]], "x": round(width + 1.5 + (width - 1) - ex, 3),
-                           "y": round(ey, 3)})
+            layout.append({"matrix": [rc[0] + (R if matrix else 1), rc[1]], **place(ek, mirror=True)})
     layout.sort(key=lambda e: (round(e["y"] * 2), e["x"]))
     kb = {
         "manufacturer": "splitgen", "keyboard_name": m["name"], "maintainer": "splitgen",
@@ -112,9 +124,6 @@ def write(m, out_dir):
         if split:
             kb["rgblight"]["split_count"] = [nled, nled]
             kb["rgblight"]["split"] = True
-    if split and "DATA" not in m["signals"]:
-        print("QMK: 리버서블이지만 양손 연결(TRRS)이 없어 스플릿 설정 없이 한 손용으로 만듦")
-        split = False
     if split:
         kb["split"] = {"enabled": True, "bootmagic": {"matrix": [R, 0]}, "matrix_pins": {"right": side_pins["right"]},
                        "usb_detect": {"enabled": True}}

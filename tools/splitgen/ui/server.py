@@ -78,7 +78,7 @@ OX, OY = kicad_pcb.OX, kicad_pcb.OY
 def fp_geom(q, m):
     """부품 풋프린트를 원점·0° 로 만들어 패드·몸통 모양을 뽑는다 (종류별 캐시)."""
     key = (q["fp"], m["mcu"]["preset"] if q["kind"] == "mcu" else "", m["reversible"] if q["kind"] == "mcu" else "",
-           q.get("pitch"), q.get("hole_d"))      # 크기 변형(배터리 패드 간격·구멍 지름)도 따로
+           q.get("pitch"), q.get("hole_d"), str(q.get("stab")))       # 스탭 붙은 스위치는 다른 모양      # 크기 변형(배터리 패드 간격·구멍 지름)도 따로
     if key in _fp_cache:
         return _fp_cache[key]
     fp = kicad_pcb.make_fp(q, _board, m)

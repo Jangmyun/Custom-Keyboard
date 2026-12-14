@@ -331,16 +331,57 @@ class Router:
                 return False
         return True
 
+    @staticmethod
+    def octo(a, b):
+        """a→b 를 45° 배수 조각으로 잇는 방법들: 곧으면 [[b]], 아니면 꺾는 점 하나짜리 두 가지 (대각 먼저 / 직선 먼저)."""
+        dy, dx = b[1] - a[1], b[2] - a[2]
+        ady, adx = abs(dy), abs(dx)
+        if dy == 0 or dx == 0 or ady == adx:
+            return [[b]]
+        sy, sx = (1 if dy > 0 else -1), (1 if dx > 0 else -1)
+        m = min(ady, adx)
+        diag = (a[0], a[1] + sy * m, a[2] + sx * m)
+        line = (a[0], a[1], a[2] + sx * (adx - m)) if adx > ady else (a[0], a[1] + sy * (ady - m), a[2])
+        return [[diag, b], [line, b]]
+
+    @staticmethod
+    def sharp(u, a, b):
+        """u→a 다음 a→b 가 90° 보다 크게 꺾이면 True (예각 모서리)."""
+        if u is None:
+            return False
+        return (a[1] - u[1]) * (b[1] - a[1]) + (a[2] - u[2]) * (b[2] - a[2]) < 0
+
     def smooth(self, run, L, bt, win, n=None):
+        """시선 지름길 + 45° 배수만: 멀리 있는 점부터, 곧게(0°/45°/90°) 닿거나 꺾는 점 하나로 닿으면 (두 조각 모두 시선 검사) 건너뛴다.
+        직전 조각과 예각으로 꺾는 방법은 버린다. 인접 칸은 A* 걸음이라 늘 45° 배수."""
         out = [run[0]]
         i = 0
         while i < len(run) - 1:
-            j = len(run) - 1
-            while j > i + 1 and not self.los(run[i], run[j], L, bt, win, n):
-                j -= 1
-            out.append(run[j])
-            i = j
-        return out
+            a, u = run[i], (out[-2] if len(out) > 1 else None)
+            step = [run[i + 1]]
+            for j in range(len(run) - 1, i + 1, -1):
+                for pts in self.octo(a, run[j]):
+                    if self.sharp(u, a, pts[0]):
+                        continue
+                    if all(self.los(p, q, L, bt, win, n) for p, q in zip([a] + pts, pts)):
+                        step = pts
+                        break
+                else:
+                    continue
+                i = j
+                break
+            else:
+                i += 1
+            out += step
+        merged = out[:2]                  # 같은 방향으로 이어진 조각은 하나로
+        for c in out[2:]:
+            p, q = merged[-2], merged[-1]
+            d1, d2 = (q[1] - p[1], q[2] - p[2]), (c[1] - q[1], c[2] - q[2])
+            if d1[0] * d2[1] == d1[1] * d2[0] and d1[0] * d2[0] + d1[1] * d2[1] > 0:
+                merged[-1] = c
+            else:
+                merged.append(c)
+        return merged
 
     def commit_path(self, name, path, bt, win):
         n = self.nid(name)

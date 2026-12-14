@@ -706,6 +706,22 @@ def prune_stitches(board, stitched, log, R=STITCH_R):
     return len(gone)
 
 
+def remove_dangling(board):
+    """끝이 떠 있는 트랙 조각(경로 다듬기에서 남은 꼬리)을 지운다. 판단은 KiCad 연결 계산 (DRC track_dangling 과 같음).
+    지우면 옆 조각이 새로 떠 있을 수 있어 없을 때까지 되풀이. 반환: 지운 수."""
+    removed = 0
+    while True:
+        board.BuildConnectivity()
+        c = board.GetConnectivity()
+        dead = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T and c.TestTrackEndpointDangling(t, False)]
+        if not dead:
+            return removed
+        for t in dead:
+            board.Remove(t)
+            t.thisown = False       # 보드에서 뺀 트랙: 파이썬이 지우지 않게 (prune_stitches 와 같은 이유)
+        removed += len(dead)
+
+
 def add_items(board, r, tracks, vias):
     V = lambda x, y: pcbnew.VECTOR2I(MM(float(x)), MM(float(y)))
     for name, L, (xa, ya), (xb, yb) in tracks:
@@ -766,7 +782,7 @@ def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3):
             z.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL)    # SMD(소켓) 패드는 통째로, THT 만 열 차단 (spoke 부족 방지)
             z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
             board.Add(z)
-    n_tracks, n_vias = len(r.tracks), len(r.vias)
+    n_tracks, n_vias = len(r.tracks) - remove_dangling(board), len(r.vias)
     board.Save(pcb_path)
     if has_gnd:
         board = pcbnew.LoadBoard(pcb_path)    # 프로젝트와 함께 다시 열어야 존 채우기가 안정적
@@ -795,6 +811,7 @@ def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3):
             pcbnew.ZONE_FILLER(board).Fill(board.Zones())
             log(f"GND repair {rnd + 1}: 끊긴 묶음 {len(cl) - 1}, 이음 {ok}")
         n_vias -= prune_stitches(board, r.stitches, log)
+        n_tracks -= remove_dangling(board)     # GND 수리 트랙의 꼬리도
         board.Save(pcb_path)
     board.BuildConnectivity()      # 면 채우기까지 끝난 뒤 실제로 남은 미연결 (KiCad 연결 계산)
     left = board.GetConnectivity().GetUnconnectedCount(True)

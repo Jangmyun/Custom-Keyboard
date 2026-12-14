@@ -99,7 +99,7 @@ def zmk_layers(text):
 def e2e():
     bad = 0
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, data, mcu, extra in [("kmsplit", SPLIT, "supermini_nrf52840", []), ("kmsplitq", SPLIT, "rp2040_pro_micro", []),
+    for name, data, mcu, extra in [("kmsplit", SPLIT, "supermini_nrf52840", []), ("kmsplitq", SPLIT, "rp2040_pro_micro", ["--max-direct", "10"]),
                                    ("km60", ROW60, "rp2040_pro_micro", ["--all"]), ("km60z", ROW60, "supermini_nrf52840", ["--all"])]:
         js = OUT / f"{name}.json"
         js.write_text(json.dumps(data), encoding="utf-8")
@@ -108,6 +108,13 @@ def e2e():
         cfg = tomllib.loads(toml.read_text(encoding="utf-8"))
         if name.startswith("km60"):         # 유선 단면 유니바디: 배터리 없이, 리버서블 끔
             cfg_text = toml.read_text(encoding="utf-8").replace("reversible = true", "reversible = false")
+            toml.write_text(cfg_text, encoding="utf-8")
+        if name == "kmsplitq":              # 유선 스플릿: 양손 연결(TRRS) 이 있어야 QMK 가 양손 배열 (없으면 한 손용)
+            cfg_text = toml.read_text(encoding="utf-8")
+            if "trrs" not in cfg_text:
+                trrs = "trrs = { at = [-30.0, 20.0] }\n"
+                cfg_text = cfg_text.replace("[parts]\n", "[parts]\n" + trrs) if "[parts]\n" in cfg_text \
+                    else cfg_text + "\n[parts]\n" + trrs
             toml.write_text(cfg_text, encoding="utf-8")
         r = subprocess.run([sys.executable, str(HERE / "splitgen.py"), str(toml), "-o", str(OUT / name)], capture_output=True, text=True,
                            encoding="utf-8", errors="replace")

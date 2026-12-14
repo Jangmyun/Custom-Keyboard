@@ -8,6 +8,7 @@
 import argparse
 import ast
 import json
+import os
 import subprocess
 import sys
 import time
@@ -41,9 +42,13 @@ def unrouted_at_edge(gen):
     return 0
 
 
+# 해시 섞기를 고정: 넷·집합 순서가 실행마다 바뀌면 배선 결과(실패 넷, 비아 수)도 바뀌어 비교가 흔들린다
+ENV = dict(os.environ, PYTHONHASHSEED="0")
+
+
 def run(args, timeout=1800):
     r = subprocess.run([PY, *map(str, args)], capture_output=True, text=True, encoding="utf-8", errors="replace",
-                       timeout=timeout)
+                       timeout=timeout, env=ENV)
     return r.returncode, [l for l in (r.stdout + r.stderr).splitlines() if "image handler" not in l]
 
 

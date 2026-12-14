@@ -49,7 +49,62 @@ def base(**over):
     return c
 
 
+def kle_cfg(name):
+    """examples/<name>.json (KLE) → kle.py 로 바꾼 설정 dict (전부, 키 18개 넘으면 매트릭스)."""
+    import json
+    import kle
+    text, _ = kle.convert(json.loads((HERE / "examples" / f"{name}.json").read_text(encoding="utf-8")), "kle", "supermini_nrf52840",
+                          19.05, True, 18)
+    return tomllib.loads(text)
+
+
+def outline_size(cfg, **over):
+    """키캡 외곽(board.outline_boxes 없이)·플레이트 크기 (mm). over = base() 와 같은 '__' 경로 바꿈."""
+    import kicad_pcb
+    import model
+    import plate
+    c = copy.deepcopy(cfg)
+    for path, v in dict(board__outline_boxes=[], **over).items():
+        d = c
+        ks = path.split("__")
+        for k in ks[:-1]:
+            d = d.setdefault(k, {})
+        d[ks[-1]] = v
+    m = model.build(c)
+    bb = kicad_pcb.outline_of(m).BBox()
+    import pcbnew
+    tmp = OUT / "_size"
+    tmp.mkdir(parents=True, exist_ok=True)
+    _, psize, _, _ = plate.write(m, tmp)
+    return (pcbnew.ToMM(bb.GetWidth()), pcbnew.ToMM(bb.GetHeight())), psize
+
+
+def near(a, b, tol=0.05):
+    return all(abs(x - y) <= tol for x, y in zip(a, b))
+
+
+# 크기 검사: 이름 → (설정 → 오류 글자 또는 None). 외곽 = 키캡 합집합 + outline_round [4, 3] (둘레 1 mm), 플레이트 = 여백 0.5 mm
+def chk_kle_mixed(cfg):
+    ks = cfg["layout"]["keys"]
+    got = sorted((k.get("w", 1.0), k.get("h", 1.0)) for k in ks if (k.get("w", 1.0), k.get("h", 1.0)) != (1.0, 1.0))
+    want = sorted([(1.5, 1.0), (1.75, 1.0), (1.0, 2.0), (2.0, 1.0)] + [(1.25, 1.0)] * 4)
+    if got != want:
+        return f"키 크기 {got} ≠ {want}"
+    (bw, bh), (pw, ph) = outline_size(cfg)
+    if not near((bw, bh), (6.75 * 19.05 + 2, 4 * 19.05 + 2)) or not near((pw, ph), (6.75 * 19.05 + 1, 4 * 19.05 + 1)):
+        return f"외곽 {bw:.2f}×{bh:.2f}, 플레이트 {pw:.2f}×{ph:.2f} (6.75u × 4u 이어야)"
+    return None
+
+
+def chk_choc_unit(cfg):
+    (bw, bh), (pw, ph) = outline_size(cfg, layout__thumbs=[])      # 본체 5열 × 3행만, 엇갈림 0 ~ 7 mm
+    if not near((bw, bh), (5 * 18 + 2, 3 * 17 + 7 + 2)) or not near((pw, ph), (5 * 18 + 1, 3 * 17 + 7 + 1)):
+        return f"Choc 외곽 {bw:.2f}×{bh:.2f}, 플레이트 {pw:.2f}×{ph:.2f} (간격 18 × 17 이어야)"
+    return None
+
+
 WIDE = [[-10.5, 54.0, 40.0, 73.5], [-60.0, 0.0, -9.0, 120.0], [85.0, 0.0, 125.0, 60.0]]
+GEOM = {"KLE_넓은키_1.25u줄_2u_세로2u": chk_kle_mixed, "Choc_간격_기본": chk_choc_unit}
 CASES = [
     ("기본_split36", base(), "PASS"),
     ("엔코더2_직결_GPIO부족", base(wiring__mode="direct", layout__rows=2,
@@ -93,6 +148,10 @@ CASES = [
                       switch__footprint="choc_hotswap_reversible"), "PASS"),
     ("RP2040Zero_엔코더_매트릭스", base(mcu__preset="rp2040_zero", parts__battery=None, parts__power=None, parts__reset=None,
                                         parts__encoder={"at": [102.0, 30.0]}, board__outline_boxes=WIDE), "PASS"),
+    ("KLE_넓은키_1.25u줄_2u_세로2u", kle_cfg("kle_mixed"), "PASS"),
+    ("Choc_간격_기본", base(switch__footprint="choc_hotswap_reversible", layout__unit=None, wiring__diode_offset=None,
+                           board__holes=[]), "PASS"),
+    ("키크기_범위밖", base(layout__thumbs=[{"x": 49.0, "y": 62.5, "w": 0, "matrix": [3, 2]}]), "키 크기"),
 ]
 
 
@@ -118,6 +177,10 @@ def main():
         else:
             ok = r.returncode != 0 and any(expect in l for l in out)
             got = next((l.strip() for l in out[::-1] if "Error" in l or "부족" in l or "없음" in l), out[-1] if out else "?")
+        if ok and name in GEOM:           # 키캡 크기·간격 → 외곽·플레이트 크기
+            err = GEOM[name](cfg)
+            if err:
+                ok, got = False, err
         if ok and expect == "PASS":       # 펌웨어 행렬 변환: RC 중복 없음, 개수 = columns × rows 안
             import re as _re
             for dt in (OUT / name / "zmk-config").rglob("*.dtsi"):

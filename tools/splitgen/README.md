@@ -87,7 +87,8 @@ duo34 로 만든 ZMK 양손 핀·행렬 변환은 손으로 쓴 `keyboards/duo34
 
 양면: `mx_hotswap_reversible` (Kailh MX 소켓), `choc_hotswap_reversible` (Kailh PG1350 소켓), `mx_solder_reversible`, `choc_solder_reversible`.
 단면(소켓 B 면만, 리버서블 아닌 보드용): `mx_hotswap`, `choc_hotswap`.
-Choc 는 `layout.unit = [18, 17]` 처럼 가로·세로 간격을 따로 줄 수 있다.
+`layout.unit` 을 안 주면 MX 는 19.05 mm, Choc(`choc_*`)는 `[18, 17]` (가로·세로 간격 따로)가 기본.
+웹 UI 에서 MX ↔ Choc 를 바꾸면 간격이 다른 쪽 기본값 그대로일 때만 새 기본으로 같이 바뀐다 (직접 정한 간격은 그대로).
 
 ## 설정
 
@@ -96,8 +97,8 @@ Choc 는 `layout.unit = [18, 17]` 처럼 가로·세로 간격을 따로 줄 수
 | 키 | 뜻 |
 |---|---|
 | `layout.rows`, `layout.column_stagger`, `layout.unit` | 본체 격자, 열별 y 오프셋, 키 간격 (숫자 또는 `[x, y]`) |
-| `layout.thumbs` | `{x, y, rot, matrix = [행, 열]}` |
-| `layout.keys` | 위 대신 키 전체를 `{x, y, rot, row, col, diode = {x, y, rot, back, fp}, swap}` 로 (유니바디·가져오기). `diode` 는 다이오드 중심·각도·면·`fp` (`"tht"` DO-35 / `"sod123"`), `swap = true` 면 소켓 1·2 핀 역할을 바꿈 (원본과 다이오드 쪽 패드 자리 맞춤) |
+| `layout.thumbs` | `{x, y, rot, w, h, matrix = [행, 열]}` |
+| `layout.keys` | 위 대신 키 전체를 `{x, y, rot, w, h, row, col, diode = {x, y, rot, back, fp}, swap}` 로 (유니바디·가져오기·KLE). `x, y` = 키(스위치) 중심 mm, `w, h` = 키캡 크기 (키 단위, 기본 1 — 1.25·1.5·2u, 세로 2u 등): 보드 외곽·플레이트·웹 UI 가 키캡 크기 사각형을 쓰고 스위치는 가운데. `diode` 는 다이오드 중심·각도·면·`fp` (`"tht"` DO-35 / `"sod123"`), `swap = true` 면 소켓 1·2 핀 역할을 바꿈 (원본과 다이오드 쪽 패드 자리 맞춤) |
 | `wiring.mode` | `direct` (키마다 GPIO) / `matrix` (COL2ROW, 1N4148 THT) |
 | `wiring.diode_offset` | 매트릭스 다이오드 중심, 키 기준 (MX 기본 `[0, 5.8]`, Choc `[0, -5.6]`) |
 | `wiring.diode_footprint` | 키마다 정하지 않았을 때 다이오드 풋프린트 `"tht"` (기본) / `"sod123"` |
@@ -123,7 +124,7 @@ python kle.py examples/kle_split42.json -o my.toml --name my42 --mcu supermini_n
 "C:/Program Files/KiCad/10.0/bin/python.exe" splitgen.py my.toml
 ```
 
-회전 묶음(r, rx, ry)·키 크기·x/y 이동을 KLE 규칙대로 풀고, 위 왼쪽 글자가 `행,열`(VIA 식)이면 그 매트릭스를 쓴다.
+회전 묶음(r, rx, ry)·키 크기(w, h → 키 중심 = 왼쪽 위 + w/2, h/2, 설정에 `w`·`h` 로 남김)·x/y 이동을 KLE 규칙대로 풀고, 위 왼쪽 글자가 `행,열`(VIA 식)이면 그 매트릭스를 쓴다.
 글자가 없으면 키 18개 이하는 직결, 넘으면 y 줄·x 순서로 행·열을 추정.
 **MCU 자동 배치**: 1 mm 격자·0/90° 후보 중 키와 겹치지 않는(+1.5 mm) 자리에서 보드 테두리가 가장 덜 커지는 곳, 같으면 안쪽(검지·엄지) 가까이.
 리셋·배터리 등 다른 부품 위치는 설정이나 웹 UI 에서 정한다.

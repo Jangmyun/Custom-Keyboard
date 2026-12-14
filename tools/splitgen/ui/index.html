@@ -218,7 +218,11 @@ function draw(refit) {
   const bad = new Set(issues.flatMap(i => i.refs));
   for (const p of pv.parts) {
     const g = el("g", { transform: partTransform(p), "data-ref": p.ref, style: DRAG_KINDS.has(p.kind) && cfgTarget(p) ? "cursor:move" : "" }, svg);
-    if (p.kind === "switch") el("rect", { x: -9, y: -9, width: 18, height: 18, rx: 1.5, fill: "none", stroke: "var(--key)", "stroke-width": 0.35 }, g);
+    if (p.kind === "switch") {         // 키캡 = w × h 키 단위 (간격 pv.unit), 사이 틈 1.05 mm (MX 1u = 18 mm)
+      const k = pv.keys[+p.ref.slice(2) - 1] || {}, [ux, uy] = pv.unit || [19.05, 19.05];
+      const kw = (k.w || 1) * ux - 1.05, kh = (k.h || 1) * uy - 1.05;
+      el("rect", { x: -kw / 2, y: -kh / 2, width: kw, height: kh, rx: 1.5, fill: "none", stroke: "var(--key)", "stroke-width": 0.35 }, g);
+    }
     const [x0, y0, x1, y1] = p.box;
     el("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: "transparent",
       stroke: bad.has(p.ref) ? "var(--bad)" : (sel && sel.ref === p.ref ? "var(--sel)" : "none"), "stroke-width": 0.5, "stroke-dasharray": bad.has(p.ref) ? "1 0.6" : "" }, g);
@@ -299,7 +303,14 @@ function showBoard() {
 function boardEdit(fn) { return () => { remember(); fn(); pushCfg(); }; }
 $("#bName").onchange = boardEdit(() => { cfg.name = $("#bName").value.trim() || "board"; });
 $("#bMcu").onchange = boardEdit(() => { cfg.mcu.preset = $("#bMcu").value; });
-$("#bSw").onchange = boardEdit(() => { (cfg.switch = cfg.switch || {}).footprint = $("#bSw").value; });
+const UNIT_MX = 19.05, UNIT_CHOC = [18.0, 17.0];      // 스위치 종류별 기본 키 간격 (model.CHOC_UNIT 와 같게)
+function sameUnit(a, b) { const f = (u) => Array.isArray(u) ? u : [u, u]; return a !== undefined && f(a).every((v, i) => Math.abs(v - f(b)[i]) < 1e-6); }
+$("#bSw").onchange = boardEdit(() => {
+  const L = cfg.layout, choc = $("#bSw").value.startsWith("choc");
+  (cfg.switch = cfg.switch || {}).footprint = $("#bSw").value;
+  // 간격이 다른 쪽 기본값 그대로면 새 스위치 기본으로 바꾼다 (사용자가 정한 다른 간격은 그대로). 없으면 서버가 기본을 쓴다
+  if (sameUnit(L.unit, choc ? UNIT_MX : UNIT_CHOC)) L.unit = choc ? [...UNIT_CHOC] : UNIT_MX;
+});
 $("#bMode").onchange = boardEdit(() => { (cfg.wiring = cfg.wiring || {}).mode = $("#bMode").value; });
 $("#bRev").onchange = boardEdit(() => { (cfg.board = cfg.board || {}).reversible = $("#bRev").checked; });
 $("#bSplit").onchange = boardEdit(() => { const b = (cfg.board = cfg.board || {});
@@ -349,8 +360,11 @@ function freeKeys() {
   if (!cfg || cfg.layout.keys) return true;
   remember();
   const matrix = (cfg.wiring || {}).mode === "matrix";
-  cfg.layout = { unit: cfg.layout.unit || 19.05, keys: pv.keys.map(k => {
+  const unit = cfg.layout.unit;
+  cfg.layout = { ...(unit !== undefined ? { unit } : {}), keys: pv.keys.map(k => {      // 간격이 없으면 스위치 기본 (MX 19.05, Choc 18 × 17)
     const e = { x: +k.x.toFixed(3), y: +k.y.toFixed(3), rot: k.rot || 0 };
+    if ((k.w || 1) !== 1) e.w = k.w;
+    if ((k.h || 1) !== 1) e.h = k.h;
     if (matrix) { e.row = k.row; e.col = k.col; }
     return e; }) };
   pushCfg(); status("키 자유 편집: 모든 키를 끌 수 있어요", "ok"); return true;
@@ -370,7 +384,7 @@ function duplicateKey() {
   const i = selKeyIndex(); if (i < 0) return;
   if (!cfg.layout.keys) { status("먼저 '키 자유 편집'을 누르세요", "bad"); return; }
   remember();
-  const k = { ...cfg.layout.keys[i] }, u = Array.isArray(cfg.layout.unit) ? cfg.layout.unit[0] : (cfg.layout.unit || 19.05);
+  const k = { ...cfg.layout.keys[i] }, u = (pv.unit || [19.05])[0] * (k.w || 1);     // 키 폭만큼 오른쪽에
   const a = (k.rot || 0) * Math.PI / 180;
   k.x = +(k.x + u * Math.cos(a)).toFixed(3); k.y = +(k.y - u * Math.sin(a)).toFixed(3);
   if (k.col !== undefined) k.col = Math.max(...cfg.layout.keys.filter(q => q.row === k.row).map(q => q.col)) + 1;

@@ -52,12 +52,17 @@ def parse(data):
 
 
 def left_half(keys):
-    xs = sorted(k["x"] for k in keys)
-    gaps = [(b - a, (a + b) / 2) for a, b in zip(xs, xs[1:])]
-    if not gaps:
+    """키캡 가장자리(x ± w/2) 사이 가로 빈틈이 1u 이상이면 (사이에 키 하나 이상 빈 자리) 양손으로 보고 왼손만.
+    넓은 키(스페이스바 등)는 중심이 아니라 가장자리로 재야 빈틈을 잘못 보지 않는다."""
+    if len(keys) < 2:
         return keys, None
+    span = sorted((k["x"] - k["w"] / 2, k["x"] + k["w"] / 2) for k in keys)
+    gaps, right = [], span[0][1]
+    for x0, x1 in span[1:]:
+        gaps.append((x0 - right, (x0 + right) / 2))
+        right = max(right, x1)
     g, mid = max(gaps)
-    if g < 1.0 + 1e-6 + 1.0:        # 키 중심 사이 2u 이상 벌어져야 (사이에 키 하나 이상 빈 자리) 양손으로 본다
+    if g < 1.0 + 1e-6:
         return keys, None
     return [k for k in keys if k["x"] < mid], mid
 
@@ -73,12 +78,14 @@ def matrix_of(keys):
     else:
         return rc
     # 추정: 회전 없는 키는 y 줄로 행, 행 안에서 x 순서로 열. 회전 키(엄지)는 마지막 행
+    # 세로로 긴 키(h > 1, 숫자패드 Enter 등)는 윗줄 기준 (키 위 가장자리 + 0.5u)
+    top = lambda k: k["y"] - (k["h"] - 1) / 2
     plain = [k for k in keys if abs(k["r"]) < 1e-6]
-    ys = sorted({round(k["y"] * 2) / 2 for k in plain})
+    ys = sorted({round(top(k) * 2) / 2 for k in plain})
     out = []
     for k in keys:
         if abs(k["r"]) < 1e-6:
-            row = min(range(len(ys)), key=lambda i: abs(ys[i] - k["y"]))
+            row = min(range(len(ys)), key=lambda i: abs(ys[i] - top(k)))
         else:
             row = len(ys)
         out.append([row, None, k["x"]])
@@ -117,7 +124,7 @@ def place_mcu(keys, unit, preset, gap=1.5):
         w, h = x1 - x0, y1 - y0
     except (ImportError, KeyError):
         w, h = 18.0, 33.0
-    sq = [corners(k["x"], k["y"], unit, unit, k["rot"]) for k in keys]
+    sq = [corners(k["x"], k["y"], k.get("w", 1) * unit, k.get("h", 1) * unit, k["rot"]) for k in keys]
     pts = [p for c in sq for p in c]
     bx0, by0 = min(p[0] for p in pts), min(p[1] for p in pts)
     bx1, by1 = max(p[0] for p in pts), max(p[1] for p in pts)
@@ -158,6 +165,9 @@ def convert(data, name, mcu, unit, use_all, max_direct):
     out_keys = []
     for k, (row, col) in zip(keys, rc):
         e = {"x": (k["x"] - ox) * unit, "y": (k["y"] - oy) * unit, "rot": -k["r"]}
+        for d in ("w", "h"):          # 1u 가 아닌 키캡 크기 (외곽·플레이트·스태빌라이저가 씀)
+            if abs(k[d] - 1.0) > 1e-9:
+                e[d] = k[d]
         if mode == "matrix":
             e.update(row=row, col=col)
         out_keys.append(e)

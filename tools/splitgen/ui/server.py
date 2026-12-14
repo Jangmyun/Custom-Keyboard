@@ -186,8 +186,8 @@ def _run_job(j, name, cfg, opts):
             j["log"].append(line.rstrip())
     p.wait()
     j["rc"] = p.returncode
-    res = dict(files=[])
     fw = [d for d in (out / "zmk-config", out / "qmk") if d.is_dir()]
+    res = dict(files=[], firmware=[d.name for d in fw])      # 펌웨어 종류 (화면 7단계 안내)
     if fw:                    # 펌웨어 설정 폴더는 zip 하나로 내려받게
         import zipfile
         with zipfile.ZipFile(out / "firmware.zip", "w", zipfile.ZIP_DEFLATED) as zf:
@@ -364,9 +364,13 @@ class H(BaseHTTPRequestHandler):
             return self.api_parse((d / f"{name}.toml").read_text(encoding="utf-8"))
         if path == "/api/kle":
             import kle
+            unit = b.get("unit", 19.05)       # 키 간격 mm (Choc = [18, 17]): 수 하나 또는 [가로, 세로]
+            if not (isinstance(unit, (int, float)) or (isinstance(unit, list) and len(unit) == 2
+                                                        and all(isinstance(v, (int, float)) for v in unit))):
+                return self.send(400, dict(error="unit 은 수 또는 [가로, 세로]"))
             try:
                 text, _ = kle.convert(json.loads(b["json"]), safe_name(b.get("name", "kle")), b.get("mcu", "supermini_nrf52840"),
-                                      19.05, False, 18)
+                                      unit, False, 18)
             except Exception as e:  # noqa: BLE001
                 return self.send(200, dict(error=f"KLE 변환 실패: {type(e).__name__}: {e}"))
             return self.api_parse(text)

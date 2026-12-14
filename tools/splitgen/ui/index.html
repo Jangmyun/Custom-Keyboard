@@ -60,6 +60,36 @@ pre#log { margin: 0; font: 12px/1.35 ui-monospace, Consolas, monospace; backgrou
 ul.issues { margin: 0; padding-left: 18px; font-size: 13px; }
 ul.issues li { cursor: pointer; }
 a { color: var(--acc); }
+/* 단계별 안내 (위저드): 단계 막대 + 오른쪽 '단계' 탭. 전체 보기(body.expert) 에서는 숨기고 원래 화면 그대로 */
+nav#steps { display: flex; gap: 4px; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); overflow-x: auto; }
+nav#steps button.step { display: flex; align-items: center; gap: 6px; flex: 1 0 auto; min-width: 104px; text-align: left; padding: 4px 8px;
+  border-radius: 8px; background: none; border: 1px solid transparent; color: var(--mut); }
+nav#steps button.step b { display: block; font-size: 13px; font-weight: 600; }
+nav#steps button.step small { display: block; font-size: 11px; }
+nav#steps .num { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px;
+  border: 1.5px solid var(--line); color: var(--mut); }
+nav#steps button.step.done .num { background: var(--ok); border-color: var(--ok); color: #fff; }
+nav#steps button.step.stale .num { border-color: var(--warn); color: var(--warn); }
+nav#steps button.step.cur { border-color: var(--acc); color: var(--fg); }
+nav#steps button.step.cur .num { border-color: var(--acc); }
+nav#steps button.step.done.cur .num { border-color: var(--ok); }
+nav#steps button.step.locked { opacity: .55; }
+body.expert nav#steps, body.expert .tabs button[data-tab="tWiz"] { display: none; }
+body:not(.expert) .xp-only { display: none; }
+#tWiz h4 { margin: 6px 0 0; font-size: 13px; }
+#tWiz p { margin: 0; }
+.wzTitle { font-size: 15px; font-weight: 600; }
+.wzRow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wzNav { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
+.wzNav .grow { flex: 1; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.card { text-align: left; padding: 10px; border-radius: 8px; }
+.card b { display: block; font-size: 15px; }
+.card small { display: block; color: var(--mut); font-size: 12px; margin-top: 2px; }
+.card.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.note { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+.note.warn { border-color: var(--warn); } .note.bad { border-color: var(--bad); } .note.ok { border-color: var(--ok); }
+#wzProg { font: 12px/1.35 ui-monospace, Consolas, monospace; color: var(--mut); white-space: pre-wrap; }
 @media (max-width: 760px) { main { flex-direction: column; } aside { width: auto; max-width: none; height: 45vh; border-left: 0; border-top: 1px solid var(--line); } }
 </style>
 </head>
@@ -69,14 +99,16 @@ a { color: var(--acc); }
   <select id="exSel" title="설정 불러오기"></select>
   <button id="loadBtn">불러오기</button>
   <span class="mut">|</span>
-  <label class="chk"><input type="checkbox" id="optRoute">자동 배선</label>
-  <label class="chk"><input type="checkbox" id="optGerber">거버</label>
-  <label class="chk" title="스위치 플레이트 (kicad_pcb + DXF)"><input type="checkbox" id="optPlate">플레이트</label>
+  <label class="chk xp-only"><input type="checkbox" id="optRoute">자동 배선</label>
+  <label class="chk xp-only"><input type="checkbox" id="optGerber">거버</label>
+  <label class="chk xp-only" title="스위치 플레이트 (kicad_pcb + DXF)"><input type="checkbox" id="optPlate">플레이트</label>
   <label class="chk" title="마지막 자동 배선 결과를 그림에 겹쳐 보기"><input type="checkbox" id="showTracks" checked>배선 보기</label>
   <button id="saveBtn" title="ui/work/<이름>/<이름>.toml (Ctrl+S)">저장</button>
-  <button id="genBtn" class="primary">생성·검사</button>
+  <button id="genBtn" class="primary xp-only">생성·검사</button>
+  <button id="modeBtn" title="단계별 안내 ↔ 모든 도구를 한 화면에 (전체 보기)">전체 보기</button>
   <span id="status">준비</span>
 </header>
+<nav id="steps" aria-label="만드는 단계"></nav>
 <main>
   <div id="canvasWrap">
     <svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -85,10 +117,12 @@ a { color: var(--acc); }
   </div>
   <aside>
     <div class="tabs">
+      <button data-tab="tWiz">단계</button>
       <button data-tab="tPart" class="on">부품</button>
       <button data-tab="tCfg">설정</button>
       <button data-tab="tRes">결과</button>
     </div>
+    <div class="tab" id="tWiz"></div>
     <div class="tab on" id="tPart">
       <h3 style="margin:0;font-size:14px">보드</h3>
       <div class="kv" id="boardForm">
@@ -107,7 +141,7 @@ a { color: var(--acc); }
       <div style="display:flex;gap:6px"><input id="impPath" placeholder="기존 .kicad_pcb 경로 (가져오기)" style="flex:1">
         <button id="impBtn">가져오기</button></div>
       <h3 style="margin:8px 0 0;font-size:14px">선택한 부품</h3>
-      <div id="partInfo" class="mut">부품을 누르면 위치·각도를 고칠 수 있어요.</div>
+      <div id="partHome"><div id="partInfo" class="mut">부품을 누르면 위치·각도를 고칠 수 있어요.</div></div>
       <h3 style="margin:8px 0 0;font-size:14px">실시간 점검</h3>
       <ul class="issues" id="liveIssues"></ul>
       <h3 style="margin:8px 0 0;font-size:14px">GPIO 배정</h3>
@@ -185,7 +219,7 @@ async function refresh(body, keepView) {
   if (res.cfg && body.toml !== undefined) cfg = res.cfg;   // 서버가 바꾼 설정은 TOML 을 새로 읽을 때만 받는다
   if (res.toml !== undefined && document.activeElement !== $("#toml")) $("#toml").value = res.toml;
   const err = $("#err");
-  if (res.error) { err.style.display = "block"; err.textContent = res.error; status("설정 오류", "bad"); if (!res.preview) return; }
+  if (res.error) { err.style.display = "block"; err.textContent = res.error; status("설정 오류", "bad"); if (!res.preview) { wzUpdate(); return; } }
   else err.style.display = "none";
   pv = res.preview;
   drcMarks = [];
@@ -258,6 +292,7 @@ function draw(refit) {
   showSignals();
   showBoard();
   if (sel) showPart(pv.parts.find(p => p.ref === sel.ref));
+  wzUpdate();
 }
 
 // ------------------------------------------------------------ 실시간 점검 (근사: 패드 원 겹침, 외곽 밖 패드)
@@ -375,7 +410,7 @@ function showPart(p) {
     for (const id of ["#pX", "#pY", "#pR"]) $(id).onchange = upd;
   }
 }
-function select(p) { sel = p ? { ref: p.ref } : null; tab("tPart"); draw(false); }
+function select(p) { sel = p ? { ref: p.ref } : null; partTab(); draw(false); }
 
 // ------------------------------------------------------------ 키 편집 (layout.keys 로 바꾼 뒤)
 function freeKeys() {
@@ -437,7 +472,7 @@ $("#cv").addEventListener("pointerdown", (e) => {
   if (!pv) return;
   const g = e.target.closest("g[data-ref]"), pt = svgPt(e);
   const p = g && pv.parts.find(q => q.ref === g.dataset.ref);
-  if (p) { sel = { ref: p.ref }; tab("tPart");
+  if (p) { sel = { ref: p.ref }; partTab();
     if (DRAG_KINDS.has(p.kind) && cfgTarget(p)) drag = { p, dx: pt.x - p.at[0], dy: pt.y - p.at[1], g };
     draw(false); }
   else drag = { pan: true, x: e.clientX, y: e.clientY, v: view.slice() };
@@ -477,7 +512,7 @@ document.addEventListener("keydown", (e) => {
 
 // ------------------------------------------------------------ 탭·버튼
 function tab(id) { document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === id));
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === id)); }
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.id === id)); placePartInfo(); }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => tab(b.dataset.tab));
 $("#applyBtn").onclick = () => { if (cfg) remember(); refresh({ toml: $("#toml").value }, true); };
 async function save() { if (!cfg) return; const r = await api("/api/save", { cfg });
@@ -486,26 +521,45 @@ $("#saveBtn").onclick = save;
 $("#loadBtn").onclick = async () => { const res = await fetch("/api/load?path=" + encodeURIComponent($("#exSel").value)); const j = await res.json();
   if (j.cfg) cfg = j.cfg; $("#toml").value = j.toml || ""; sel = null; routed = null; history = [];
   if (j.error) { $("#err").style.display = "block"; $("#err").textContent = j.error; } else $("#err").style.display = "none";
+  wzReset([1, 2, 3]);           // 파일에 스위치·배치·리버서블이 이미 정해져 있다
   pv = j.preview || null; drcMarks = []; draw(true);
   try { localStorage.setItem("splitgen.last", $("#exSel").value); } catch (_) {}
   if (pv) status(`${cfg.name} 불러옴`); };
 
-$("#genBtn").onclick = async () => {
-  if (!cfg) return;
-  $("#genBtn").disabled = true; tab("tRes"); $("#log").textContent = ""; $("#resBody").innerHTML = "";
-  const opts = { route: $("#optRoute").checked, gerber: $("#optGerber").checked, plate: $("#optPlate").checked };
+// 생성 작업 하나 (전체 보기의 '생성·검사' 와 단계별 안내가 같이 씀). 끝나면 wz.last 에 결과를 적고 그 결과를 돌려준다
+let genBusy = false;
+async function runGenerate(opts, toResults) {
+  if (!cfg || genBusy) return null;
+  genBusy = true; $("#genBtn").disabled = true;
+  const hash = cfgKey(), epoch = wz.epoch;
+  if (toResults) tab("tRes");
+  $("#log").textContent = ""; $("#resBody").innerHTML = "";
   $("#resHead").innerHTML = `<span class="mut">생성 중${opts.route ? " (자동 배선은 1–3분)" : ""}…</span>`;
-  status("생성 중…");
-  const { job } = await api("/api/generate", { cfg, opts });
-  let n = 0;
-  const poll = async () => {
-    const j = await (await fetch(`/api/job/${job}?since=${n}`)).json();
-    n = j.n; if (j.log.length) { $("#log").textContent += j.log.join("\n") + "\n"; $("#log").scrollTop = 1e9; }
-    if (!j.done) return setTimeout(poll, 700);
-    $("#genBtn").disabled = false; showResult(j);
-  };
-  poll();
-};
+  status("생성 중…"); wzUpdate();
+  try {
+    const { job } = await api("/api/generate", { cfg, opts });
+    let n = 0, j;
+    for (;;) {
+      j = await (await fetch(`/api/job/${job}?since=${n}`)).json();
+      n = j.n; if (j.log.length) { $("#log").textContent += j.log.join("\n") + "\n"; $("#log").scrollTop = 1e9;
+        const pg = $("#wzProg"); if (pg) pg.textContent = j.log.filter(l => l.trim()).slice(-2).join("\n"); }
+      if (j.done) break;
+      await new Promise(r => setTimeout(r, 700));
+    }
+    genBusy = false;
+    const pass = showResult(j), r = j.result || {};
+    if (epoch === wz.epoch) {        // 그새 다른 보드를 불러왔으면 이 결과는 단계 상태에 안 넣는다
+      wz.last = { hash, opts, pass, rc: j.rc, seconds: j.seconds, files: r.files || [], firmware: r.firmware || [],
+        unconnected: r.unconnected, drcN: (r.drc || []).length };
+      if (pass) wz.okOnce = true;
+      if (opts.route) wz.route = wz.last;
+    }
+    return j;
+  } catch (e) {
+    status("생성 요청 실패: " + e, "bad"); return null;
+  } finally { genBusy = false; $("#genBtn").disabled = false; wzUpdate(true); }
+}
+$("#genBtn").onclick = () => runGenerate({ route: $("#optRoute").checked, gerber: $("#optGerber").checked, plate: $("#optPlate").checked }, true);
 function showResult(j) {
   const log = $("#log").textContent, pass = /\nPASS\n?$/.test(log.trimEnd() + "\n") || log.trimEnd().endsWith("PASS");
   const r = j.result || {};
@@ -529,6 +583,7 @@ function showResult(j) {
     const v = r.drc[+li.dataset.i]; drcMarks = v.items; draw(false); });
   routed = r.tracks ? { tracks: r.tracks, vias: r.vias } : null;
   drcMarks = (r.drc || []).flatMap(v => v.items); draw(false);
+  return pass;
 }
 $("#showTracks").onchange = () => draw(false);
 
@@ -538,23 +593,258 @@ $("#impBtn").onclick = async () => {
   if (cfg) remember();
   const res = await api("/api/import", { path });
   if (res.error && !res.preview) { $("#err").style.display = "block"; $("#err").textContent = res.error; status("가져오기 실패", "bad"); return; }
+  wzReset([1, 2, 3]);
   cfg = res.cfg; $("#toml").value = res.toml; pv = res.preview; sel = null; drcMarks = []; draw(true);
   status(`${cfg.name} 가져옴 (단면 설정 · 메모는 설정 탭 주석)`, "ok");
 };
 
 // ------------------------------------------------------------ KLE 끌어 놓기
 document.addEventListener("dragover", (e) => e.preventDefault());
-document.addEventListener("drop", async (e) => {
+document.addEventListener("drop", (e) => {
   e.preventDefault();
-  const f = e.dataTransfer.files[0]; if (!f) return;
-  const text = await f.text();
-  if (cfg) remember();
-  const name = f.name.replace(/\.json$/i, "").replace(/[^\w-]/g, "_").slice(0, 30) || "kle";
-  const res = await api("/api/kle", { json: text, name, mcu: $("#bMcu").value || "supermini_nrf52840" });
-  if (res.error && !res.preview) { $("#err").style.display = "block"; $("#err").textContent = res.error; return; }
-  cfg = res.cfg; $("#toml").value = res.toml; pv = res.preview; sel = null; drcMarks = []; draw(true);
-  status(`KLE ${f.name} → ${cfg.name} (MCU 위치는 임시: 끌어서 옮기세요)`, "ok");
+  const f = e.dataTransfer.files[0]; if (f) importKle(f);
 });
+async function importKle(f) {      // KLE JSON → 새 보드. 고른 스위치(1단계)는 그대로 두고 키 간격도 그 스위치에 맞춰 변환
+  const text = await f.text();
+  const fp = (cfg && (cfg.switch || {}).footprint) || "mx_hotswap_reversible", choc = fp.startsWith("choc");
+  const name = f.name.replace(/\.json$/i, "").replace(/[^\w-]/g, "_").slice(0, 30) || "kle";
+  const res = await api("/api/kle", { json: text, name, mcu: $("#bMcu").value || "supermini_nrf52840", unit: choc ? [...UNIT_CHOC] : UNIT_MX });
+  if (res.error && !res.preview) { $("#err").style.display = "block"; $("#err").textContent = res.error; status("KLE 가져오기 실패", "bad"); return; }
+  if (cfg) remember();
+  const keep1 = wz.done.has(1);
+  wzReset(keep1 ? [1, 2] : [2]);
+  cfg = res.cfg; cfg.switch = { footprint: fp }; sel = null; drcMarks = [];
+  await refresh({ cfg });       // 스위치를 넣은 설정으로 미리보기·TOML 다시
+  status(`KLE ${f.name} → ${cfg.name} (${choc ? "Choc 18 × 17 mm" : "MX 19.05 mm"} 간격 · MCU 위치는 자동: 끌어서 옮길 수 있어요)`, "ok");
+}
+
+// ------------------------------------------------------------ 단계별 안내 (위저드)
+// 1 스위치 → 2 배치 → 3 리버서블 → 4 회로도·PCB 생성 → 5 나사 구멍 → 6 배선·거버 → 7 펌웨어.
+// 컨트롤은 새로 만들지 않고 기존 것(부품 탭 보드 칸, 버튼, 생성 작업)을 그대로 부른다. '전체 보기' 는 예전 화면 그대로.
+const STEPS = [
+  { n: 1, t: "스위치", d: "MX · Choc" },
+  { n: 2, t: "배치", d: "편집 · KLE" },
+  { n: 3, t: "리버서블", d: "양면 · 스플릿" },
+  { n: 4, t: "생성", d: "회로도 · PCB" },
+  { n: 5, t: "나사 구멍", d: "직접 · 자동" },
+  { n: 6, t: "배선 · 거버", d: "자동 배선" },
+  { n: 7, t: "펌웨어", d: "ZMK · QMK" },
+];
+// done = 사용자가 확인하고 넘어간 단계 (1·2·3·5·7), last = 마지막 생성 결과, route = 마지막 배선 생성, okOnce = 이 보드로 PASS 가 한 번이라도
+const wz = { step: 1, done: new Set(), last: null, route: null, okOnce: false, epoch: 0 };
+let switchList = [];
+function cfgKey() { return JSON.stringify(cfg); }
+function wzReset(done) { wz.done = new Set(done); wz.last = null; wz.route = null; wz.okOnce = false; wz.epoch++; }
+function expert() { return document.body.classList.contains("expert"); }
+function wizOpen() { return !expert() && $("#tWiz").classList.contains("on"); }
+function partTab() { if (!wizOpen()) tab("tPart"); }     // 단계 화면에서는 탭을 그대로 (선택 부품은 2·5단계 안에 보임)
+function placePartInfo() {            // '선택한 부품' 칸 하나를 부품 탭 ↔ 단계 화면 사이에서 옮겨 쓴다
+  const slot = $("#wzPartSlot"), pi = $("#partInfo");
+  (slot && wizOpen() ? slot : $("#partHome")).appendChild(pi);
+}
+function hasHoles() { const h = (cfg && cfg.board || {}).holes; return h === "auto" || (Array.isArray(h) && h.length > 0); }
+function cfgBroken() { return !pv || $("#err").style.display === "block"; }
+function stepInfo(n) {
+  const fresh = (r) => r && r.hash === cfgKey();
+  const fw = wz.last && wz.last.files.some(f => f.endsWith("/firmware.zip"));
+  switch (n) {
+    case 1: return { done: wz.done.has(1) };
+    case 2: return { done: wz.done.has(2) && !cfgBroken() };
+    case 3: return { done: wz.done.has(3) };
+    case 4: return { locked: cfgBroken() && "설정 오류부터 고쳐야 해요 (빨간 상자 참고)", need: 2,
+      done: !!(wz.last && wz.last.pass), stale: !!(wz.last && wz.last.pass && !fresh(wz.last)) };
+    case 5: return { locked: !wz.okOnce && "4단계 생성·검사를 먼저 통과해야 해요", need: 4, done: hasHoles() || wz.done.has(5) };
+    case 6: { const r = wz.route; const ok = !!(r && r.pass && r.opts.gerber);
+      return { locked: (cfgBroken() && "설정 오류부터 고쳐야 해요") || (!wz.okOnce && "배선 전에 4단계 생성·검사를 먼저 통과해야 해요"), need: 4,
+        done: ok, stale: ok && !fresh(r) }; }
+    case 7: return { locked: !fw && "생성 결과에 펌웨어 설정이 있어야 해요 (4·6단계 생성)", need: 4,
+      done: wz.done.has(7) && fw, stale: wz.done.has(7) && fw && !fresh(wz.last) };
+  }
+}
+function renderSteps() {
+  const nav = $("#steps"); nav.innerHTML = "";
+  for (const s of STEPS) {
+    const st = stepInfo(s.n), b = document.createElement("button");
+    if (st.locked) st.done = false;          // 앞 단계가 안 끝났으면 (파일에 구멍이 있어도) 끝남 표시는 아직
+    b.className = "step" + (s.n === wz.step ? " cur" : "") + (st.done ? (st.stale ? " stale" : " done") : "") + (st.locked ? " locked" : "");
+    b.innerHTML = `<span class="num">${st.done && !st.stale ? "✓" : s.n}</span><span><b>${s.t}</b><small>${s.d}</small></span>`;
+    b.title = st.locked ? "잠김: " + st.locked : st.stale ? "설정이 바뀌어 다시 해야 해요" : st.done ? "끝남" : "";
+    b.onclick = () => goStep(s.n);
+    nav.appendChild(b);
+  }
+}
+function goStep(n) { wz.step = Math.max(1, Math.min(7, n)); tab("tWiz"); renderWiz(true); renderSteps(); }
+function wzUpdate(force) { if (expert()) return; renderSteps(); renderWiz(force); }
+function swFamily() { return ((cfg && cfg.switch || {}).footprint || "mx_hotswap_reversible").startsWith("choc") ? "choc" : "mx"; }
+function swVariant() { const f = (cfg && cfg.switch || {}).footprint || "mx_hotswap_reversible"; return f.replace(/^(mx|choc)_/, ""); }
+function setSwitch(fp) { if (!switchList.includes(fp)) return status(`스위치 ${fp} 없음`, "bad"); $("#bSw").value = fp; $("#bSw").onchange(); }
+function proxy(id, target) {          // 단계 화면 칸 → 부품 탭의 같은 칸 (값 넣고 원래 처리기를 부른다)
+  const a = $(id), t = $(target); if (!a || !t) return;
+  const fire = () => { if (t.onchange) t.onchange(); };
+  if (a.type === "checkbox") { a.checked = t.checked; a.onchange = () => { t.checked = a.checked; fire(); }; }
+  else { a.innerHTML = t.innerHTML; a.value = t.value; a.disabled = t.disabled; a.onchange = () => { t.value = a.value; fire(); }; }
+}
+function genSummary(r, routeRun) {
+  if (!r) return "";
+  const stale = r.hash !== cfgKey();
+  return `<div class="note ${r.pass ? (stale ? "warn" : "ok") : "bad"}"><b class="${r.pass ? "ok" : "bad"}">${r.pass ? "PASS" : "FAIL"}</b>
+    <span class="mut">${r.seconds}s · DRC/패리티 ${r.drcN}개${routeRun ? ` · 남은 연결 ${r.unconnected ?? "?"}` : ""}</span>
+    ${stale ? '<div class="warn">그 뒤로 설정이 바뀌었어요 — 다시 돌려야 결과가 맞아요.</div>' : ""}
+    ${r.pass ? "" : '<div>자세한 로그·DRC 위치는 <a href="#" data-go="tRes">결과 탭</a>에서 (그림에 빨간 원으로도 표시).</div>'}</div>`;
+}
+const STEP_HTML = {
+  1: () => `<p class="mut">키 스위치 종류를 고르세요. 키 간격·풋프린트·스태빌라이저(MX 2u 이상)가 이 선택을 따라요.</p>
+    <div class="cards">
+      <button class="card ${swFamily() === "mx" ? "on" : ""}" data-fam="mx"><b>MX</b><small>Cherry MX 호환 · 키 간격 19.05 mm · 2u 이상 스태빌라이저</small></button>
+      <button class="card ${swFamily() === "choc" ? "on" : ""}" data-fam="choc"><b>Choc</b><small>Kailh Choc V1 로우프로파일 · 키 간격 18 × 17 mm</small></button>
+    </div>
+    <div class="kv"><span>장착</span><select id="wSwVar">
+      <option value="hotswap_reversible">핫스왑 소켓 · 양면 공용</option>
+      <option value="solder_reversible">납땜 · 양면 공용</option>
+      <option value="hotswap">핫스왑 소켓 · 단면 (리버서블 아닌 보드)</option></select></div>
+    <p class="mut">지금: <code>${(cfg.switch || {}).footprint || "mx_hotswap_reversible"}</code> · 키 간격 ${(pv && pv.unit || [19.05, 19.05]).join(" × ")} mm</p>`,
+  2: () => {
+    const nk = pv ? pv.parts.filter(p => p.kind === "switch").length : 0, iss = pv ? liveChecks().length : 0;
+    return `<p class="mut">키 배치를 정하세요. 예제·저장한 보드에서 시작하거나, KLE(keyboard-layout-editor.com) JSON 을 가져오거나, 그림에서 키를 끌어 고쳐요.</p>
+    <h4>시작점</h4>
+    <div class="wzRow"><select id="wEx" style="flex:1;min-width:0"></select><button id="wLoad">불러오기</button></div>
+    <div class="wzRow"><button id="wKle">KLE JSON 파일 고르기…</button><input type="file" id="wKleFile" accept=".json,application/json" hidden>
+      <span class="mut" style="font-size:12px">화면에 끌어 놓아도 돼요 · 1단계 스위치 간격으로 변환</span></div>
+    <h4>편집</h4>
+    <div class="wzRow"><button id="wFree" ${cfg.layout.keys ? "disabled" : ""}>키 자유 편집</button>
+      <span class="mut" style="font-size:12px">${cfg.layout.keys ? "모든 키를 끌 수 있어요" : "지금은 열 엇갈림 격자 (엄지 키만 끌림)"}</span></div>
+    <div class="mut" style="font-size:12px">끌기: 이동 · R / Shift+R: 회전 · D: 복제 · Delete: 삭제 · Ctrl+Z: 되돌리기. 키를 누르면 아래에서 글자(펌웨어 키맵)를 넣어요.</div>
+    <div class="kv"><span>MCU</span><select id="wMcu"></select><span>배선</span><select id="wMode"></select></div>
+    <h4>선택한 부품</h4><div id="wzPartSlot"></div>
+    <div class="note ${iss ? "warn" : "ok"}">${nk}키${pv ? ` · ${pv.size[0]}×${pv.size[1]} mm` : ""} · ${iss ? `겹침·기판 밖 ${iss}건 (부품 탭 실시간 점검)` : "겹침·기판 밖 없음"}</div>`;
+  },
+  3: () => {
+    const rev = (cfg.board || {}).reversible !== false, fp = (cfg.switch || {}).footprint || "mx_hotswap_reversible";
+    return `<p class="mut">한 PCB 를 두 장 만들어 한 장은 뒤집어 오른손으로 쓸지 정해요 (리버서블). 아니면 한 판(유니바디·한 손) 또는 거울 스플릿.</p>
+    <label class="chk" style="color:var(--fg)"><input type="checkbox" id="wRev">양면 공용 (리버서블) — 한 PCB 를 뒤집어 양손</label>
+    <div class="kv"><span>스플릿</span><select id="wSplit"></select></div>
+    <label class="chk" style="color:var(--fg)"><input type="checkbox" id="wRgb">키마다 RGB (SK6812MINI-E)</label>
+    ${rev && !fp.endsWith("_reversible") ? `<div class="note warn">스위치 풋프린트 <code>${fp}</code> 는 단면용이에요. 리버서블이면 양면 공용 풋프린트가 맞아요.
+      <button id="wFixSw">양면 공용으로 바꾸기</button></div>` : ""}
+    ${!rev && fp.endsWith("_reversible") ? `<div class="note mut">리버서블이 아니면 단면 핫스왑(<code>${swFamily()}_hotswap</code>)도 쓸 수 있어요 (1단계).</div>` : ""}
+    ${pv ? `<div class="mut" style="font-size:12px">GPIO ${Object.keys(pv.signals).length}개 · ${pv.reversible ? "왼손·오른손 배정은 부품 탭 표" : "한 손 배정"}</div>` : ""}`;
+  },
+  4: () => `<p class="mut">설정으로 KiCad 회로도(.kicad_sch)·PCB(.kicad_pcb)를 만들고 전기 검사·ERC·DRC·회로도 패리티를 돌려요. 배선은 6단계에서 해요.</p>
+    <label class="chk"><input type="checkbox" id="wPlate">스위치 플레이트도 (kicad_pcb + DXF)</label>
+    <div class="wzRow"><button id="wGen" class="primary">회로도·PCB 생성·검사</button>${genBusy ? '<span class="mut">돌리는 중…</span>' : ""}</div>
+    <div id="wzProg"></div>
+    ${genSummary(wz.last, !!(wz.last && wz.last.opts.route))}`,
+  5: () => {
+    const h = (cfg.board || {}).holes, n = pv ? pv.parts.filter(p => p.kind === "hole").length : 0;
+    const now = h === "auto" ? `자동 ("auto", 생성할 때 자리를 고름) · ${n}개` : Array.isArray(h) && h.length ? `좌표 ${h.length}개 (끌어서 옮길 수 있어요)` : "없음";
+    return `<p class="mut">케이스 고정용 M2 나사 구멍. 자동 배치로 키 사이·외곽 근처 빈 곳을 고르게 채운 뒤 끌어 고치거나, 직접 추가하세요.</p>
+    <div class="note">지금: ${now}</div>
+    <div class="wzRow"><button id="wAutoH" class="primary">자동 배치</button><button id="wAddH">가운데에 하나 추가</button>
+      <button id="wDelH">선택한 구멍 삭제</button><button id="wClrH">모두 지우기</button></div>
+    <div class="mut" style="font-size:12px">구멍 개수는 설정의 board.hole_count (기본 스플릿 6 / 유니바디 8). 구멍 없이 가려면 그냥 '다음'.</div>
+    <h4>선택한 부품</h4><div id="wzPartSlot"></div>`;
+  },
+  6: () => {
+    const r = wz.route, gz = r && r.files.find(f => /_gerber\.zip$/.test(f)), pro = r && r.files.find(f => f.endsWith(".kicad_pro"));
+    return `<p class="mut">자동 배선(2층 A* + 양면 GND 면)으로 트랙을 깔고, 제조용 거버+드릴 zip(JLCPCB 층 구성)을 만들어요. 보드 크기에 따라 1–3분.</p>
+    <label class="chk"><input type="checkbox" id="wPlate6">스위치 플레이트도 (kicad_pcb + DXF)</label>
+    <div class="wzRow"><button id="wRoute" class="primary">자동 배선 + 거버 만들기</button>${genBusy ? '<span class="mut">돌리는 중…</span>' : ""}</div>
+    <div id="wzProg"></div>
+    ${genSummary(r, true)}
+    ${r && r.pass && r.unconnected ? `<div class="note warn">남은 연결 ${r.unconnected}개 — 부품을 조금 옮겨 다시 돌리거나 KiCad 에서 마저 이어요.</div>` : ""}
+    ${gz ? `<div class="wzRow"><a href="/files/${gz}" download>거버 zip 받기</a>${pro ? '<button id="wKicad">KiCad 에서 열기</button>' : ""}</div>` : ""}
+    <label class="chk"><input type="checkbox" id="wShowTr" ${$("#showTracks").checked ? "checked" : ""}>그림에 배선 겹쳐 보기</label>`;
+  },
+  7: () => {
+    const r = wz.last, z = r && r.files.find(f => f.endsWith("/firmware.zip")), fw = (r && r.firmware) || [];
+    const kinds = fw.map(d => d === "zmk-config" ? "<b>ZMK</b> (zmk-config/ — 무선, GitHub Actions 로 빌드)" : "<b>QMK</b> (qmk/ — keyboard.json + keymaps/default, 유선)");
+    return `<p class="mut">생성할 때 펌웨어 설정도 함께 만들어져요. 무선 MCU(nRF52840) → ZMK, 유선 → QMK. 2단계에서 키에 넣은 글자가 기본 키맵이 돼요.</p>
+    ${kinds.length ? `<div class="note">${kinds.join("<br>")}</div>` : ""}
+    ${z ? `<div class="wzRow"><a id="wFw" href="/files/${z}" download><button class="primary">펌웨어 설정 zip 받기</button></a></div>` : ""}
+    ${r && r.hash !== cfgKey() ? '<div class="note warn">그 뒤로 설정이 바뀌었어요 — 4단계에서 다시 생성하면 펌웨어도 새로 만들어져요.</div>' : ""}
+    <div class="mut" style="font-size:12px">ZMK: zip 을 풀어 GitHub 저장소로 올리면 Actions 가 .uf2 를 빌드해요. QMK: qmk/&lt;이름&gt; 을 qmk_firmware/keyboards 아래에 넣고 qmk compile.</div>`;
+  },
+};
+function renderWiz(force) {
+  const box = $("#tWiz");
+  if (!cfg) { box.innerHTML = '<p class="mut">설정을 불러오는 중…</p>'; return; }
+  const ae = document.activeElement;
+  const typing = (ae.tagName === "INPUT" && !["checkbox", "file", "button"].includes(ae.type)) || ae.tagName === "TEXTAREA";
+  if (!force && box.contains(ae) && typing) return;   // 글자를 넣는 중이면 다시 그리지 않는다 (선택 부품 좌표·키 글자)
+  $("#partHome").appendChild($("#partInfo"));          // 다시 그리기 전에 '선택한 부품' 칸을 제자리로
+  const s = STEPS[wz.step - 1], st = stepInfo(wz.step);
+  box.innerHTML = `<div class="wzTitle">${s.n} / 7 · ${s.t}</div>
+    ${st.locked ? `<div class="note bad">잠김: ${st.locked} <button id="wNeed">${st.need}단계로</button></div>` : ""}
+    ${STEP_HTML[s.n]()}
+    <div class="wzNav"><button id="wPrev" ${s.n === 1 ? "disabled" : ""}>이전</button><span class="grow"></span>
+      <button id="wNext" class="${st.locked ? "" : "primary"}" ${s.n === 7 || st.locked ? "disabled" : ""}>${s.n === 7 ? "끝" : "다음"}</button></div>`;
+  wireWiz(s.n, st);
+  placePartInfo();
+}
+function wireWiz(n, st) {
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on("#wPrev", () => goStep(n - 1));
+  on("#wNext", () => { if ([1, 2, 3, 5].includes(n)) wz.done.add(n); goStep(n + 1); });
+  on("#wNeed", () => goStep(st.need));
+  document.querySelectorAll('#tWiz a[data-go]').forEach(a => a.onclick = (e) => { e.preventDefault(); tab(a.dataset.go); });
+  const lockBtns = (...ids) => { for (const id of ids) { const e = $(id); if (e && (st.locked || genBusy)) e.disabled = true; } };
+  if (n === 1) {
+    document.querySelectorAll("#tWiz .card").forEach(c => c.onclick = () => { wz.done.add(1);
+      const v = swVariant(); setSwitch(`${c.dataset.fam}_${v}`); });
+    const v = $("#wSwVar"); v.value = swVariant();
+    v.onchange = () => { wz.done.add(1); setSwitch(`${swFamily()}_${v.value}`); };
+  }
+  if (n === 2) {
+    proxy("#wEx", "#exSel"); $("#wEx").onchange = () => { $("#exSel").value = $("#wEx").value; };
+    on("#wLoad", () => { $("#exSel").value = $("#wEx").value; $("#loadBtn").click(); });
+    on("#wKle", () => $("#wKleFile").click());
+    $("#wKleFile").onchange = (e) => { const f = e.target.files[0]; if (f) importKle(f); };
+    on("#wFree", () => { freeKeys(); wz.done.add(2); });
+    proxy("#wMcu", "#bMcu"); proxy("#wMode", "#bMode");
+  }
+  if (n === 3) {
+    proxy("#wRev", "#bRev"); proxy("#wSplit", "#bSplit"); proxy("#wRgb", "#bRgb");
+    on("#wFixSw", () => setSwitch(`${swFamily()}_hotswap_reversible`));
+  }
+  if (n === 4) {
+    proxy("#wPlate", "#optPlate");
+    on("#wGen", () => runGenerate({ route: false, gerber: false, plate: $("#optPlate").checked }));
+    lockBtns("#wGen");
+  }
+  if (n === 5) {
+    on("#wAutoH", async () => { await autoHoles(); wz.done.add(5); renderSteps(); });
+    on("#wAddH", () => {
+      if ((cfg.board || {}).holes === "auto") return status("자동(\"auto\") 상태예요: '자동 배치' 로 좌표를 받은 뒤 더하세요", "warn");
+      remember(); const b = bounds(), B = (cfg.board = cfg.board || {});
+      if (!Array.isArray(B.holes)) B.holes = [];
+      B.holes.push([+((b[0] + b[2]) / 2).toFixed(2), +((b[1] + b[3]) / 2).toFixed(2)]);
+      sel = { ref: `H${B.holes.length}` }; pushCfg(); status("구멍을 가운데에 추가: 끌어서 옮기세요", "ok");
+    });
+    on("#wDelH", () => {
+      const p = sel && pv.parts.find(q => q.ref === sel.ref), H = (cfg.board || {}).holes;
+      if (!p || p.kind !== "hole") return status("먼저 그림에서 구멍을 누르세요", "warn");
+      if (!Array.isArray(H)) return status("자동(\"auto\") 구멍은 '자동 배치' 로 좌표를 받은 뒤 지울 수 있어요", "warn");
+      remember(); H.splice(+p.ref.slice(1) - 1, 1); sel = null; pushCfg();
+    });
+    on("#wClrH", () => { if (!cfg.board || cfg.board.holes === undefined) return; remember(); delete cfg.board.holes; sel = null; pushCfg(); });
+  }
+  if (n === 6) {
+    on("#wRoute", () => runGenerate({ route: true, gerber: true, plate: $("#wPlate6").checked }));
+    lockBtns("#wRoute");
+    const r = wz.route, pro = r && r.files.find(f => f.endsWith(".kicad_pro"));
+    on("#wKicad", async () => { const r2 = await api("/api/open", { path: pro }); status(r2.error || "KiCad 여는 중…"); });
+    const t = $("#wShowTr"); if (t) t.onchange = () => { $("#showTracks").checked = t.checked; draw(false); };
+  }
+  if (n === 7) { const a = $("#wFw"); if (a) a.onclick = () => { wz.done.add(7); setTimeout(() => wzUpdate(true), 0); }; }
+}
+function setMode(exp) {
+  document.body.classList.toggle("expert", exp);
+  $("#modeBtn").textContent = exp ? "단계별 안내" : "전체 보기";
+  try { localStorage.setItem("splitgen.mode", exp ? "expert" : "wizard"); } catch (_) {}
+  if (exp && $("#tWiz").classList.contains("on")) tab("tPart");
+  if (!exp) { tab("tWiz"); wzUpdate(true); }
+}
+$("#modeBtn").onclick = () => setMode(!expert());
 
 // ------------------------------------------------------------ 시작
 (async () => {
@@ -562,6 +852,9 @@ document.addEventListener("drop", async (e) => {
   $("#bMcu").innerHTML = ex.presets.map(p => `<option>${p}</option>`).join("");
   $("#bSw").innerHTML = ex.switches.map(p => `<option>${p}</option>`).join("");
   $("#exSel").innerHTML = ex.examples.map(e => `<option value="${e.path}">${e.name}</option>`).join("");
+  switchList = ex.switches;
+  let mode = null; try { mode = localStorage.getItem("splitgen.mode"); } catch (_) {}
+  setMode(mode === "expert");
   let last = null; try { last = localStorage.getItem("splitgen.last"); } catch (_) {}
   if (last && ex.examples.some(e => e.path === last)) $("#exSel").value = last;
   $("#loadBtn").click();

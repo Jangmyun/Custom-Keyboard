@@ -6,6 +6,7 @@
             부품 재현율↑ (원본에 있는 리셋·배터리·유선 TRRS 가 생성본에도 있음)
   생성      PASS / PASS* / FAIL 수, 고유 DRC 위반↓ (원본에서 물려받는 구리-가장자리 간격 제외)
   자동 배선 완전 배선 보드 비율↑, 남은 연결 합↓, 실패 넷 합↓, 총 시간↓
+  배선 품질 (route_quality, 배선된 보드 합) 신호 비아 합↓, GND 스티칭 비아 합, 45° 아닌 조각 비율↓, 트랙 총 길이 m↓
 결과를 표로 출력하고 testdata/score_history.md 에 한 줄 추가 (git 커밋 해시와 함께).
 실행: python score.py [--note "무엇을 바꿨는지"]
 """
@@ -79,6 +80,12 @@ def main():
         S["남은 연결 합"] = sum(left)
         S["실패 넷 합"] = sum(fails)
         S["배선 총 시간 s"] = sum(secs)
+        q = [r["quality"] for r in rr if "tracks" in r.get("quality", {})]
+        if q:
+            S["신호 비아 합"] = sum(x["vias_signal"] for x in q)
+            S["GND 스티칭 비아 합"] = sum(x["vias_gnd_stitch"] for x in q)
+            S["45° 아닌 조각 비율"] = sum(x["off45"] for x in q) / max(sum(x["tracks"] for x in q), 1)
+            S["트랙 총 길이 m"] = sum(sum(x["length_mm"].values()) for x in q) / 1000
     if not S:
         print("점수 낼 결과 없음 (test_import.py / fidelity.py 먼저)")
         return

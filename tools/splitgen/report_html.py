@@ -1,6 +1,7 @@
 """testdata/report*.json + 생성 보드 렌더 → testdata/report.html (브라우저로 보는 결과 요약).
 
 보드마다 testdata/work/<name>/gen/ 의 PCB 를 kicad-cli 로 위·아래 렌더해 넣는다 (없으면 만든다).
+배선 품질 지표(report_routed.json 의 quality)와 route_quality 그림(gen/*_route_both.png, 누르면 원본)도 넣는다.
 실행: python report_html.py   (test_import.py 다음)
 """
 import html
@@ -27,6 +28,26 @@ def render(gen, name):
     return out
 
 
+def quality(q, gen):
+    """route_quality 지표 → (표 행들, 그림 html)."""
+    if not q:
+        return [], ""
+    if "error" in q:
+        return [("배선 품질", "실패: " + q["error"])], ""
+    L = q["length_mm"]
+    rows = [("트랙", f"{q['tracks']} 조각, {q.get('length_total_mm', sum(L.values())):.0f} mm "
+                     f"(앞 {L.get('F', 0):.0f} / 뒤 {L.get('B', 0):.0f})"),
+            ("비아", f"신호 {q['vias_signal']}, GND 연결 {q['vias_gnd_track']}, GND 스티칭 {q['vias_gnd_stitch']}"),
+            ("꺾임", f"45° 아닌 조각 {q['off45']} ({q['off45'] / max(q['tracks'], 1):.0%}), 예각 {q['acute']}, "
+                     f"0.3 mm 미만 {q['short']}"),
+            ("우회율", f"중앙 {q.get('detour_median')}, 전체 {q.get('detour_total', '-')}, 최악 "
+                      + ", ".join(f"{n} {r}" for n, r in q.get("detour_worst", [])[:3]))]
+    imgs = [(gen / f).relative_to(T).as_posix() for f in q.get("images", []) if f.endswith("_both.png") and (gen / f).exists()]
+    pic = "".join(f'<a href="{html.escape(i)}"><img src="{html.escape(i)}" loading="lazy" title="배선 품질 (누르면 원본)"></a>'
+                  for i in imgs)
+    return rows, pic
+
+
 def main():
     data = {}
     for f, tag in (("report.json", "place"), ("report_routed.json", "route")):
@@ -44,12 +65,14 @@ def main():
             ("배선 방식", f"{s.get('mode', '-')} {s.get('rows', '')}×{s.get('cols', '')}" if s else "-"),
             ("배치 검사", d.get("place", {}).get("checks", "-")), ("자동 배선", d.get("route", {}).get("route", "-") or "-"),
             ("자동 배선 검사", d.get("route", {}).get("checks", "-")), ("원본 가장자리 위반", s.get("orig_edge", "-"))))
+        qrows, qpic = quality(d.get("route", {}).get("quality"), T / "work" / name / "gen")
+        rows += "".join(f"<tr><th>{html.escape(k)}</th><td>{html.escape(str(v))}</td></tr>" for k, v in qrows)
         notes = "".join(f"<li>{html.escape(n)}</li>" for n in s.get("notes", []))
         cards.append(f'''<section class="card">
 <h2><a href="{html.escape(r["repo"])}">{html.escape(name)}</a> <span class="tag">{html.escape(r["kind"])}</span>
 <span class="v {ok}">{html.escape(r["verdict"])}</span></h2>
 <table>{rows}</table>{f"<ul>{notes}</ul>" if notes else ""}
-<div class="imgs">{"".join(f'<img src="{i}" loading="lazy">' for i in imgs)}</div>
+<div class="imgs">{"".join(f'<img src="{i}" loading="lazy">' for i in imgs)}{qpic}</div>
 </section>''')
     page = f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>splitgen 테스트 결과</title><style>

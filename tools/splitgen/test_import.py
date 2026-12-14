@@ -1,5 +1,6 @@
 """테스트 데이터 시험: testdata/repos.toml 의 오픈소스 키보드마다
 사본 준비(kicad-cli upgrade) → import_kicad 로 설정 생성 → splitgen 생성·검사 [→ --route 자동 배선].
+--route 면 배선된 보드마다 route_quality 지표를 JSON 에 넣고 그림을 work/<보드>/gen/ 에 쓴다.
 결과 표를 testdata/report.md 에 쓴다. 저장소 clone 은 fetch_testdata.py.
 
 실행: "C:/Program Files/KiCad/10.0/bin/python.exe" test_import.py [--route] [보드이름 ...]
@@ -53,7 +54,7 @@ def main():
     a = ap.parse_args()
     from import_kicad import prepare
     man = tomllib.loads((T / "repos.toml").read_text(encoding="utf-8"))["board"]
-    rows = []
+    rows, quality = [], {}
     for b in man:
         if a.names and b["name"] not in a.names:
             continue
@@ -101,6 +102,13 @@ def main():
             bad = [f for f in fails if not (f.startswith("DRC ") and f.split(":")[0][4:] in LAYOUT_DRC)]
             verdict = "FAIL: " + (err or "; ".join(bad[:3]))[:160]
         rows.append((b, verdict, summ, checks, route + f" ({dt:.0f} s)"))
+        routed_pcb = work / "gen" / f"{b['name'].replace('.', '_')}.kicad_pcb"
+        if a.route and route and routed_pcb.exists():
+            try:                  # 배선 품질 지표 + 그림 (gen/ 옆에)
+                import route_quality
+                quality[b["name"]] = route_quality.report(routed_pcb)
+            except Exception as e:      # 지표 실패가 시험 전체를 막지 않게
+                quality[b["name"]] = {"error": f"{type(e).__name__}: {e}"}
         print(f"{b['name']:16s} {verdict[:70]:70s} {checks}  {route}", flush=True)
 
     lines = ["# splitgen 테스트 데이터 결과", "", f"`test_import.py{' --route' if a.route else ''}` 로 생성. "
@@ -117,7 +125,8 @@ def main():
             lines.append(f"- {b['name']}: {n}")
     (T / ("report_routed.md" if a.route else "report.md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
     (T / ("report_routed.json" if a.route else "report.json")).write_text(json.dumps(
-        [dict(name=b["name"], repo=b["repo"], kind=b["kind"], verdict=v, summary=s, checks=c, route=r)
+        [dict(name=b["name"], repo=b["repo"], kind=b["kind"], verdict=v, summary=s, checks=c, route=r,
+              **({"quality": quality[b["name"]]} if b["name"] in quality else {}))
          for b, v, s, c, r in rows], ensure_ascii=False, indent=1), encoding="utf-8")
     ok = sum(r[1] == "PASS" for r in rows)
     ok2 = sum(r[1].startswith("PASS*") for r in rows) + sum(r[1].startswith("거부됨") for r in rows)

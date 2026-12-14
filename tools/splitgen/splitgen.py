@@ -145,7 +145,7 @@ def main():
         path, size, nc, nh = plate.write(m, out)
         subprocess.run([checks.KCLI, "pcb", "export", "dxf", "--layers", "Edge.Cuts", "--output-units", "mm", "--mode-single", "-o",
                         str(out / f"{m['name']}_plate.dxf"), str(path)], capture_output=True)
-        print(f"플레이트: {path.name} ({size[0]:.1f} x {size[1]:.1f} mm, 컷아웃 {nc}, 구멍 {nh}), {m['name']}_plate.dxf")
+        print(f"플레이트: {path.name} ({size[0]:.1f} x {size[1]:.1f} mm, 컷아웃 {nc}, 스탭 {m.get('plate_stabs', 0)}, 구멍 {nh}),{m['name']}_plate.dxf")
         if a.gerber:
             export(out, f"{m['name']}_plate", True, False)
     print("PASS" if not errors else "FAIL\n  " + "\n  ".join(errors))

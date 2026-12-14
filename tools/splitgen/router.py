@@ -27,6 +27,7 @@ SOFT_COST = 40.0                 # 뜯을 후보 찾기에서 다른 넷 배선�
 RIPUP_ROUNDS = 2
 HEUR_W = 1.0                     # 가중 A*: f = g + W·h (1.5 는 시험에서 실패·rip-up 이 늘어 더 느렸다 → 1.0)
 POWER = ["GND", "B+", "BAT", "RST", "VCC", "3V3", "5V", "VBUS", "RAW", "VSYS"]
+STITCH_R = 20.0                  # 양면 GND 면이 겹치는 곳은 어디서나 이 거리(mm) 안에 앞·뒤를 잇는 점 (비아·스루홀 GND 패드)
 
 
 def poly_points(chain):
@@ -538,6 +539,72 @@ def gnd_clusters(board):
     return sorted(out, key=len, reverse=True)
 
 
+def unconnected(board):
+    board.BuildConnectivity()
+    return board.GetConnectivity().GetUnconnectedCount(True)
+
+
+def prune_stitches(board, stitched, log, R=STITCH_R):
+    """면을 채운 뒤 스티칭 비아 줄이기. 거리 규칙(R)에 필요한 것은 남기고, 나머지는 빼도 미연결이 늘지 않는 것만 뺀다.
+    빼 보기는 채운 면 그대로 연결 계산만 (묶음으로 빼고 깨지면 반씩 나눠 다시), 끝에 한 번 다시 채워 확인. 뺀 수를 돌려준다."""
+    gnd = board.FindNet("GND").GetNetCode()
+    zones = {z.GetLayer(): z for z in board.Zones() if z.GetNetCode() == gnd}
+    if not all(l in zones for l in (pcbnew.F_Cu, pcbnew.B_Cu)):
+        return 0
+    fills = [zones[l].GetFilledPolysList(l) for l in (pcbnew.F_Cu, pcbnew.B_Cu)]
+    mm = lambda p: (pcbnew.ToMM(p.x), pcbnew.ToMM(p.y))
+    vias = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetCode() == gnd]
+    cand = [v for v in vias if tuple(round(c, 3) for c in mm(v.GetPosition())) in stitched]
+    if not cand:
+        return 0
+    # 앞·뒤를 잇는 다른 점: 배선 GND 비아, 스루홀 GND 패드
+    ids = {v.m_Uuid.AsString() for v in cand}
+    ties = [mm(v.GetPosition()) for v in vias if v.m_Uuid.AsString() not in ids]
+    ties += [mm(p.GetPosition()) for f in board.GetFootprints() for p in f.Pads()
+             if p.GetNetCode() == gnd and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+    # 거리 규칙: 양면 다 면이 있는 2 mm 격자점마다 R 안에 잇는 점. 다른 점으로 안 되는 곳만 스티칭으로 (탐욕 집합 덮기)
+    bb = fills[0].BBox()
+    pts = np.array([(x, y) for y in np.arange(pcbnew.ToMM(bb.GetTop()), pcbnew.ToMM(bb.GetBottom()), 2.0)
+                    for x in np.arange(pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetRight()), 2.0)
+                    if all(f.Contains(pcbnew.VECTOR2I(MM(float(x)), MM(float(y)))) for f in fills)]).reshape(-1, 2)
+    near = lambda q: ((pts[:, None, :] - np.array(q).reshape(-1, 2)[None, :, :]) ** 2).sum(-1) <= R * R
+    reach = near([mm(v.GetPosition()) for v in cand])
+    unc = reach.any(1) & ~(near(ties).any(1) if ties else False)
+    keep = set()
+    while unc.any():
+        k = int(reach[unc].sum(0).argmax())
+        keep.add(k)
+        unc &= ~reach[:, k]
+    # 연결: 나머지를 묶음으로 빼 보고, 미연결이 늘면 되돌려 반씩 나눠 다시
+    base = unconnected(board)
+
+    def drop(batch):
+        for v in batch:
+            board.Remove(v)
+        if unconnected(board) <= base:
+            return list(batch)
+        for v in batch:
+            board.Add(v)
+        if len(batch) == 1:
+            return []
+        h = len(batch) // 2
+        return drop(batch[:h]) + drop(batch[h:])
+
+    gone = drop([v for k, v in enumerate(cand) if k not in keep])
+    if gone:
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        if unconnected(board) > base:          # 다시 채우니 깨짐 → 모두 되돌림
+            for v in gone:
+                board.Add(v)
+            pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+            log("stitch prune: 다시 채우니 미연결이 늘어 되돌림")
+            return 0
+    for v in gone:
+        v.thisown = False       # 보드에서 뺀 비아: 파이썬 쪽 소멸자 없음 경고 막기 (작은 누수)
+    log(f"stitch prune: {len(cand)} → {len(cand) - len(gone)} (거리 {R:.0f} mm 규칙 {len(keep)})")
+    return len(gone)
+
+
 def add_items(board, r, tracks, vias):
     V = lambda x, y: pcbnew.VECTOR2I(MM(float(x)), MM(float(y)))
     for name, L, (xa, ya), (xb, yb) in tracks:
@@ -625,6 +692,7 @@ def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3):
             n_tracks, n_vias = n_tracks + len(r.tracks) - t0n, n_vias + len(r.vias) - v0n
             pcbnew.ZONE_FILLER(board).Fill(board.Zones())
             log(f"GND repair {rnd + 1}: 끊긴 묶음 {len(cl) - 1}, 이음 {ok}")
+        n_vias -= prune_stitches(board, r.stitches, log)
         board.Save(pcb_path)
     board.BuildConnectivity()      # 면 채우기까지 끝난 뒤 실제로 남은 미연결 (KiCad 연결 계산)
     left = board.GetConnectivity().GetUnconnectedCount(True)

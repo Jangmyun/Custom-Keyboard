@@ -10,6 +10,7 @@
 import heapq
 import math
 import time
+import zlib
 
 import numpy as np
 import pcbnew
@@ -34,6 +35,22 @@ VIA_ROUNDS = 0                   # 비아 줄이기 횟수. 기본 끔: VIA_COST
 HEUR_W = 1.0                     # 가중 A*: f = g + W·h (1.5 는 시험에서 실패·rip-up 이 늘어 더 느렸다 → 1.0)
 POWER = ["GND", "B+", "BAT", "RST", "VCC", "3V3", "5V", "VBUS", "RAW", "VSYS"]
 STITCH_R = 20.0                  # 양면 GND 면이 겹치는 곳은 어디서나 이 거리(mm) 안에 앞·뒤를 잇는 점 (비아·스루홀 GND 패드)
+
+
+def fp_key(f):
+    """풋프린트 정렬 열쇠. KiCad 는 파일에 UUID 순으로 저장해 읽는 순서가 실행마다 달라질 수 있다 → 늘 이 순서로 읽는다."""
+    p = f.GetPosition()
+    return (f.GetReference(), p.x, p.y)
+
+
+def pad_key(p):
+    q = p.GetPosition()
+    return (p.GetParentFootprint().GetReference(), p.GetNumber(), q.x, q.y)
+
+
+def item_key(t):
+    a, b = t.GetStart(), t.GetEnd()
+    return (t.Type(), t.GetLayer(), a.x, a.y, b.x, b.y, t.GetNetname())
 
 
 def poly_points(chain):
@@ -98,9 +115,9 @@ class Router:
         self.pad_cells = {}           # 넷 → [[(layer, iy, ix)], ...] 패드마다
         self.tracks, self.vias = [], []
         self.stitches = set()
-        for fp in self.board.GetFootprints():
+        for fp in sorted(self.board.GetFootprints(), key=fp_key):
             gnd_pads = sum(1 for p in fp.Pads() if p.GetNetname() == "GND")
-            for p in fp.Pads():
+            for p in sorted(fp.Pads(), key=pad_key):
                 if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH or not p.IsOnCopperLayer():
                     self.mark_hole(p)
                     continue
@@ -120,7 +137,7 @@ class Router:
                     iy, ix = self.cell(pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y))
                     cells = [(L, iy, ix) for L in layers]
                 self.pad_cells.setdefault(name, []).append(cells)
-        for t in self.board.GetTracks():                  # 이미 있는 트랙·비아는 장애물
+        for t in sorted(self.board.GetTracks(), key=item_key):     # 이미 있는 트랙·비아는 장애물
             n = self.nid(t.GetNetname()) if t.GetNetname() else BLOCK
             if t.Type() == pcbnew.PCB_VIA_T:
                 x, y = pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y)
@@ -569,7 +586,7 @@ class Router:
                 again = [b for b in sorted(block) if not self.route_net(b)]
                 log(f"  ripup {name} ← {sorted(block)}: {'ok' if ok else 'FAIL'}, 다시 실패 {again}")
                 failed = [f for f in failed if f != name and f not in block] + ([] if ok else [name]) + again
-                routed = [r for r in routed if r not in failed] + [x for x in [name, *block] if x not in failed and x not in routed]
+                routed = [r for r in routed if r not in failed] + [x for x in [name, *sorted(block)] if x not in failed and x not in routed]
         return routed, failed
 
     def net_len(self, name):
@@ -627,7 +644,7 @@ def gnd_clusters(board):
     """면 채우기까지 반영한 GND 패드 연결 묶음 (큰 것부터). KiCad 연결 계산 사용."""
     board.BuildConnectivity()
     c = board.GetConnectivity()
-    pads = [p for f in board.GetFootprints() for p in f.Pads() if p.GetNetname() == "GND"]
+    pads = sorted((p for f in board.GetFootprints() for p in f.Pads() if p.GetNetname() == "GND"), key=pad_key)
     seen, out = set(), []
     for p in pads:
         k = p.m_Uuid.AsString()
@@ -636,8 +653,8 @@ def gnd_clusters(board):
         grp = [q for q in c.GetConnectedItems(p) if q.Type() == pcbnew.PCB_PAD_T and q.GetNetname() == "GND"]
         ids = {q.m_Uuid.AsString() for q in grp} | {k}
         seen |= ids
-        out.append([p] + [q for q in grp if q.m_Uuid.AsString() != k])
-    return sorted(out, key=len, reverse=True)
+        out.append([p] + sorted((q for q in grp if q.m_Uuid.AsString() != k), key=pad_key))
+    return sorted(out, key=len, reverse=True)      # 같은 크기는 pads 순서 그대로 (안정 정렬)
 
 
 def unconnected(board):
@@ -654,7 +671,7 @@ def prune_stitches(board, stitched, log, R=STITCH_R):
         return 0
     fills = [zones[l].GetFilledPolysList(l) for l in (pcbnew.F_Cu, pcbnew.B_Cu)]
     mm = lambda p: (pcbnew.ToMM(p.x), pcbnew.ToMM(p.y))
-    vias = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetCode() == gnd]
+    vias = sorted((t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetCode() == gnd), key=item_key)
     cand = [v for v in vias if tuple(round(c, 3) for c in mm(v.GetPosition())) in stitched]
     if not cand:
         return 0
@@ -745,6 +762,7 @@ def add_items(board, r, tracks, vias):
 def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3):
     t0 = time.time()
     pcb_path = str(pcb_path)
+    pcbnew.KIID.SeedGenerator(zlib.crc32(pcb_path.replace("\\", "/").rsplit("/", 1)[-1].encode()))   # 새 트랙·비아 UUID 고정 → 같은 입력이면 같은 파일
     board = pcbnew.LoadBoard(pcb_path)
     r = Router(board, gnd_pour)
     order = list(net_order) if net_order else default_order(r)

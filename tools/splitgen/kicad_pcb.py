@@ -1,6 +1,7 @@
 """모델 → <name>.kicad_pcb (부품 배치·넷·외곽선·실크, 배선 없음) + <name>.pretty/ + fp-lib-table. KiCad 파이썬 필요."""
 import math
 import re
+import zlib
 from pathlib import Path
 
 import pcbnew
@@ -568,6 +569,7 @@ def write(m, out_dir, sym_pins):
     """반환 fpids = {참조번호: ('lib:이름', BOM 포함)}. sym_pins: {참조번호: {번호: 핀 이름}} — 연결 없는 패드 넷 이름을 회로도와 같게 만든다."""
     name = m["name"]
     pcb_path = out_dir / f"{name}.kicad_pcb"
+    pcbnew.KIID.SeedGenerator(zlib.crc32(name.encode()))     # UUID 고정: 같은 설정이면 같은 파일 (KiCad 는 UUID 순으로 저장)
     board = pcbnew.NewBoard(str(pcb_path))
     ds = board.GetDesignSettings()
     ds.SetCopperLayerCount(2)

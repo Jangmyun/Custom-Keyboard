@@ -181,6 +181,8 @@ CASES = [
     ("자동구멍_Choc_RGB", base(board__holes="auto", board__hole_count=5, rgb={"per_key": True}, wiring__diode_offset=None,
                               layout__unit=[18.0, 17.0], switch__footprint="choc_hotswap_reversible"), "PASS"),
     ("잘못된_holes", base(board__holes="many"), "board.holes"),
+    ("전원폭_0.5", base(route={"power_width": 0.5}), "PASS"),
+    ("전원폭_범위밖", base(route={"power_width": 5}), "route.power_width"),
     ("스탭_2u_리버서블", base(layout=STAB_A, board__holes=[], board__outline_boxes=STAB_A_BOX), "PASS"),
     ("스탭_2u_단면", base(layout=STAB_A, board__holes=[], board__outline_boxes=STAB_A_BOX, board__reversible=False,
                          switch__footprint="mx_hotswap"), "PASS"),

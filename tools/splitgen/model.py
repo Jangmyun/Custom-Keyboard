@@ -213,6 +213,10 @@ def build(cfg):
     if brd.get("split") not in (None, "mirror", "none"):
         raise ValueError(f"board.split = {brd.get('split')!r}: \"mirror\" (오른손 PCB = 왼손 거울) 또는 \"none\"")
     sw_fp = cfg.get("switch", {}).get("footprint", "mx_hotswap_reversible")
+    route = cfg.get("route", {})
+    pw = route.get("power_width")
+    if pw is not None and not (isinstance(pw, (int, float)) and 0.2 <= pw <= 2.0):
+        raise ValueError(f"route.power_width = {pw!r}: 전원 트랙 폭 mm, 0.2 ~ 2.0 (기본 0.4, 0.25 면 신호와 같은 폭)")
     if sw_fp not in SWITCHES:
         raise ValueError(f"switch.footprint: {sw_fp} (가능: {SWITCHES})")
     if "unit" not in lay and sw_fp.startswith("choc"):     # Choc 는 키 간격 18 × 17 mm 가 기본 (MX 19.05)
@@ -497,4 +501,4 @@ def build(cfg):
     sig_funcs = {net: {sd: f[s] for sd, s in zip(sides, ("F", "B"))} for net, f in funcs.items()}
     return dict(name=lib, version=cfg.get("version", "v0"), reversible=reversible, mode=mode, keys=keys,
                 parts=parts, mcu=p, fpads=fpads, mcu_at=(mx, my, mrot), signals=sig_funcs, board=brd, layout=lay,
-                silk=cfg.get("silk", []), parts_cfg=pt, roles=sorted(roles), switch=sw_fp)
+                silk=cfg.get("silk", []), parts_cfg=pt, roles=sorted(roles), switch=sw_fp, route=route)

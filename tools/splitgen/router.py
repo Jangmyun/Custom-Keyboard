@@ -321,9 +321,9 @@ class Router:
 
     def los(self, a, b, L, bt, win, n=None):
         (xa, ya), (xb, yb) = self.xy(a), self.xy(b)
-        n = int(math.hypot(xb - xa, yb - ya) / (G * 0.4)) + 1
-        for k in range(n + 1):
-            t = k / n
+        m = int(math.hypot(xb - xa, yb - ya) / (G * 0.4)) + 1     # 표본 수 (n 은 넷 번호라 다른 이름)
+        for k in range(m + 1):
+            t = k / m
             iy, ix = self.cell(xa + (xb - xa) * t, ya + (yb - ya) * t)
             if not (win[0] <= iy < win[1] and win[2] <= ix < win[3]):
                 return False

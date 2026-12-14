@@ -352,6 +352,27 @@ def outline_polys(board):
     return out
 
 
+def clip_rect(poly, box, keep_pts=()):
+    """다각형을 직사각형 (x0, y0, x1, y1) 과 겹친 부분으로 (KiCad 다각형 불리언 — 오목·홈이 있어도 자기 교차 없음).
+    조각이 여럿이면 keep_pts 가 가장 많이 든 조각."""
+    U = pcbnew.FromMM
+    a, r = pcbnew.SHAPE_POLY_SET(), pcbnew.SHAPE_POLY_SET()
+    a.NewOutline()
+    for x, y in poly:
+        a.Append(U(x), U(y))
+    r.NewOutline()
+    for x, y in ((box[0], box[1]), (box[2], box[1]), (box[2], box[3]), (box[0], box[3])):
+        r.Append(U(x), U(y))
+    a.BooleanIntersection(r)
+    a.Simplify()
+    outs = [[(MM(o.CPoint(k).x), MM(o.CPoint(k).y)) for k in range(o.PointCount())]
+            for o in (a.Outline(i) for i in range(a.OutlineCount()))]
+    if not outs:
+        return poly
+    best = max(outs, key=lambda p: sum(inside(q, p) for q in keep_pts))
+    return [(round(x, 4), round(y, 4)) for x, y in best]
+
+
 def inside(pt, poly):
     x, y = pt
     c = False
@@ -479,6 +500,16 @@ def import_board(path, name, reversible="auto", _notes=None):
     keys_src = [s for s in switches if s[0] in rc]
     if not keys_src:
         raise ValueError("키를 MCU 까지 따라가지 못함")
+    if poly:                  # 양손이 다리(탭)로 붙은 패널 외곽: 키·MCU 둘레만 남긴다 (반대쪽 빈 판까지 만들지 않게)
+        mp = [xy(p.GetPosition()) for p in mcu.Pads()]
+        xs = [s[1] for s in keys_src] + [x for x, _ in mp]
+        ys = [s[2] for s in keys_src] + [y for _, y in mp]
+        box = (min(xs) - 15, min(ys) - 15, max(xs) + 15, max(ys) + 15)
+        pw = max(x for x, _ in poly) - min(x for x, _ in poly)
+        if pw > 1.5 * (box[2] - box[0]):
+            n0 = len(poly)
+            poly = clip_rect(poly, box, [(k[1], k[2]) for k in keys_src])
+            notes.append(f"외곽이 키·MCU 보다 훨씬 넓음 (패널) → 키·MCU 둘레 15 mm 로 자름 (점 {n0} → {len(poly)})")
 
     ox = min(s[1] for s in keys_src)
     oy = min(s[2] for s in keys_src)

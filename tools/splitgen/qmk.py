@@ -3,12 +3,14 @@
 - keyboard.json (QMK data-driven): 프로세서·부트로더, 매트릭스(행·열) 또는 직결 핀, 다이오드 방향 COL2ROW.
 - 스플릿(리버서블): split.enabled, 시리얼 = TRRS DATA 핀(양손 같은 GPIO), 오른손 핀은 split.matrix_pins.right
   (같은 PCB를 뒤집은 것이라 핀 이름이 다르다). 왼손·오른손 판정은 EE_HANDS (각각 한 번 handedness 를 굽는다).
-- LAYOUT 은 왼손 그대로 + 오른손 거울 배치, 키맵은 시험용 A–Z, 1–0.
+- LAYOUT 은 왼손 그대로 + 오른손 거울 배치. 키맵은 키 글자(label/label2, 오른손 label_r/label2_r)를 keycodes.py 로,
+  글자가 하나도 없으면 시험용 A–Z, 1–0.
 이 환경에는 QMK 빌드 도구가 없어 컴파일은 검증하지 않았다 (`qmk compile`).
 """
 import json
 import re
 
+import keycodes
 from model import fw_split
 
 TARGETS = {
@@ -53,12 +55,15 @@ def write(m, out_dir):
     y0 = min(k["y"] for k in keys)
     width = (max(k["x"] for k in keys) - x0) / u + 1
     layout = []
+    slot = {}                           # id(layout 항목) → 키 글자 자리 (keycodes.slot)
+    cx = (min(k["x"] for k in keys) + max(k["x"] for k in keys)) / 2
     for k, key in enumerate(keys):
         rc = [rows.index(key["row"]), cols.index(key["col"])] if matrix else [0, k]
         e = {"matrix": rc, "x": round((key["x"] - x0) / u, 3), "y": round((key["y"] - y0) / u, 3)}
         if key["rot"]:
             e.update(r=-key["rot"], rx=e["x"] + 0.5, ry=e["y"] + 0.5)
         layout.append(e)
+        slot[id(e)] = keycodes.slot(key, False if split else key["x"] > cx)
     if split:
         for k, key in enumerate(keys):
             rc = [R + rows.index(key["row"]), cols.index(key["col"])] if matrix else [1, k]
@@ -67,6 +72,7 @@ def write(m, out_dir):
             if key["rot"]:
                 e.update(r=key["rot"], rx=e["x"] + 0.5, ry=e["y"] + 0.5)
             layout.append(e)
+            slot[id(e)] = keycodes.slot(key, True, mirrored=True)
     layout.sort(key=lambda e: (round(e["y"] * 2), e["x"]))
     encs = [q for q in m["parts"] if q["kind"] == "encoder"]
     for q in encs:                   # 엔코더 누름: 매트릭스면 그 [행, 열], 직결이면 직결 핀 줄 끝
@@ -128,7 +134,12 @@ def write(m, out_dir):
     if len(cfg_h) > 2:
         (d / "config.h").write_text("\n".join(cfg_h) + "\n", encoding="utf-8")
     (d / "keyboard.json").write_text(json.dumps(kb, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    keymap = {"keyboard": n, "keymap": "default", "layout": "LAYOUT",
-              "layers": [[FILL[i] if i < len(FILL) else "KC_NO" for i in range(len(layout))]]}
+    got = keycodes.layers([slot.get(id(e)) for e in layout], "qmk")     # LAYOUT 순서 그대로 (엔코더 누름 = 글자 없음)
+    if got:
+        layer_codes, bad = got
+        keycodes.unmapped_note("QMK", bad)
+    else:                               # 키 글자 없음: 시험용
+        layer_codes = [[FILL[i] if i < len(FILL) else "KC_NO" for i in range(len(layout))]]
+    keymap = {"keyboard": n, "keymap": "default", "layout": "LAYOUT", "layers": layer_codes}
     (d / "keymaps" / "default" / "keymap.json").write_text(json.dumps(keymap, indent=2) + "\n", encoding="utf-8")
     return n

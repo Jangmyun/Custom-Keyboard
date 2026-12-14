@@ -93,6 +93,13 @@ CASES = [
                       switch__footprint="choc_hotswap_reversible"), "PASS"),
     ("RP2040Zero_엔코더_매트릭스", base(mcu__preset="rp2040_zero", parts__battery=None, parts__power=None, parts__reset=None,
                                         parts__encoder={"at": [102.0, 30.0]}, board__outline_boxes=WIDE), "PASS"),
+    ("자동구멍_split36", base(board__holes="auto"), "PASS"),
+    ("자동구멍_Pico_유니바디", base(board__holes="auto", mcu__preset="pico", board__reversible=False, parts__battery=None,
+                                  parts__power=None, parts__trrs={"at": [-35.0, 70.0]}, mcu__at=[-35.0, 30.0],
+                                  board__outline_boxes=WIDE), "PASS"),
+    ("자동구멍_Choc_RGB", base(board__holes="auto", board__hole_count=5, rgb={"per_key": True}, wiring__diode_offset=None,
+                              layout__unit=[18.0, 17.0], switch__footprint="choc_hotswap_reversible"), "PASS"),
+    ("잘못된_holes", base(board__holes="many"), "board.holes"),
 ]
 
 
@@ -127,6 +134,14 @@ def main():
                 rows_ = int(_re.search(r"rows = <(\d+)>", t).group(1))
                 if len(set(rcs)) != len(rcs) or any(int(c) >= cols or int(r) >= rows_ for r, c in rcs):
                     ok, got = False, f"ZMK 행렬 변환 오류: RC {len(rcs)}개 중 중복 {len(rcs) - len(set(rcs))}, 범위 밖 있음"
+        if ok and expect == "PASS" and cfg.get("board", {}).get("holes") == "auto":    # 자동 구멍: 원한 수만큼, pinmap 에 기록
+            import json as _json
+            pm = _json.loads((OUT / name / "pinmap.json").read_text(encoding="utf-8"))
+            want_n = cfg["board"].get("hole_count", 6 if cfg["board"].get("reversible", True) else 8)
+            if len(pm.get("holes_auto", [])) != want_n or len(pm["holes"]) != want_n:
+                ok, got = False, f"자동 구멍 {len(pm.get('holes_auto', []))}개 ≠ {want_n}"
+            else:
+                got = f"PASS 구멍 {want_n}: " + " ".join(f"({x:g},{y:g})" for x, y in pm["holes"])
         if ok and expect == "PASS" and cfg.get("board", {}).get("split") == "mirror":   # 거울 스플릿 → 펌웨어 양손
             import json as _json
             kj = list((OUT / name / "qmk").rglob("keyboard.json"))

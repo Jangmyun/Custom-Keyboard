@@ -32,13 +32,10 @@ def cut_poly(x, y, rot, size, r=0.5):
     return s
 
 
-def write(m, out_dir, margin=0.5, holes_d=2.2):
-    """반환: (판 파일 경로, 판 크기 (w, h), 컷아웃 수, 판에 넣은 구멍 수)."""
-    name = m["name"]
+def plate_outline(m, margin=0.5):
+    """판 외곽 (섬 포함, 안쪽 구멍 없음). 구멍 자동 배치(holes.py)도 같은 모양으로 판 안쪽인지 본다."""
     u = m["layout"].get("unit", 19.05)
     ux, uy = (u, u) if isinstance(u, (int, float)) else u
-    kind = "choc" if m["switch"].startswith("choc") else "mx"
-    board = pcbnew.NewBoard(str(out_dir / f"{name}_plate.kicad_pcb"))
     outline = pcbnew.SHAPE_POLY_SET()
     for k in m["keys"]:
         sq = poly_rect(k["x"] - ux / 2 - margin, k["y"] - uy / 2 - margin, k["x"] + ux / 2 + margin, k["y"] + uy / 2 + margin)
@@ -51,6 +48,21 @@ def write(m, out_dir, margin=0.5, holes_d=2.2):
     plate = pcbnew.SHAPE_POLY_SET()
     for i in range(outline.OutlineCount()):       # 섬(떨어진 엄지 무리 등)도 모두, 안쪽 구멍은 버림
         plate.AddOutline(outline.Outline(i))
+    return plate
+
+
+def hole_ok(m, x, y, d):
+    """구멍이 스위치 컷아웃과 겹치지 않는지 (키 사이 좁은 곳은 뺀다)."""
+    kind = "choc" if m["switch"].startswith("choc") else "mx"
+    return not any(math.hypot(x - k["x"], y - k["y"]) < CUT[kind] / 2 + d / 2 + 0.5 for k in m["keys"])
+
+
+def write(m, out_dir, margin=0.5, holes_d=2.2):
+    """반환: (판 파일 경로, 판 크기 (w, h), 컷아웃 수, 판에 넣은 구멍 수)."""
+    name = m["name"]
+    kind = "choc" if m["switch"].startswith("choc") else "mx"
+    board = pcbnew.NewBoard(str(out_dir / f"{name}_plate.kicad_pcb"))
+    plate = plate_outline(m, margin)
     edge = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_POLY)
     edge.SetPolyShape(plate)
     edge.SetLayer(pcbnew.Edge_Cuts)
@@ -72,8 +84,7 @@ def write(m, out_dir, margin=0.5, holes_d=2.2):
         p = V(h[0], h[1])
         if not inner.Contains(p):
             continue
-        # 컷아웃과 겹치는 구멍은 뺀다 (키 사이 좁은 곳)
-        if any(math.hypot(h[0] - k["x"], h[1] - k["y"]) < CUT[kind] / 2 + d / 2 + 0.5 for k in m["keys"]):
+        if not hole_ok(m, h[0], h[1], d):         # 컷아웃과 겹치는 구멍은 뺀다 (키 사이 좁은 곳)
             continue
         c = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_CIRCLE)
         c.SetCenter(p)

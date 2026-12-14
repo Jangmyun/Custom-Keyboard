@@ -17,6 +17,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 
 import checks  # noqa: E402
+import holes  # noqa: E402
 import kicad_pcb  # noqa: E402
 import kicad_sch  # noqa: E402
 import model  # noqa: E402
@@ -28,6 +29,8 @@ def pinmap(m, size, poly):
     pm = {"board_mm": [round(size[0], 2), round(size[1], 2)], "outline": poly,
           "holes": m["board"].get("holes", []), "wiring": m["mode"],
           "mcu": [m["mcu_at"][0], m["mcu_at"][1], m["mcu_at"][2]], "signals": m["signals"], "keys": []}
+    if m.get("holes_auto"):       # 자동 배치한 구멍: 좌표 + 여유(mm) + 플레이트에도 뚫리는지
+        pm["holes_auto"] = m["holes_auto"]
     for kind, key in (("reset", "rst"), ("battery", "jst"), ("power", "pwr")):
         if kind in m["parts_cfg"]:
             pm[key] = m["parts_cfg"][kind]["at"]
@@ -80,7 +83,14 @@ def main():
     a = ap.parse_args()
     cfg_path = Path(a.config).resolve()
     cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))
+    cfg, auto_holes = holes.resolve(cfg)       # board.holes = "auto" → 좌표
     m = model.build(cfg)
+    if auto_holes:
+        hs = m["holes_auto"] = auto_holes["holes"]
+        print(f"구멍 자동 배치: {len(hs)}/{auto_holes['wanted']} — " + ", ".join(
+            f"({h['at'][0]:.2f}, {h['at'][1]:.2f}){'' if h['plate'] else ' 판X'}" for h in hs))
+        if len(hs) < auto_holes["wanted"]:
+            print(f"경고: 구멍 자리가 {len(hs)}곳뿐 (원한 수 {auto_holes['wanted']}) — 키 간격·부품 자리를 확인하세요")
     out = Path(a.out).resolve() if a.out else cfg_path.parent / "build" / m["name"]
     out.mkdir(parents=True, exist_ok=True)
 

@@ -19,12 +19,18 @@ G = 0.127                        # 격자 (mm)
 FREE, BLOCK = -1, -2
 DIRS = [(0, 1, 1.0), (0, -1, 1.0), (1, 0, 1.0), (-1, 0, 1.0),
         (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)]
-VIA_COST = 30.0
-LAYER_BIAS = (1.0, 1.15)         # 앞면(F) 약간 우선
+VIA_COST = 100.0                 # 칸 단위 (30 → 100: 신호 비아 −26%, 시간 거의 같음. 150 은 더 줄지만 느림)
+LAYER_BIAS = (1.0, 1.0)          # 층 치우침 없음 (예전 F 1.0 / B 1.15 는 뒷면 SMD 패드에서 비아 찍고 앞면으로 가게 했다)
+DIR_BIAS = 0.3                   # 가로로 긴 넷은 B 칸 값 ×1.3, 세로로 긴 넷은 F ×1.3 (행·열이 다른 층으로 갈려 비아가 준다)
 WINDOW = 15.0                    # 연결마다 A* 를 출발·목표 bbox + 이 여백 안에서 먼저 시도 (mm)
 MAX_EXPAND = 1_500_000           # 연결 하나당 A* 노드 확장 상한 (넘으면 실패로)
 SOFT_COST = 40.0                 # 뜯을 후보 찾기에서 다른 넷 배선을 가로지르는 칸 값
 RIPUP_ROUNDS = 2
+VIA_COST_HI = 300.0              # 비아 줄이기: 비아 많은 신호 넷을 이 비아 값으로 다시 놓아 본다
+VIA_LEN_MAX = 1.3                # 비아 줄이기: 새 배선 길이가 원래의 이 배 (+1 mm) 이하일 때만 바꾼다
+VIA_MIN = 4                      # 비아 줄이기: 꼭 필요한 것 빼고 비아가 이만큼 이상인 넷만 (적은 넷은 얻는 게 적고 시간만 든다)
+VIA_NETS = 4                     # 비아 줄이기: 한 번에 다시 놓아 볼 넷 수 상한 (넷 하나 다시 놓기가 처음 배선만큼 들어 시간 제한)
+VIA_ROUNDS = 0                   # 비아 줄이기 횟수. 기본 끔: VIA_COST 100 위에서는 4 보드 합 −7 비아에 시간 1.3~2배 (1 로 켜기)
 HEUR_W = 1.0                     # 가중 A*: f = g + W·h (1.5 는 시험에서 실패·rip-up 이 늘어 더 느렸다 → 1.0)
 POWER = ["GND", "B+", "BAT", "RST", "VCC", "3V3", "5V", "VBUS", "RAW", "VSYS"]
 
@@ -80,6 +86,8 @@ class Router:
         self.K_TRACK = self.kernel(self.clr + self.tw / 2 + guard)
         self.K_VIA = self.kernel(self.clr + self.via_d / 2 + guard)
         self.KR = max(max(abs(a), abs(b)) for a, b in self.K_VIA)
+        # 비아는 트랙보다 굵다 → 가장자리 막힘을 반지름 차이만큼 넓힌 것 (비아 자리 검사용)
+        self.EDGE_VIA = self.dilate(self.EDGE_BLOCK, self.kernel(self.via_d / 2 - self.tw / 2 + G * 0.5))
         self.reset()
 
     # ------------------------------------------------------------ 격자
@@ -224,7 +232,7 @@ class Router:
         hard = sub == BLOCK
         edge = self.EDGE_BLOCK[a0:a1, b0:b1]
         bt = np.stack([self.dilate(other[L], self.K_TRACK) | edge | hard[L] for L in (0, 1)])
-        bv = self.dilate(other[0] | other[1], self.K_VIA) | edge | hard[0] | hard[1]
+        bv = self.dilate(other[0] | other[1], self.K_VIA) | self.EDGE_VIA[a0:a1, b0:b1] | hard[0] | hard[1]
         ci, cj = slice(i0 - a0, i0 - a0 + (i1 - i0)), slice(j0 - b0, j0 - b0 + (j1 - j0))
         if not soft:
             return bt[:, ci, cj], bv[ci, cj]
@@ -233,12 +241,13 @@ class Router:
         return bt[:, ci, cj], bv[ci, cj], st[:, ci, cj], sv[ci, cj]
 
     # ------------------------------------------------------------ 탐색
-    def astar(self, starts, goals, bt, bv, win, soft=None):
+    def astar(self, starts, goals, bt, bv, win, soft=None, via_cost=None, bias=None):
         """창 안 2층 격자 A*. soft = (st, sv): 그 칸에 들어가면 SOFT_COST 를 더한다 (다른 넷 배선을 가로지르는 경로 찾기).
 
         속도: 막힘 지도를 bytes 로 바꿔 두고, 칸은 (층, y, x) 튜플 대신 창 안 평면 번호 정수로 다룬다 (numpy 원소 접근·튜플 해시 회피).
         """
         st, sv = soft if soft else (None, None)
+        via_cost = VIA_COST if via_cost is None else via_cost
         i0, i1, j0, j1 = win
         H, W = i1 - i0, j1 - j0
         P = H * W
@@ -269,7 +278,7 @@ class Router:
                 k = enc(c)
                 dist[k] = 0.0
                 heapq.heappush(pq, (h(c[1] - i0, c[2] - j0), 0.0, k))
-        bias0, bias1 = LAYER_BIAS
+        bias0, bias1 = LAYER_BIAS if bias is None else bias
         dirs = [(dy, dx, c, dy * W + dx) for dy, dx, c in DIRS]
         expanded = 0
         push, pop = heapq.heappush, heapq.heappop
@@ -311,7 +320,7 @@ class Router:
                     push(pq, (nd + HEUR_W * ((hx + 0.414 * hy) if hx > hy else (hy + 0.414 * hx)), nd, t))
             if not bvb[r]:
                 t = k + P if L == 0 else k - P
-                nd = d + VIA_COST + (SOFT_COST if svb is not None and svb[r] else 0)
+                nd = d + via_cost + (SOFT_COST if svb is not None and svb[r] else 0)
                 if nd < dist[t]:
                     dist[t] = nd
                     prev[t] = k
@@ -370,7 +379,7 @@ class Router:
         k = int(margin / G)
         return (max(0, min(iy) - k), min(self.H, max(iy) + k + 1), max(0, min(ix) - k), min(self.W, max(ix) + k + 1))
 
-    def route_net(self, name):
+    def route_net(self, name, **kw):
         merged = []                    # 같은 패드(셀 공유)끼리 묶기
         for g in self.pad_cells.get(name, []):
             gs = set(g)
@@ -391,19 +400,32 @@ class Router:
                 tree, rest = set(merged[0]), merged[1:]
         else:
             tree, rest = set(merged[0]), merged[1:]
-        return self.connect(name, tree, rest)
+        if DIR_BIAS and "bias" not in kw:      # 가로로 긴 넷은 앞면, 세로로 긴 넷은 뒷면 (행·열이 다른 층에서 엇갈려 비아가 준다)
+            cs = [c for m in merged for c in m]
+            sy = max(c[1] for c in cs) - min(c[1] for c in cs)
+            sx = max(c[2] for c in cs) - min(c[2] for c in cs)
+            if sx > 2 * sy:
+                kw["bias"] = (1.0, 1.0 + DIR_BIAS)
+            elif sy > 2 * sx:
+                kw["bias"] = (1.0 + DIR_BIAS, 1.0)
+        return self.connect(name, tree, rest, **kw)
 
-    def connect(self, name, tree, rest):
-        """셀 집합 tree 에서 rest 의 각 셀 묶음까지 차례로 A* 로 잇는다. 하나라도 못 이으면 False."""
+    def connect(self, name, tree, rest, via_cost=None, bias=None, margins=(WINDOW, 1e9), budget=None):
+        """셀 집합 tree 에서 rest 의 각 셀 묶음까지 차례로 A* 로 잇는다. 하나라도 못 이으면 False.
+        budget = (비아 수, 길이 mm): 놓은 비아가 이만큼 되거나 길이가 넘으면 바로 False (비아 줄이기에서 헛수고 줄임)."""
         n = self.nid(name)
         rest = list(rest)
+        t0, v0 = len(self.tracks), len(self.vias)
         while rest:
+            if budget and (len(self.vias) - v0 >= budget[0]
+                           or sum(math.dist(t[2], t[3]) for t in self.tracks[t0:]) > budget[1]):
+                return False
             goals = set().union(*rest)
             path = None
-            for margin in (WINDOW, 1e9):
+            for margin in margins:
                 win = self.window(list(goals) + list(tree), margin)
                 bt, bv = self.blocked_maps(n, win)
-                path = self.astar(list(tree), list(goals), bt, bv, win)
+                path = self.astar(list(tree), list(goals), bt, bv, win, via_cost=via_cost, bias=bias)
                 if path:
                     break
             if path is None:
@@ -413,7 +435,8 @@ class Router:
             rest.remove(hit)
             tree |= hit
             tree |= set(self.commit_path(name, path, bt, win))
-        return True
+        return not budget or (len(self.vias) - v0 < budget[0]
+                              and sum(math.dist(t[2], t[3]) for t in self.tracks[t0:]) <= budget[1])
 
     def stitch_vias(self):
         """GND 스티칭 비아 (양면 GND 면 연결), 5 mm 격자에서 빈 곳."""
@@ -507,6 +530,43 @@ class Router:
                 routed = [r for r in routed if r not in failed] + [x for x in [name, *block] if x not in failed and x not in routed]
         return routed, failed
 
+    def net_len(self, name):
+        return sum(math.dist(a, b) for t in self.tracks if t[0] == name for a, b in [t[2:4]])
+
+    def reduce_vias(self, log):
+        """신호 비아 줄이기 (배선 다 끝난 뒤, 스티칭·GND 면 전): 비아 많은 신호 넷(GND 제외)을 하나씩 뜯어
+        비아 값 VIA_COST_HI 로 다시 놓는다. 비아가 줄고 길이가 VIA_LEN_MAX 배 이하일 때만 새 배선, 아니면 원래대로.
+        (넷 단위라 다른 넷이 만든 엇갈림은 못 푼다 — 그쪽은 VIA_COST·LAYER_BIAS·DIR_BIAS 가 본 배선에서 줄인다)"""
+        before = sum(v[0] != "GND" for v in self.vias)
+        for rnd in range(VIA_ROUNDS):
+            cnt = {}
+            for v in self.vias:
+                if v[0] != "GND":
+                    cnt[v[0]] = cnt.get(v[0], 0) + 1
+            for name in list(cnt):
+                ls = [{c[0] for c in g} for g in self.groups(name)]
+                cnt[name] -= {0} in ls and {1} in ls            # 한 면 패드가 앞·뒤 둘 다 → 비아 1개는 꼭 필요
+            gain = 0
+            for name in sorted((k for k in cnt if cnt[k] >= VIA_MIN), key=lambda k: -cnt[k])[:VIA_NETS]:
+                n = self.nid(name)
+                cells = np.nonzero(self.cop == n)
+                old_t = [t for t in self.tracks if t[0] == name]
+                old_v = [v for v in self.vias if v[0] == name]
+                old_len = self.net_len(name)
+                self.ripup(name)
+                # 창 여백 안에서만 (전체 보드는 느림). 비아·길이 한도에 닿는 순간 그만둔다
+                if self.route_net(name, via_cost=VIA_COST_HI, margins=(WINDOW,),
+                                  budget=(len(old_v), old_len * VIA_LEN_MAX + 1.0)):
+                    gain += len(old_v) - sum(v[0] == name for v in self.vias)
+                    continue
+                self.ripup(name)               # 되돌리기: 격자 칸·트랙·비아 그대로
+                self.cop[cells] = n
+                self.tracks += old_t
+                self.vias += old_v
+            if not gain:
+                break
+        log(f"신호 비아 줄이기: {before} → {sum(v[0] != 'GND' for v in self.vias)}")
+
 
 def default_order(r):
     nets = [n for n, cells in r.pad_cells.items() if len(cells) >= 2]
@@ -577,6 +637,7 @@ def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3):
         order = failed + [n for n in order if n not in failed]     # 실패한 넷 먼저
     routed, failed, tracks, vias, r = best
     r.tracks, r.vias = tracks, vias
+    r.reduce_vias(log)
     has_gnd = gnd_pour and board.FindNet("GND") is not None and "GND" in r.net_ids
     if has_gnd:
         r.stitch_vias()

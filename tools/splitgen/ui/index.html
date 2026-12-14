@@ -101,6 +101,7 @@ a { color: var(--acc); }
         <span>RGB</span><label class="chk"><input type="checkbox" id="bRgb">키마다 SK6812MINI-E</label>
       </div>
       <div style="display:flex;gap:6px;align-items:center"><button id="freeKeys" title="열 엇갈림 배치를 키 목록으로 바꿔 모든 키를 끌 수 있게">키 자유 편집</button>
+        <button id="autoHoles" title="키 사이·외곽 근처 빈 곳에 M2 고정 구멍을 고르게 (board.hole_count, 기본 스플릿 6 / 유니바디 8). 좌표로 채워져 끌어 고칠 수 있어요">구멍 자동 배치</button>
         <span class="mut" style="font-size:12px">D: 선택 키 복제 · Delete: 선택 키 삭제</span></div>
       <div class="mut" style="font-size:12px">KLE JSON 파일을 화면에 끌어다 놓으면 새 보드로 시작해요.</div>
       <div style="display:flex;gap:6px"><input id="impPath" placeholder="기존 .kicad_pcb 경로 (가져오기)" style="flex:1">
@@ -148,7 +149,9 @@ function cfgTarget(p) {
     const i = +p.ref.slice(3) - 1, E = P.encoder;
     return { obj: Array.isArray(E) ? E[i] : E, at: "at", rot: "rot" };
   }
-  if (p.kind === "hole") { const i = +p.ref.slice(1) - 1; return { arr: cfg.board.holes, i }; }
+  if (p.kind === "hole") {             // holes = "auto" 면 '구멍 자동 배치' 로 좌표가 된 뒤에 끌 수 있다
+    if (!Array.isArray((cfg.board || {}).holes)) return null;
+    const i = +p.ref.slice(1) - 1; return { arr: cfg.board.holes, i }; }
   if (p.kind === "switch") {
     const k = +p.ref.slice(2) - 1, L = cfg.layout;
     if (L.keys) return { obj: L.keys[k], xy: true, rot: "rot" };
@@ -347,7 +350,8 @@ function showPart(p) {
     <span>Y (mm)</span><input id="pY" type="number" step="0.1" value="${p.at[1].toFixed(2)}" ${t ? "" : "disabled"}>
     <span>각도 (°)</span><input id="pR" type="number" step="1" value="${p.rot}" ${t && t.rot ? "" : "disabled"}>
     <span>넷</span><span class="mut" style="font-size:12px">${nets || "—"}</span></div>
-    ${t ? "" : '<p class="mut">이 부품은 다른 설정에서 자동으로 정해져요 (본체 격자 키 = column_stagger, 점퍼·다이오드 = MCU·키 위치).</p>'}
+    ${t ? "" : p.kind === "hole" ? '<p class="mut">board.holes = "auto" 로 정한 구멍이에요. \'구멍 자동 배치\' 를 누르면 좌표로 바뀌어 끌 수 있어요.</p>'
+      : '<p class="mut">이 부품은 다른 설정에서 자동으로 정해져요 (본체 격자 키 = column_stagger, 점퍼·다이오드 = MCU·키 위치).</p>'}
     ${FP_OPTS[p.kind] ? `<div class="kv" style="margin-top:4px"><span>풋프린트</span><select id="pFp">${FP_OPTS[p.kind].map(([v, l]) =>
       `<option value="${v}" ${((t && t.obj) || {}).footprint === v || (!((t && t.obj) || {}).footprint && v === FP_OPTS[p.kind][0][0]) ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}`;
   if (FP_OPTS[p.kind] && t && t.obj) $("#pFp").onchange = () => {     // 엔코더는 목록일 수 있어 설정 안 그 객체에
@@ -388,6 +392,22 @@ function freeKeys() {
   pushCfg(); status("키 자유 편집: 모든 키를 끌 수 있어요", "ok"); return true;
 }
 $("#freeKeys").onclick = freeKeys;
+async function autoHoles() {     // 서버가 고른 자리를 board.holes 좌표로 (Ctrl+Z 로 되돌림)
+  if (!cfg) return;
+  const b = $("#autoHoles"); b.disabled = true; status("구멍 자리 찾는 중…");
+  try {
+    const res = await api("/api/auto_holes", { cfg });
+    if (res.error) { status("구멍 자동 배치 실패: " + res.error, "bad"); return; }
+    remember();
+    cfg.board = cfg.board || {};
+    cfg.board.holes = res.holes;
+    await refresh({ cfg }, true);
+    const off = res.info.filter(h => !h.plate).length;
+    status(`구멍 ${res.holes.length}/${res.wanted}개 자동 배치${off ? ` (판 밖 ${off})` : ""} · 끌어서 고치기 · Ctrl+Z 되돌리기`,
+           res.holes.length < res.wanted ? "warn" : "ok");
+  } finally { b.disabled = false; }
+}
+$("#autoHoles").onclick = autoHoles;
 function selKeyIndex() {
   const p = sel && pv.parts.find(q => q.ref === sel.ref);
   return p && p.kind === "switch" ? +p.ref.slice(2) - 1 : -1;

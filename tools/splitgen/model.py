@@ -441,7 +441,12 @@ def build(cfg):
             part(ref="J1", kind="trrs", fp=("custom", "trrs"), **opt("trrs"), value="TRRS",
                  nets={"S": "VCC", "T": "DATA", "R2": "GND", "R1": None}, ref_offset=pt["trrs"].get("ref_offset"),
                  sym=("Connector_Audio", "AudioJack4"))
-    for k, h in enumerate(brd.get("holes", [])):     # [x, y] = M2 (KiCad 풋프린트), [x, y, 지름] = 그 지름의 NPTH 구멍
+    holes = brd.get("holes", [])
+    if isinstance(holes, str):       # "auto" = holes.py 가 좌표로 바꿔 넣는다 (바꾸기 전 모델은 구멍 없이)
+        if holes != "auto":
+            raise ValueError(f'board.holes = {holes!r}: "auto" 또는 [[x, y], ...]')
+        holes = []
+    for k, h in enumerate(holes):     # [x, y] = M2 (KiCad 풋프린트), [x, y, 지름] = 그 지름의 NPTH 구멍
         if len(h) > 2:
             part(ref=f"H{k + 1}", kind="hole", fp=("custom", "hole"), hole_d=float(h[2]), at=tuple(h[:2]),
                  value=f"Hole_{h[2]}mm", nets={}, sym=("Mechanical", "MountingHole"))

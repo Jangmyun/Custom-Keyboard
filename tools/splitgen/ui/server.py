@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT))
 
 import pcbnew  # noqa: E402
 
+import holes  # noqa: E402
 import kicad_pcb  # noqa: E402
 import tomlw  # noqa: E402
 import model  # noqa: E402
@@ -106,7 +107,23 @@ def fp_geom(q, m):
     return g
 
 
+_holes_cache = {}
+
+
+def auto_holes(cfg):
+    """board.holes = "auto" 또는 버튼: 구멍 자동 배치 (holes.py). 같은 설정(구멍 빼고)이면 지난 결과를 다시 쓴다."""
+    c = dict(cfg, board=dict(cfg.get("board", {}), holes="auto"))
+    key = json.dumps(c, sort_keys=True)
+    if key not in _holes_cache:
+        if len(_holes_cache) > 20:
+            _holes_cache.clear()
+        _holes_cache[key] = holes.auto(c)
+    return _holes_cache[key]
+
+
 def preview(cfg):
+    if cfg.get("board", {}).get("holes") == "auto":     # 고른 자리를 그려 준다 (설정은 "auto" 그대로)
+        cfg = dict(cfg, board=dict(cfg["board"], holes=[h["at"] for h in auto_holes(cfg)[0]]))
     m = model.build(cfg)
     ol = kicad_pcb.outline_of(m)
     pts = ol.Outline(0)
@@ -316,6 +333,15 @@ class H(BaseHTTPRequestHandler):
             return self.api_parse(b.get("toml", ""))
         if path == "/api/model":
             return self.api_model(b["cfg"])
+        if path == "/api/auto_holes":     # 구멍 자동 배치 → 좌표 목록 (화면이 board.holes 에 넣고, 되돌리기는 화면 몫)
+            if not isinstance(b["cfg"], dict):
+                return self.send(400, dict(error="cfg 가 표(객체)가 아님"))
+            try:
+                with _lock:
+                    info, n = auto_holes(b["cfg"])
+            except Exception as e:  # noqa: BLE001 — 설정 오류를 화면에 그대로
+                return self.send(200, dict(error=f"{type(e).__name__}: {e}"))
+            return self.send(200, dict(holes=[h["at"] for h in info], info=info, wanted=n))
         if path == "/api/open":     # 생성 결과를 KiCad 프로젝트 관리자로 연다
             f = (WORK / b.get("path", "")).resolve()
             if WORK.resolve() not in f.parents or f.suffix != ".kicad_pro" or not f.is_file():

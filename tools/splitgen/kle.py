@@ -4,12 +4,15 @@
 - 키 위 왼쪽 글자가 "행,열" (VIA/QMK 식)이면 그대로 매트릭스. 아니면 키 수가 --max-direct 이하면 직결,
   넘으면 y 줄·x 순서로 행·열을 추정한 매트릭스.
 - 양손이 다 있으면(가로로 가장 큰 빈틈이 1u 이상) 왼손만 쓴다 (--all 이면 전부 = 유니바디).
+- 키 글자(레전드)는 키마다 label (1층) / label2 (앞면 글자 = 2층) 로 남긴다 → ZMK·QMK 기본 키맵 (keycodes.py).
+  양손이면 오른손 글자는 거울 자리 왼손 키의 label_r / label2_r.
 - MCU·부품 위치는 키 오른쪽 위 빈 곳에 임시로 둔다 — 설정에서 옮겨 쓰면 된다.
 
 실행: python kle.py layout.json -o board.toml [--name 이름] [--mcu supermini_nrf52840] [--unit 19.05] [--all]
 """
 import tomlw
 import argparse
+import html
 import json
 import math
 import re
@@ -141,25 +144,87 @@ def place_mcu(keys, unit, preset, gap=1.5):
 
 
 toml_value = tomlw.value
+ICON = {"arrows-up": "Up", "arrows-down": "Down", "arrows-left": "Left", "arrows-right": "Right", "backspace": "Backspace",
+        "deleteleft": "Backspace", "return": "Enter", "enter": "Enter", "tab": "Tab", "shift": "Shift", "caps": "Caps",
+        "control": "Ctrl", "command": "Cmd", "option": "Alt", "windows": "Win", "home": "Home", "end": "End",
+        "pageup": "PgUp", "pagedown": "PgDn", "escape": "Esc", "space": "Space"}
+
+
+def clean(s):
+    """KLE 레전드 한 칸 → 글자. HTML 엔티티·<br> 풀고, 아이콘 글꼴(<i class='kb kb-Arrows-Up'>)은 이름으로."""
+    def icon(m):
+        c = m.group(0).lower()
+        return next((v for k, v in ICON.items() if k in c), "")
+    s = re.sub(r"<i\b[^>]*>\s*</i>", icon, s, flags=re.I)
+    s = re.sub(r"<br\s*/?>", " ", s, flags=re.I)
+    s = html.unescape(re.sub(r"<[^>]+>", "", s))
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def legends(k):
+    """키 글자 → (주 글자, 2층 글자). KLE 글자는 '\\n' 으로 자리별: 0 위왼쪽(가운데 정렬이면 가운데), 1 아래왼쪽,
+    2 위오른쪽, 3 아래오른쪽, 4·5·11 앞면. 위·아래가 둘 다 한 글자면 ("!" / "1") Shift 없는 아래 글자를 쓴다.
+    2층 = 앞면 글자, 없으면 아래오른쪽. 위왼쪽이 '행,열' (VIA 매트릭스) 이면 글자 없음."""
+    raw = [clean(t) for t in k["label"].split("\n")]
+    raw += [""] * (12 - len(raw))
+    if re.match(r"\s*\d+\s*,\s*\d+\s*$", raw[0]):
+        return "", ""
+    main = raw[0]
+    if len(raw[0]) == 1 and len(raw[1]) == 1:
+        main = raw[1]
+    elif not main:
+        main = raw[1] or raw[2] or raw[9]
+    second = next((t for t in (raw[4], raw[5], raw[11], raw[3]) if t), "")
+    return main, second
+
+
+def pair_right(left, right, mid):
+    """오른손 키 → 거울 자리(2·mid − x)에 가장 가까운 왼손 키 (0.75u 안, 가까운 짝부터). 반환 {왼손 번호: 오른손 키}."""
+    cand = sorted(((2 * mid - r["x"] - l["x"]) ** 2 + (r["y"] - l["y"]) ** 2, i, j)
+                  for i, l in enumerate(left) for j, r in enumerate(right))
+    out, used = {}, set()
+    for d, i, j in cand:
+        if d > 0.75 ** 2:
+            break
+        if i not in out and j not in used:
+            out[i] = right[j]
+            used.add(j)
+    return out
 
 
 def convert(data, name, mcu, unit, use_all, max_direct):
-    keys = parse(data)
+    keys = all_keys = parse(data)
     notes = []
+    mid = None
     if not use_all:
         keys, mid = left_half(keys)
         if mid is not None:
             notes.append(f"양손 레이아웃 → 왼손만 (x < {mid:.2f}u)")
+    # 키 글자 → label (1층), label2 (2층). 오른손 글자는 거울 자리 왼손 키의 label_r / label2_r 로 (펌웨어 오른손 키맵)
+    leg = [legends(k) for k in keys]
+    rleg = {}
+    if mid is not None:
+        right = [k for k in all_keys if k["x"] >= mid]
+        rleg = {i: legends(r) + (r["w"],) for i, r in pair_right(keys, right, mid).items()}
+        if len(rleg) < len(keys) or len(right) != len(keys):
+            notes.append(f"오른손 글자: 왼손 {len(keys)}키 중 {len(rleg)}키만 거울 짝 (오른손 {len(right)}키)")
+    if any(a or b for a, b in leg) or any(a or b for a, b, _ in rleg.values()):   # 글자 없는 넓은 키(3u+) = 스페이스
+        leg = [("Space" if not a and k["w"] >= 3 else a, b) for k, (a, b) in zip(keys, leg)]
+        rleg = {i: ("Space" if not a and w >= 3 else a, b) for i, (a, b, w) in rleg.items()}
+    else:
+        leg, rleg = [("", "")] * len(keys), {}
     rc = matrix_of(keys)
     labeled = all(re.match(r"\s*\d+\s*,\s*\d+", k["label"].split("\n")[0]) for k in keys)
     mode = "matrix" if labeled or len(keys) > max_direct else "direct"
     ox = min(k["x"] for k in keys)
     oy = min(k["y"] for k in keys)
     out_keys = []
-    for k, (row, col) in zip(keys, rc):
+    for i, (k, (row, col)) in enumerate(zip(keys, rc)):
         e = {"x": (k["x"] - ox) * unit, "y": (k["y"] - oy) * unit, "rot": -k["r"]}
         if mode == "matrix":
             e.update(row=row, col=col)
+        lab = dict(zip(("label", "label2"), leg[i])) | dict(zip(("label_r", "label2_r"), rleg.get(i, ("", ""))))
+        e.update({f: v for f, v in lab.items() if v})
         out_keys.append(e)
     mx, my, mrot, box = place_mcu(out_keys, unit, mcu)
     lines = [f"# KLE 에서 kle.py 로 변환. MCU 는 키와 겹치지 않는 자리 중 보드가 가장 덜 커지는 곳 (자동)", f'name = "{name}"',

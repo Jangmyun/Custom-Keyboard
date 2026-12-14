@@ -5,11 +5,13 @@ config/boards/shields/<n>/(Kconfig.shield, Kconfig.defconfig, <n>.dtsi, <n>_left
 .github/workflows/build.yml (GitHub Actions 빌드).
 - 리버서블 스플릿: 왼손·오른손 overlay 의 GPIO 는 pinmap 의 left/right 기능 그대로 (오른손은 같은 PCB를 뒤집은 것).
 - 단면(유니바디 등): 스플릿 아님, shield 하나.
-- 키맵은 시험용: 화면 순서대로 A–Z, 1–0 을 채우고 나머지는 &none.
+- 키맵: 키에 글자(label, KLE 레전드)가 있으면 keycodes.py 로 키코드 (label2 가 있거나 층 키가 있으면 층 더).
+  스플릿 오른손은 label_r / label2_r. 글자가 하나도 없으면 시험용: 화면 순서대로 A–Z, 1–0, 나머지 &none.
 이 환경에는 ZMK 빌드 도구가 없어 빌드는 검증하지 않았다 (GitHub Actions 로 빌드).
 """
 import re
 
+import keycodes
 from model import fw_split
 
 BOARDS = {"supermini_nrf52840": "nice_nano_v2", "nice_nano_v2": "nice_nano_v2", "xiao_ble": "seeeduino_xiao_ble"}
@@ -58,11 +60,15 @@ def write(m, out_dir):
     vrows = visual_rows(keys, u)
     map_lines = []
     seq = []
+    slots = []                          # 바인딩 자리마다 키 글자 (transform 순서와 같게)
+    cx = (min(k["x"] for k in keys) + max(k["x"] for k in keys)) / 2
     for r in vrows:
         left = [rc(k, False) for k in r]
         right = [rc(k, True) for k in reversed(r)] if split else []
         map_lines.append("  ".join(left) + ("      " + "  ".join(right) if right else ""))
         seq += left + right
+        slots += [keycodes.slot(keys[k], False if split else keys[k]["x"] > cx) for k in r]
+        slots += [keycodes.slot(keys[k], True, mirrored=True) for k in reversed(r)] if split else []
     total = len(seq)
     sh = out_dir / "zmk-config" / "config" / "boards" / "shields" / n
     sh.mkdir(parents=True, exist_ok=True)
@@ -189,27 +195,39 @@ def write(m, out_dir):
     (sh / f"{n}.zmk.yml").write_text(f'file_format: "1"\nid: {n}\nname: {m["name"]}\ntype: shield\n'
                                      f"requires: [{'pro_micro' if preset != 'xiao_ble' else 'seeed_xiao'}]\nfeatures:\n  - keys\n"
                                      + ("siblings:\n" + "".join(f"  - {s}\n" for s in shields) if split else ""), encoding="utf-8")
-    binds = [FILL[i] if i < len(FILL) else "&none" for i in range(total)]
-    lines, i = [], 0
-    for r in vrows:
-        w = len(r) * (2 if split else 1)
-        lines.append(" ".join(f"{b:10s}" for b in binds[i:i + w]).rstrip())
-        i += w
-    if extra_rc:
-        lines.append(" ".join(f"{b:10s}" for b in binds[i:i + len(extra_rc)]).rstrip())
+    slots += [None] * len(extra_rc)     # 엔코더 누름 자리: 글자 없음
+    got = keycodes.layers(slots, "zmk")
+    if got:                             # 키 글자(KLE 레전드·label)로 만든 키맵
+        layer_binds, bad = got
+        keycodes.unmapped_note("ZMK", bad)
+        head = f"{m['name']} 기본 키맵 — 키 글자(label/label2)에서 만듦. 못 바꾼 글자·글자 없는 키는 &none."
+    else:                               # 글자 없음: 시험용
+        layer_binds = [[FILL[i] if i < len(FILL) else "&none" for i in range(total)]]
+        head = f"{m['name']} 시험용 키맵 — 화면 순서로 A–Z, 1–0. 실제 배열로 고쳐 쓰세요."
     nsens = len(encs) * (2 if split else 1)
     sensor_b = ("\n            sensor-bindings = <" + " ".join(["&inc_dec_kp C_VOL_UP C_VOL_DN"] * nsens) + ">;") if encs else ""
-    (cfg / f"{n}.keymap").write_text(f'''/* {m["name"]} 시험용 키맵 — 화면 순서로 A–Z, 1–0. 실제 배열로 고쳐 쓰세요. */
+    nodes = []
+    for li, binds in enumerate(layer_binds):
+        wd = max(10, max(len(b) for b in binds))
+        lines, i = [], 0
+        for r in vrows:
+            w = len(r) * (2 if split else 1)
+            lines.append(" ".join(f"{b:{wd}s}" for b in binds[i:i + w]).rstrip())
+            i += w
+        if extra_rc:
+            lines.append(" ".join(f"{b:{wd}s}" for b in binds[i:i + len(extra_rc)]).rstrip())
+        nodes.append(f'''        {"base" if li == 0 else f"layer_{li}"} {{
+            bindings = <
+{chr(10).join(lines)}
+            >;{sensor_b}
+        }};''')
+    (cfg / f"{n}.keymap").write_text(f'''/* {head} */
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
 / {{
     keymap {{
         compatible = "zmk,keymap";
-        base {{
-            bindings = <
-{chr(10).join(lines)}
-            >;{sensor_b}
-        }};
+{chr(10).join(nodes)}
     }};
 }};
 ''', encoding="utf-8")

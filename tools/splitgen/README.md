@@ -43,13 +43,21 @@ KiCad 10 내장 파이썬만 쓴다 (`tomllib`, `pcbnew`, `numpy`). 추가 설�
 | `pinmap.json` | 신호 넷 → 왼손/오른손 GPIO, 키 좌표 (펌웨어·케이스용) |
 | `erc.json`, `drc.json` | 검사 결과 |
 | `zmk-config/` | 무선 MCU(nice!nano 계열, XIAO nRF52840): ZMK shield·키맵·build.yaml·GitHub Actions. 양손 overlay 핀은 pinmap 그대로 |
-| `qmk/<name>/` | 유선 MCU: QMK `keyboard.json`(매트릭스·스플릿 시리얼=TRRS DATA·오른손 핀), `config.h`(EE_HANDS), 시험 키맵 |
+| `qmk/<name>/` | 유선 MCU: QMK `keyboard.json`(매트릭스·스플릿 시리얼=TRRS DATA·오른손 핀), `config.h`(EE_HANDS), 키 글자로 만든 기본 키맵 (없으면 시험 키맵) |
 | `<name>_gerber.zip`, `render_*.png` | `--gerber`, `--render` 를 줄 때 (JLCPCB 층 구성은 duo34 와 같음) |
 | `<name>_bom.csv`, `<name>_cpl.csv` | `--bom`: JLCPCB 조립(SMT)용. SMD 부품만(다이오드 SOD-123, 핫스왑 소켓, MSK12C02 등), LCSC 번호는 비워 둠. 리버서블 보드는 소켓이 양면에 있어 조립 주문에는 맞지 않음 (단면 설정 권장) |
 | `<name>_plate.kicad_pcb`, `<name>_plate.dxf` (+ `_plate_gerber.zip`) | `--plate`: 스위치 플레이트. 키 둘레 외곽(MCU 자리는 비움), MX 14.0 / Choc 13.8 mm 컷아웃(키와 함께 회전, 모서리 R0.5), 판 안의 고정 구멍 |
 
 ZMK·QMK 파일은 생성만 하고 이 환경에서 빌드는 검증하지 않았다 (ZMK 는 GitHub Actions, QMK 는 `qmk compile`).
 duo34 로 만든 ZMK 양손 핀·행렬 변환은 손으로 쓴 `keyboards/duo34/zmk-config` 와 같다.
+
+**기본 키맵** (`keycodes.py`): `layout.keys` 의 키마다 `label = "Q"` (1층), `label2 = "1"` (2층),
+스플릿 오른손(같은 키의 거울 자리)은 `label_r` / `label2_r`. KLE 에서 가져오면 레전드가 채워지고 웹 UI 에서 키를 눌러 고칠 수 있다.
+글자 → ZMK `&kp Q` / QMK `KC_Q`: 글자·숫자·F1–F24, 기호(위·아래 두 글자 `!`/`1` 이면 아래 글자, 기호만 있으면 `&kp EXCL`),
+Shift·Ctrl·Alt/Opt·Cmd/Win/GUI/Super (오른쪽 키면 R 쪽), Enter·Esc·Tab·Backspace·Del·Space, 화살표·Home/End/PgUp/PgDn·Caps 등,
+음량·재생, 한/영 → LANG1, 한자 → LANG2, Fn/Lower/Raise → `&mo 1` / `MO(1)` (`Fn2`, `MO(2)` 는 그 층),
+`KC_MUTE`·`&kp C_MUTE`·`&bt BT_CLR` 처럼 이미 키코드면 그대로. 모르는 글자는 `&none` / `KC_NO` 로 두고 목록을 알린다.
+`label2` 가 있거나 층 키가 있으면 층을 더 만든다 (없는 자리는 `&trans`). 글자가 하나도 없으면 예전처럼 시험용 A–Z, 1–0.
 
 ## 검사 (기본으로 실행, `--no-check` 로 끔)
 
@@ -125,6 +133,8 @@ python kle.py examples/kle_split42.json -o my.toml --name my42 --mcu supermini_n
 
 회전 묶음(r, rx, ry)·키 크기·x/y 이동을 KLE 규칙대로 풀고, 위 왼쪽 글자가 `행,열`(VIA 식)이면 그 매트릭스를 쓴다.
 글자가 없으면 키 18개 이하는 직결, 넘으면 y 줄·x 순서로 행·열을 추정.
+레전드는 키의 `label`(위왼쪽, `!`/`1` 처럼 위·아래 한 글자씩이면 아래), `label2`(앞면, 없으면 아래오른쪽)로 남기고,
+양손이면 오른손 키를 거울 자리 왼손 키에 짝지어 `label_r`/`label2_r` 로. 글자 없는 3u 이상 키는 Space.
 **MCU 자동 배치**: 1 mm 격자·0/90° 후보 중 키와 겹치지 않는(+1.5 mm) 자리에서 보드 테두리가 가장 덜 커지는 곳, 같으면 안쪽(검지·엄지) 가까이.
 리셋·배터리 등 다른 부품 위치는 설정이나 웹 UI 에서 정한다.
 
@@ -154,6 +164,7 @@ GND 비아 회색)과 지표(층별 트랙 길이, 신호·GND 스티칭 비아 
 | 스크립트 | 내용 |
 |---|---|
 | `regress_duo34.py` | `examples/duo34.toml` 결과가 `keyboards/duo34` 원본과 풋프린트 34개·패드 207개 넷·외곽까지 같은지 (`SAME`) |
+| `test_keycodes.py` | 키 글자 → ZMK/QMK 키코드 단위 시험 + KLE(3x5+3 스플릿, 60% 아래 두 줄) → kle.py → splitgen.py 끝까지: 자리별 키코드, 층, 바인딩 수 = transform 키 수, keymap.json 키 수 = LAYOUT |
 | `test_edge.py` | 엣지 케이스 16개: 엔코더·OLED·TRRS 조합, Choc 간격, 45° 키, 지름 구멍, SOD-123 뒷면, GPIO 부족·잘못된 조합의 친절한 거부 메시지 |
 | `test_presets.py` | 프리셋 × 리버서블/단면 × 직결/매트릭스 (무선은 배터리, 유선은 TRRS) |
 | `test_router.py` | 두 예제를 자동 배선 → 실패 0, DRC 0, 미배선 0 |

@@ -219,6 +219,12 @@ function draw(refit) {
   for (const p of pv.parts) {
     const g = el("g", { transform: partTransform(p), "data-ref": p.ref, style: DRAG_KINDS.has(p.kind) && cfgTarget(p) ? "cursor:move" : "" }, svg);
     if (p.kind === "switch") el("rect", { x: -9, y: -9, width: 18, height: 18, rx: 1.5, fill: "none", stroke: "var(--key)", "stroke-width": 0.35 }, g);
+    const kk = p.kind === "switch" && pv.keys && pv.keys[+p.ref.slice(2) - 1];      // 키 글자 (label, 앞면 = label2)
+    if (kk && (kk.label || kk.label2)) {
+      const t = el("text", { x: 0, y: -4, "font-size": 3.2, "text-anchor": "middle", fill: "var(--key)", transform: `${p.back ? "scale(1 -1) " : ""}rotate(${p.rot})`, "pointer-events": "none" }, g);
+      t.textContent = kk.label || "";
+      if (kk.label2) { const t2 = el("text", { x: 0, y: 7.5, "font-size": 2.4, "text-anchor": "middle", fill: "var(--mut)", transform: t.getAttribute("transform"), "pointer-events": "none" }, g); t2.textContent = kk.label2; }
+    }
     const [x0, y0, x1, y1] = p.box;
     el("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: "transparent",
       stroke: bad.has(p.ref) ? "var(--bad)" : (sel && sel.ref === p.ref ? "var(--sel)" : "none"), "stroke-width": 0.5, "stroke-dasharray": bad.has(p.ref) ? "1 0.6" : "" }, g);
@@ -337,6 +343,18 @@ function showPart(p) {
     remember(); const v = $("#pFp").value;
     if (v === FP_OPTS[p.kind][0][0] && p.kind === "encoder") delete t.obj.footprint; else t.obj.footprint = v;
     pushCfg(); };
+  if (p.kind === "switch" && t && cfg.layout.keys) {         // 키 글자 → 펌웨어 기본 키맵 (keycodes.py)
+    const two = pv.reversible || (cfg.board || {}).split === "mirror";
+    const F = [["label", "글자 (1층)"], ["label2", "2층"]].concat(two ? [["label_r", "오른손 글자"], ["label2_r", "오른손 2층"]] : []);
+    const box = document.createElement("div"); box.className = "kv"; box.style.marginTop = "4px";
+    for (const [f, l] of F) {
+      const s = document.createElement("span"); s.textContent = l; box.appendChild(s);
+      const i = document.createElement("input"); i.value = t.obj[f] || ""; i.placeholder = "Q, Shift, Fn …";
+      i.onchange = () => { remember(); if (i.value.trim()) t.obj[f] = i.value.trim(); else delete t.obj[f]; pushCfg(); };
+      box.appendChild(i);
+    }
+    $("#partInfo").appendChild(box);
+  }
   if (t) {
     const upd = () => { remember(); setPos(p, +$("#pX").value, +$("#pY").value, true); if (t.rot) setRot(p, +$("#pR").value, true); pushCfg(); };
     for (const id of ["#pX", "#pY", "#pR"]) $(id).onchange = upd;

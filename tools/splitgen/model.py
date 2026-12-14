@@ -14,6 +14,7 @@ DIODE_PITCH = 7.62          # Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal, 원점
 SWITCHES = ("mx_hotswap_reversible", "choc_hotswap_reversible", "mx_solder_reversible", "choc_solder_reversible",
             "mx_hotswap", "choc_hotswap")          # 뒤 둘 = 단면 핫스왑 (리버서블 아닌 보드)
 POWER_NET = {"gnd": "GND", "rst": "RST", "bat": "B+", "vcc": "VCC"}
+LABELS = ("label", "label2", "label_r", "label2_r")   # 키 글자 (1층, 2층, 스플릿 오른손 거울 키의 1·2층) → 펌웨어 키맵
 
 
 def rotate(x, y, deg):
@@ -56,7 +57,7 @@ def layout_keys(lay):
     """키 목록 [{x, y, rot, row, col, diode}]. 순서 = 본체(행 우선) 다음 엄지. keys 를 주면 그대로 쓴다."""
     if "keys" in lay:
         return [dict(x=k["x"], y=k["y"], rot=k.get("rot", 0.0), row=k.get("row"), col=k.get("col"), diode=k.get("diode"),
-                 swap=k.get("swap", False)) for k in lay["keys"]]
+                 swap=k.get("swap", False), **{f: str(k[f]) for f in LABELS if k.get(f)}) for k in lay["keys"]]
     ux, uy = unit_xy(lay)
     stagger = lay["column_stagger"]
     keys = [dict(x=c * ux, y=r * uy + stagger[c], rot=0.0, row=r, col=c, diode=None)

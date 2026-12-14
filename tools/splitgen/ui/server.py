@@ -120,7 +120,8 @@ def preview(cfg):
         parts.append(dict(ref=q["ref"], kind=q["kind"], at=list(q["at"]), rot=q["rot"], back=q["back"],
                           value=q["value"], nets=q["nets"], fp=q["fp"][-1], geom_key=f'{q["fp"]}|{q["kind"]}', **g))
     return dict(parts=parts, outline=outline, size=size, signals=m["signals"], reversible=m["reversible"],
-                mode=m["mode"], keys=m["keys"], mcu=m["mcu"]["preset"], roles=m["roles"])
+                mode=m["mode"], keys=m["keys"], mcu=m["mcu"]["preset"], roles=m["roles"],
+                unit=list(model.unit_xy(m["layout"])))         # 키 간격 [가로, 세로] mm (Choc 기본 18 × 17) — 키캡 그리기
 
 
 # ---------------------------------------------------------------- 생성 작업

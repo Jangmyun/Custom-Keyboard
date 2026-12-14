@@ -46,6 +46,9 @@ def d2(a, b):
     return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2
 
 
+CHOC_UNIT = [18.0, 17.0]      # Choc 키 간격 (가로 18, 세로 17 mm). MX = 19.05
+
+
 def unit_xy(lay):
     u = lay.get("unit", 19.05)
     return (u, u) if isinstance(u, (int, float)) else tuple(u)
@@ -53,17 +56,24 @@ def unit_xy(lay):
 
 # ---------------------------------------------------------------- 키 배치
 def layout_keys(lay):
-    """키 목록 [{x, y, rot, row, col, diode}]. 순서 = 본체(행 우선) 다음 엄지. keys 를 주면 그대로 쓴다."""
+    """키 목록 [{x, y, rot, w, h, row, col, diode}]. 순서 = 본체(행 우선) 다음 엄지. keys 를 주면 그대로 쓴다.
+    x, y = 키 중심(mm), w, h = 키캡 크기 (키 단위 u, 기본 1 — KLE 처럼 1.5u·2u·세로 2u). 스위치는 늘 키 중심에."""
+    def size(k):
+        w, h = float(k.get("w", 1.0)), float(k.get("h", 1.0))
+        if not (0.25 <= w <= 10 and 0.25 <= h <= 10):
+            raise ValueError(f"키 크기 w={w}, h={h}: 0.25 ~ 10 (키 단위 u)")
+        return dict(w=w, h=h)
+
     if "keys" in lay:
-        return [dict(x=k["x"], y=k["y"], rot=k.get("rot", 0.0), row=k.get("row"), col=k.get("col"), diode=k.get("diode"),
-                 swap=k.get("swap", False)) for k in lay["keys"]]
+        return [dict(x=k["x"], y=k["y"], rot=k.get("rot", 0.0), **size(k), row=k.get("row"), col=k.get("col"),
+                     diode=k.get("diode"), swap=k.get("swap", False)) for k in lay["keys"]]
     ux, uy = unit_xy(lay)
     stagger = lay["column_stagger"]
-    keys = [dict(x=c * ux, y=r * uy + stagger[c], rot=0.0, row=r, col=c, diode=None)
+    keys = [dict(x=c * ux, y=r * uy + stagger[c], rot=0.0, w=1.0, h=1.0, row=r, col=c, diode=None)
             for r in range(lay["rows"]) for c in range(len(stagger))]
-    for i, t in enumerate(lay.get("thumbs", [])):
+    for i, t in enumerate(lay.get("thumbs", [])):        # 엄지는 w·h 도 받는다 (1.5u 엄지 등)
         row, col = t.get("matrix", (lay["rows"], i))
-        keys.append(dict(x=t["x"], y=t["y"], rot=t.get("rot", 0.0), row=row, col=col, diode=None))
+        keys.append(dict(x=t["x"], y=t["y"], rot=t.get("rot", 0.0), **size(t), row=row, col=col, diode=None))
     return keys
 
 
@@ -177,6 +187,11 @@ def build(cfg):
     reversible = brd.get("reversible", True)
     if brd.get("split") not in (None, "mirror", "none"):
         raise ValueError(f"board.split = {brd.get('split')!r}: \"mirror\" (오른손 PCB = 왼손 거울) 또는 \"none\"")
+    sw_fp = cfg.get("switch", {}).get("footprint", "mx_hotswap_reversible")
+    if sw_fp not in SWITCHES:
+        raise ValueError(f"switch.footprint: {sw_fp} (가능: {SWITCHES})")
+    if "unit" not in lay and sw_fp.startswith("choc"):     # Choc 는 키 간격 18 × 17 mm 가 기본 (MX 19.05)
+        lay["unit"] = list(CHOC_UNIT)
     keys = layout_keys(lay)
     mode = wiring.get("mode", "direct")
     pt = cfg.get("parts", {})
@@ -211,9 +226,6 @@ def build(cfg):
         parts.append(kw)
         return kw
 
-    sw_fp = cfg.get("switch", {}).get("footprint", "mx_hotswap_reversible")
-    if sw_fp not in SWITCHES:
-        raise ValueError(f"switch.footprint: {sw_fp} (가능: {SWITCHES})")
     signals = []
     if mode == "direct":
         for k, key in enumerate(keys):

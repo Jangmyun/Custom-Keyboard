@@ -374,8 +374,17 @@ def poly_rect(x0, y0, x1, y1):
     return s
 
 
+def key_poly(k, ux, uy, margin=0.0):
+    """키캡 사각형 (w × h 키 단위 + 여백, 키 중심 기준 키 각도로 회전). 보드 외곽·플레이트가 같이 쓴다."""
+    hw, hh = k.get("w", 1.0) * ux / 2 + margin, k.get("h", 1.0) * uy / 2 + margin
+    sq = poly_rect(k["x"] - hw, k["y"] - hh, k["x"] + hw, k["y"] + hh)
+    if k["rot"]:
+        sq.Rotate(pcbnew.EDA_ANGLE(k["rot"], pcbnew.DEGREES_T), V(k["x"], k["y"]))
+    return sq
+
+
 def outline_of(m):
-    """board.outline(점 목록)이 있으면 그대로. 없으면 키 1u 사각형 + 추가 상자의 합집합을 부풀렸다 줄여 모서리를 둥글게."""
+    """board.outline(점 목록)이 있으면 그대로. 없으면 키캡 사각형(w × h) + 추가 상자의 합집합을 부풀렸다 줄여 모서리를 둥글게."""
     out = pcbnew.SHAPE_POLY_SET()
     if m["board"].get("outline"):
         out.NewOutline()
@@ -385,10 +394,7 @@ def outline_of(m):
     u = m["layout"].get("unit", 19.05)
     ux, uy = (u, u) if isinstance(u, (int, float)) else u
     for k in m["keys"]:
-        sq = poly_rect(k["x"] - ux / 2, k["y"] - uy / 2, k["x"] + ux / 2, k["y"] + uy / 2)
-        if k["rot"]:
-            sq.Rotate(pcbnew.EDA_ANGLE(k["rot"], pcbnew.DEGREES_T), V(k["x"], k["y"]))
-        out.BooleanAdd(sq)
+        out.BooleanAdd(key_poly(k, ux, uy))
     for box in m["board"].get("outline_boxes", []):
         out.BooleanAdd(poly_rect(*box))
     grow, shrink = m["board"].get("outline_round", [4.0, 3.0])

@@ -1,6 +1,6 @@
 """스위치 플레이트(상판): 키 둘레 외곽 + 키마다 스위치 컷아웃 + 판 안에 드는 PCB 고정 구멍. KiCad 파이썬 필요.
 
-- 외곽: 키 1u 사각형(+여백)의 합집합을 둥글게 (MCU·리셋 자리는 덮지 않음 — 키 높이 부품과 부딪히지 않게)
+- 외곽: 키캡 사각형(w × h, +여백)의 합집합을 둥글게 (MCU·리셋 자리는 덮지 않음 — 키 높이 부품과 부딪히지 않게)
 - 컷아웃: MX 14.0 mm, Choc 13.8 mm 정사각 (키와 함께 회전), 모서리 0.5 mm 둥글게 (레이저·밀링 공구 반경)
 - 구멍: board.holes 중 판 안쪽(가장자리에서 1 mm 이상)인 것만, 같은 지름
 출력: <name>_plate.kicad_pcb, <name>_plate.dxf (레이저·CNC), --gerber 면 <name>_plate_gerber.zip (FR4 판 주문)
@@ -9,7 +9,7 @@ import math
 
 import pcbnew
 
-from kicad_pcb import MM, OX, OY, V, poly_rect
+from kicad_pcb import MM, OX, OY, V, key_poly
 
 CUT = {"mx": 14.0, "choc": 13.8}
 
@@ -41,10 +41,7 @@ def write(m, out_dir, margin=0.5, holes_d=2.2):
     board = pcbnew.NewBoard(str(out_dir / f"{name}_plate.kicad_pcb"))
     outline = pcbnew.SHAPE_POLY_SET()
     for k in m["keys"]:
-        sq = poly_rect(k["x"] - ux / 2 - margin, k["y"] - uy / 2 - margin, k["x"] + ux / 2 + margin, k["y"] + uy / 2 + margin)
-        if k["rot"]:
-            sq.Rotate(pcbnew.EDA_ANGLE(k["rot"], pcbnew.DEGREES_T), V(k["x"], k["y"]))
-        outline.BooleanAdd(sq)
+        outline.BooleanAdd(key_poly(k, ux, uy, margin))
     outline.Inflate(MM(3.0), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.02))
     outline.Inflate(MM(-3.0), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.02))
     outline.Simplify()

@@ -146,7 +146,9 @@ python kle.py examples/kle_split42.json -o my.toml --name my42 --mcu supermini_n
 | `test_edge.py` | 엣지 케이스 16개: 엔코더·OLED·TRRS 조합, Choc 간격, 45° 키, 지름 구멍, SOD-123 뒷면, GPIO 부족·잘못된 조합의 친절한 거부 메시지 |
 | `test_presets.py` | 프리셋 × 리버서블/단면 × 직결/매트릭스 (무선은 배터리, 유선은 TRRS) |
 | `test_router.py` | 두 예제를 자동 배선 → 실패 0, DRC 0, 미배선 0 |
-| `score.py` | 점수판: 가져오기 정확도·생성 PASS·고유 DRC·자동 배선 완성도를 지표로 모아 `testdata/score_history.md` 에 기록 |
+| `score.py` | 점수판: 가져오기 정확도·생성 PASS·고유 DRC·자동 배선 완성도·배선 품질(신호 비아, GND 스티칭, 45° 아닌 조각 비율, 트랙 길이)을 지표로 모아 `testdata/score_history.md` 에 기록 |
+| `route_quality.py` | 배선된 PCB → 지표(트랙·비아·45°·예각·짧은 조각·패드 윤곽 기준 우회율) + 그림 (`*_route_both/F/B.png`, 실제 패드 모양, 범례·지표 줄). `test_import.py --route` 가 보드마다 불러 `report_routed.json` 과 `gen/` 에 남김 |
+| `report_html.py` | `testdata/report.html`: 보드별 결과·렌더·배선 품질 지표와 그림 |
 | `fidelity.py` | 가져오기 정확도: 원본 대비 키 위치·각도, 행·열 분할, MCU 핀이 원본 구멍에 맞는지, TRRS 핀, 부품·구멍 (`testdata/fidelity.json`) |
 | `fetch_testdata.py` → `test_import.py [--route]` | 오픈소스 키보드 15개 (`testdata/repos.toml`, 커밋 고정) 를 `import_kicad.py` 로 가져와 생성·검사. 결과 `testdata/report.md` |
 

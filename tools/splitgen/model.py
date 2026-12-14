@@ -51,19 +51,45 @@ def unit_xy(lay):
     return (u, u) if isinstance(u, (int, float)) else tuple(u)
 
 
+# ---------------------------------------------------------------- 스태빌라이저
+# Cherry MX PCB 마운트(나사식·GMK 스크류인 포함) 스태빌라이저: 키 길이(u) 이상 → 스위치 중심에서 좌우 와이어 끝 거리(mm).
+# 2~2.75u = 0.94" 간격 (±11.938, Cherry MX 데이터시트 / KiCad Button_Switch_Keyboard SW_Cherry_MX_2.00u_PCB 의 ±11.9),
+# 3u 이상은 swillkb kb_builder (lib/builder.py stabs 표) 값, 6u = 3.75" (±47.625), 6.25u = 100 mm (±50, KiCad
+# SW_Cherry_MX_6.25u_PCB 와 같음). 표에 없는 길이(3.5u 등)는 그보다 짧은 가장 가까운 칸을 쓴다 (비표준 — 실물 확인).
+STAB_SPACING = ((2.0, 11.938), (3.0, 19.05), (4.0, 28.575), (4.5, 34.671), (5.5, 42.8625), (6.0, 47.625), (6.25, 50.0),
+                (6.5, 52.38), (7.0, 57.15), (8.0, 66.675))
+
+
+def stab_of(key, sw_fp):
+    """키에 들어갈 스태빌라이저 {spacing, vertical, label} 또는 None. 2u 이상만, 세로로 긴 키(h ≥ 2, h > w)는 90° 돌린 스탭.
+    Choc 는 로우 프로파일 스탭 PCB 구멍 표준이 없어 만들지 않는다 (None)."""
+    w, h = float(key.get("w", 1.0)), float(key.get("h", 1.0))
+    vertical = h > w
+    L = h if vertical else w
+    if L < 2.0 - 1e-6 or not sw_fp.startswith("mx"):
+        return None
+    lo, sp = max((e for e in STAB_SPACING if e[0] <= L + 1e-6), key=lambda e: e[0])
+    return dict(spacing=sp, vertical=vertical, label=f"{lo:g}u")
+
+
 # ---------------------------------------------------------------- 키 배치
+def _wh(k):
+    """키 크기 w·h (u) — 1 이 아닐 때만 키 dict 에 넣는다 (1u 만 쓰는 보드는 예전과 같은 모델)."""
+    return {a: float(k[a]) for a in ("w", "h") if a in k and float(k[a]) != 1.0}
+
+
 def layout_keys(lay):
-    """키 목록 [{x, y, rot, row, col, diode}]. 순서 = 본체(행 우선) 다음 엄지. keys 를 주면 그대로 쓴다."""
+    """키 목록 [{x, y, rot, row, col, diode, (w, h)}]. 순서 = 본체(행 우선) 다음 엄지. keys 를 주면 그대로 쓴다."""
     if "keys" in lay:
         return [dict(x=k["x"], y=k["y"], rot=k.get("rot", 0.0), row=k.get("row"), col=k.get("col"), diode=k.get("diode"),
-                 swap=k.get("swap", False)) for k in lay["keys"]]
+                     swap=k.get("swap", False), **_wh(k)) for k in lay["keys"]]
     ux, uy = unit_xy(lay)
     stagger = lay["column_stagger"]
     keys = [dict(x=c * ux, y=r * uy + stagger[c], rot=0.0, row=r, col=c, diode=None)
             for r in range(lay["rows"]) for c in range(len(stagger))]
     for i, t in enumerate(lay.get("thumbs", [])):
         row, col = t.get("matrix", (lay["rows"], i))
-        keys.append(dict(x=t["x"], y=t["y"], rot=t.get("rot", 0.0), row=row, col=col, diode=None))
+        keys.append(dict(x=t["x"], y=t["y"], rot=t.get("rot", 0.0), row=row, col=col, diode=None, **_wh(t)))
     return keys
 
 
@@ -273,14 +299,20 @@ def build(cfg):
         wiring = dict(wiring)
         wiring.setdefault("diode_footprint", "sod123")
         wiring.setdefault("diode_offset", [5.5, 6.2] if sw_fp.startswith("mx") else [6.0, -7.0])
+    stab_skipped = []         # 2u 이상인데 스탭 구멍을 못 만든 키 (Choc)
     doff = wiring.get("diode_offset", [0.0, 5.8] if sw_fp.startswith("mx") else [0.0, -5.6])   # 소켓 반대쪽
     for k, key in enumerate(keys):
         x, y, r = key["x"], key["y"], key["rot"]
         nets = {"1": "GND", "2": f"K{k}"} if mode == "direct" else {"1": f"COL{key['col']}", "2": f"/K{k}"}
         if key.get("swap"):       # 소켓 1·2 핀 역할 바꿈 (가져온 보드: 원본에서 다이오드 쪽 패드 자리 맞춤)
             nets = {"1": nets["2"], "2": nets["1"]}
-        part(ref=f"SW{k + 1}", kind="switch", fp=("custom", sw_fp), at=(x, y), rot=r, value="MX" if "mx" in sw_fp else "Choc",
-             nets=nets, ref_offset=rotate(0, 3.0, r), sym=("Switch", "SW_Push"))
+        sw = part(ref=f"SW{k + 1}", kind="switch", fp=("custom", sw_fp), at=(x, y), rot=r, value="MX" if "mx" in sw_fp else "Choc",
+                  nets=nets, ref_offset=rotate(0, 3.0, r), sym=("Switch", "SW_Push"))
+        st = stab_of(key, sw_fp)
+        if st:                    # 스탭 구멍은 스위치 풋프린트 변형에 넣는다 (회로도·넷 그대로, 키와 함께 회전)
+            sw["stab"] = dict(st, reversible=reversible)
+        elif max(key.get("w", 1.0), key.get("h", 1.0)) >= 2.0 - 1e-6:
+            stab_skipped.append(f"SW{k + 1}")
         if mode == "matrix":
             d = key.get("diode") or {}
             dfp = d.get("fp", wiring.get("diode_footprint", "tht"))      # "tht" = DO-35 (원점 1번 핀) | "sod123" (SMD, 원점 가운데)
@@ -313,6 +345,10 @@ def build(cfg):
                  rot=key["rot"], value="SK6812MINI-E",
                  nets={"3": "RGB" if i == 0 else f"LD{i}", "1": f"LD{i + 1}" if i + 1 < len(order) else None,
                        "2": "GND", "4": "VCC"}, ref_hidden=True, sym=("LED", "SK6812MINI"))
+
+    if stab_skipped:
+        print(f"경고: Choc 스위치는 스태빌라이저 구멍을 만들지 않음 (로우 프로파일 스탭 PCB 구멍 표준 없음) — "
+              f"2u 이상 키 {', '.join(stab_skipped[:8])}{' …' if len(stab_skipped) > 8 else ''}: 플레이트 마운트 스탭을 쓰거나 직접 추가")
 
     # MCU + 점퍼
     tgt, funcs, fn = plan_mcu(p, fpads, signals, reversible, roles, (mx, my), pad_xy)

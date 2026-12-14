@@ -327,6 +327,40 @@ def fp_slide_switch(board, lib):
     return fp
 
 
+# Cherry MX PCB 마운트 스태빌라이저 구멍 (스위치 중심 기준, y 아래 +): 와이어 반대쪽 위 Ø3.048 (0.120") 은 y = -6.985 (0.275"),
+# 와이어 쪽 아래 Ø3.988 (0.157") 은 y = +8.255 (0.325"), 좌우 x = ±간격 (model.STAB_SPACING). Cherry MX 데이터시트 치수
+# (KiCad SW_Cherry_MX_2.00u_PCB 는 Ø3.05 / Ø4.0 를 -7.0 / +8.24 에 — 0.02 mm 안에서 같음).
+STAB_SMALL, STAB_LARGE = (3.048, -6.985), (3.988, 8.255)
+
+
+def add_stab(fp, st):
+    """스위치 풋프린트에 스탭 NPTH 구멍 4개 (+ F.Fab 표시)를 넣고 이름에 _Stab<길이>u(V) 를 붙인다.
+    가로 스탭은 좌우 대칭이라 리버서블(뒤집어 x 거울) 그대로 맞는다. 세로 스탭(키 90° 회전 = 작은 구멍이 왼쪽)은 거울이면
+    작은·큰 구멍 x 가 바뀌므로 리버서블 보드에선 두 자리(-6.985 ~ -8.255)를 잇는 Ø3.988 장공으로 양쪽을 다 받는다."""
+    s = st["spacing"]
+    rot = (lambda x, y: (y, -x)) if st["vertical"] else (lambda x, y: (x, y))      # model.rotate(x, y, 90)
+    if st["vertical"] and st["reversible"]:
+        y0, y1 = STAB_SMALL[1], STAB_LARGE[1]
+        for sx in (-1, 1):
+            for sy in (-1, 1):       # 회전 후 x = sy·(6.985~8.255) 장공, y = ∓간격
+                cx, cy = rot(sx * s, sy * (abs(y0) + y1) / 2)
+                ln = STAB_LARGE[0] + (y1 - abs(y0))
+                p = add_pad(fp, "", cx, cy, (ln, STAB_LARGE[0]), STAB_LARGE[0], npth=True)
+                p.SetShape(pcbnew.PAD_SHAPE_OVAL)
+                p.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+                p.SetDrillSize(pcbnew.VECTOR2I(MM(ln), MM(STAB_LARGE[0])))
+    else:
+        for sx in (-1, 1):
+            for d, y in (STAB_SMALL, STAB_LARGE):
+                add_pad(fp, "", *rot(sx * s, y), d, d, npth=True)
+    for sx in (-1, 1):            # 스탭 몸통 자리 (Cherry 6.65 × 12.3, 플레이트 컷아웃과 같은 크기)
+        add_line(fp, pcbnew.F_Fab, [rot(sx * s + x, y) for x, y in rect_pts(-3.325, -5.53, 3.325, 6.77)], 0.1)
+    name = fp.GetFPID().GetLibItemName().wx_str()
+    tag = f"_Stab{st['label']}" + ("V" if st["vertical"] else "") + ("R" if st["vertical"] and st["reversible"] else "")
+    fp.SetFPID(pcbnew.LIB_ID(fp.GetFPID().GetLibNickname().wx_str(), name + tag))
+    return fp
+
+
 def fp_load(lib, name, board):
     fp = pcbnew.FootprintLoad(str(KICAD_FP / f"{lib}.pretty"), name)
     assert fp is not None, name
@@ -348,6 +382,8 @@ def make_fp(q, board, m):
     lib = m["name"]
     if q["fp"][0] == "kicad":
         return fp_load(q["fp"][1], q["fp"][2], board)
+    if q.get("stab"):             # 2u 이상 MX 키: 스위치 + 스탭 구멍 변형
+        return add_stab(make_fp(dict(q, stab=None), board, m), q["stab"])
     return {"mx_hotswap_reversible": lambda: fp_mx_hotswap_reversible(board, lib),
             "choc_hotswap_reversible": lambda: fp_choc_hotswap_reversible(board, lib),
             "mx_hotswap": lambda: fp_hotswap_single(board, lib, "mx"),

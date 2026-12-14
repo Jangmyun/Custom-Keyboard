@@ -46,7 +46,7 @@ KiCad 10 내장 파이썬만 쓴다 (`tomllib`, `pcbnew`, `numpy`). 추가 설�
 | `qmk/<name>/` | 유선 MCU: QMK `keyboard.json`(매트릭스·스플릿 시리얼=TRRS DATA·오른손 핀), `config.h`(EE_HANDS), 시험 키맵 |
 | `<name>_gerber.zip`, `render_*.png` | `--gerber`, `--render` 를 줄 때 (JLCPCB 층 구성은 duo34 와 같음) |
 | `<name>_bom.csv`, `<name>_cpl.csv` | `--bom`: JLCPCB 조립(SMT)용. SMD 부품만(다이오드 SOD-123, 핫스왑 소켓, MSK12C02 등), LCSC 번호는 비워 둠. 리버서블 보드는 소켓이 양면에 있어 조립 주문에는 맞지 않음 (단면 설정 권장) |
-| `<name>_plate.kicad_pcb`, `<name>_plate.dxf` (+ `_plate_gerber.zip`) | `--plate`: 스위치 플레이트. 키 둘레 외곽(MCU 자리는 비움), MX 14.0 / Choc 13.8 mm 컷아웃(키와 함께 회전, 모서리 R0.5), 판 안의 고정 구멍 |
+| `<name>_plate.kicad_pcb`, `<name>_plate.dxf` (+ `_plate_gerber.zip`) | `--plate`: 스위치 플레이트. 키 둘레 외곽(MCU 자리는 비움), MX 14.0 / Choc 13.8 mm 컷아웃(키와 함께 회전, 모서리 R0.5), 2u 이상 MX 키는 Cherry 스탭 컷아웃, 판 안의 고정 구멍 |
 
 ZMK·QMK 파일은 생성만 하고 이 환경에서 빌드는 검증하지 않았다 (ZMK 는 GitHub Actions, QMK 는 `qmk compile`).
 duo34 로 만든 ZMK 양손 핀·행렬 변환은 손으로 쓴 `keyboards/duo34/zmk-config` 와 같다.
@@ -89,6 +89,12 @@ duo34 로 만든 ZMK 양손 핀·행렬 변환은 손으로 쓴 `keyboards/duo34
 단면(소켓 B 면만, 리버서블 아닌 보드용): `mx_hotswap`, `choc_hotswap`.
 Choc 는 `layout.unit = [18, 17]` 처럼 가로·세로 간격을 따로 줄 수 있다.
 
+**스태빌라이저**: 키에 `w`·`h` (u, 기본 1) 를 주면 2u 이상 MX 키는 스위치 풋프린트에 Cherry PCB 마운트(스크류인) 스탭 구멍을 넣은
+변형(`..._Stab2u`, 세로 키 `..._Stab2uV`)을 쓴다. 구멍 = 위 Ø3.048 (y -6.985) · 아래 Ø3.988 (y +8.255), 좌우 간격(스위치 중심에서)
+2~2.75u ±11.938, 3u ±19.05, 4u ±28.575, 4.5u ±34.671, 5.5u ±42.8625, 6u ±47.625, 6.25u ±50, 6.5u ±52.38, 7u ±57.15, 8u 이상 ±66.675
+(표에 없는 길이는 짧은 쪽 칸). 세로로 긴 키(`h ≥ 2`, `h > w`)는 90° 돌린 스탭 — 리버서블이면 뒤집어도 맞게 장공(`..._Stab2uVR`).
+`--plate` 는 같은 키에 Cherry 규격 스탭 컷아웃을 스위치 컷아웃과 이어서 뚫는다. Choc 는 스탭 구멍 표준이 없어 경고만 하고 만들지 않는다.
+
 ## 설정
 
 `examples/duo34.toml`(직결·무선), `examples/split36_matrix.toml`(매트릭스·회전 엄지) 참고. 좌표는 왼손 기준 mm, y 아래, 각도는 KiCad 방향(반시계 +).
@@ -97,7 +103,7 @@ Choc 는 `layout.unit = [18, 17]` 처럼 가로·세로 간격을 따로 줄 수
 |---|---|
 | `layout.rows`, `layout.column_stagger`, `layout.unit` | 본체 격자, 열별 y 오프셋, 키 간격 (숫자 또는 `[x, y]`) |
 | `layout.thumbs` | `{x, y, rot, matrix = [행, 열]}` |
-| `layout.keys` | 위 대신 키 전체를 `{x, y, rot, row, col, diode = {x, y, rot, back, fp}, swap}` 로 (유니바디·가져오기). `diode` 는 다이오드 중심·각도·면·`fp` (`"tht"` DO-35 / `"sod123"`), `swap = true` 면 소켓 1·2 핀 역할을 바꿈 (원본과 다이오드 쪽 패드 자리 맞춤) |
+| `layout.keys` | 위 대신 키 전체를 `{x, y, rot, row, col, w, h, diode = {x, y, rot, back, fp}, swap}` 로 (유니바디·가져오기). `diode` 는 다이오드 중심·각도·면·`fp` (`"tht"` DO-35 / `"sod123"`), `swap = true` 면 소켓 1·2 핀 역할을 바꿈 (원본과 다이오드 쪽 패드 자리 맞춤) |
 | `wiring.mode` | `direct` (키마다 GPIO) / `matrix` (COL2ROW, 1N4148 THT) |
 | `wiring.diode_offset` | 매트릭스 다이오드 중심, 키 기준 (MX 기본 `[0, 5.8]`, Choc `[0, -5.6]`) |
 | `wiring.diode_footprint` | 키마다 정하지 않았을 때 다이오드 풋프린트 `"tht"` (기본) / `"sod123"` |
@@ -154,7 +160,7 @@ GND 비아 회색)과 지표(층별 트랙 길이, 신호·GND 스티칭 비아 
 | 스크립트 | 내용 |
 |---|---|
 | `regress_duo34.py` | `examples/duo34.toml` 결과가 `keyboards/duo34` 원본과 풋프린트 34개·패드 207개 넷·외곽까지 같은지 (`SAME`) |
-| `test_edge.py` | 엣지 케이스 16개: 엔코더·OLED·TRRS 조합, Choc 간격, 45° 키, 지름 구멍, SOD-123 뒷면, GPIO 부족·잘못된 조합의 친절한 거부 메시지 |
+| `test_edge.py` | 엣지 케이스: 엔코더·OLED·TRRS 조합, Choc 간격, 45° 키, 지름 구멍, SOD-123 뒷면, 스탭(2u·2.25u·세로 2u·6.25u, 리버서블·단면·납땜, Choc 건너뜀), GPIO 부족·잘못된 조합의 친절한 거부 메시지 |
 | `test_presets.py` | 프리셋 × 리버서블/단면 × 직결/매트릭스 (무선은 배터리, 유선은 TRRS) |
 | `test_router.py` | 두 예제를 자동 배선 → 실패 0, DRC 0, 미배선 0 |
 | `score.py` | 점수판: 가져오기 정확도·생성 PASS·고유 DRC·자동 배선 완성도·배선 품질(신호 비아, GND 스티칭, 45° 아닌 조각 비율, 트랙 길이)을 지표로 모아 `testdata/score_history.md` 에 기록 |

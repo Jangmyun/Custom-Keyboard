@@ -50,6 +50,28 @@ def base(**over):
 
 
 WIDE = [[-10.5, 54.0, 40.0, 73.5], [-60.0, 0.0, -9.0, 120.0], [85.0, 0.0, 125.0, 60.0]]
+
+
+def wide_keys(rows):
+    """넓은 키 배치: rows = [[(가운데 u, w, h, 열), ...] 행마다] → layout.keys (가운데 y = 행 + 0.5u, h 가 2 면 아래 행까지)."""
+    u = 19.05
+    keys = []
+    for r, row in enumerate(rows):
+        for cx, w, h, col in row:
+            k = {"x": round((cx - 0.5) * u, 3), "y": round((r + h / 2 - 0.5) * u, 3), "row": r, "col": col}
+            k.update({a: v for a, v in (("w", w), ("h", h)) if v != 1})
+            keys.append(k)
+    return {"unit": u, "keys": keys}
+
+
+# 2u / 2.25u / 1.75u / 세로 2u (6열 위아래 두 칸) — 스탭 구멍이 이웃 키·다이오드와 안 겹치는지
+STAB_A = wide_keys([[(0.5, 1, 1, 0), (1.5, 1, 1, 1), (2.5, 1, 1, 2), (3.5, 1, 1, 3), (4.5, 1, 1, 4), (5.5, 1, 1, 5)],
+                    [(1.125, 2.25, 1, 0), (2.75, 1, 1, 1), (4.125, 1.75, 1, 2), (5.5, 1, 2, 5)],
+                    [(1.0, 2, 1, 0), (2.5, 1, 1, 1), (4.0, 2, 1, 2)]])
+STAB_A_BOX = [[-10.5, 54.0, 40.0, 73.5], [-9.525, -9.525, 104.775, 47.625]]
+# 6.25u 스페이스바 (7열 × 2행 + 스페이스바)
+STAB_B = wide_keys([[(c + 0.5, 1, 1, c) for c in range(7)], [(c + 0.5, 1, 1, c) for c in range(7)], [(3.125, 6.25, 1, 3)]])
+STAB_B_BOX = [[-10.5, 54.0, 40.0, 73.5], [-9.525, -9.525, 123.825, 47.625]]
 CASES = [
     ("기본_split36", base(), "PASS"),
     ("엔코더2_직결_GPIO부족", base(wiring__mode="direct", layout__rows=2,
@@ -93,6 +115,16 @@ CASES = [
                       switch__footprint="choc_hotswap_reversible"), "PASS"),
     ("RP2040Zero_엔코더_매트릭스", base(mcu__preset="rp2040_zero", parts__battery=None, parts__power=None, parts__reset=None,
                                         parts__encoder={"at": [102.0, 30.0]}, board__outline_boxes=WIDE), "PASS"),
+    ("스탭_2u_리버서블", base(layout=STAB_A, board__holes=[], board__outline_boxes=STAB_A_BOX), "PASS"),
+    ("스탭_2u_단면", base(layout=STAB_A, board__holes=[], board__outline_boxes=STAB_A_BOX, board__reversible=False,
+                         switch__footprint="mx_hotswap"), "PASS"),
+    ("스탭_2u_납땜", base(layout=STAB_A, board__holes=[], board__outline_boxes=STAB_A_BOX,
+                         switch__footprint="mx_solder_reversible"), "PASS"),
+    ("스탭_6.25u_리버서블", base(layout=STAB_B, board__holes=[], board__outline_boxes=STAB_B_BOX), "PASS"),
+    ("스탭_6.25u_단면_SOD123", base(layout=STAB_B, board__holes=[], board__outline_boxes=STAB_B_BOX, board__reversible=False,
+                                   switch__footprint="mx_hotswap", wiring__diode_footprint="sod123"), "PASS"),
+    ("스탭_Choc_건너뜀", base(layout=STAB_A, board__holes=[], board__outline_boxes=STAB_A_BOX,
+                             switch__footprint="choc_hotswap_reversible", wiring__diode_offset=None), "PASS"),
 ]
 
 
@@ -127,6 +159,14 @@ def main():
                 rows_ = int(_re.search(r"rows = <(\d+)>", t).group(1))
                 if len(set(rcs)) != len(rcs) or any(int(c) >= cols or int(r) >= rows_ for r, c in rcs):
                     ok, got = False, f"ZMK 행렬 변환 오류: RC {len(rcs)}개 중 중복 {len(rcs) - len(set(rcs))}, 범위 밖 있음"
+        if ok and name.startswith("스탭_"):      # 스탭 구멍: 넓은 키 수만큼 _Stab 풋프린트 (Choc 는 경고만)
+            import re as _re
+            pcb = (OUT / name / f"{cfg['name']}.kicad_pcb").read_text(encoding="utf-8")
+            n_st = len(_re.findall(r'\(footprint "[^"]*_Stab[^"]*"', pcb))
+            n_want = 0 if "choc" in cfg["switch"]["footprint"] else \
+                sum(max(k.get("w", 1), k.get("h", 1)) >= 2 for k in cfg["layout"]["keys"])
+            if n_st != n_want or (n_want == 0 and not any("경고: Choc" in l for l in out)):
+                ok, got = False, f"스탭 풋프린트 {n_st}개, 예상 {n_want}"
         if ok and expect == "PASS" and cfg.get("board", {}).get("split") == "mirror":   # 거울 스플릿 → 펌웨어 양손
             import json as _json
             kj = list((OUT / name / "qmk").rglob("keyboard.json"))

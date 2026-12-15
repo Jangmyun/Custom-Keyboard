@@ -4,6 +4,8 @@ testdata/repos/
 testdata/work/
 ui/work/
 ui/server.log
+ui/server.err.log
 testdata/*.log
 testdata/report*
+testdata/firmware_report.md
 testdata/fidelity.json

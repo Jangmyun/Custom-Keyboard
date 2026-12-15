@@ -976,8 +976,8 @@ function fwHTML() {
 let switchList = [], WIRELESS = new Set();
 // MCU 옆 부품 켜고 끄기 (3단계): 새로 넣으면 MCU 아래(USB 반대쪽)에 차례로 쌓고 외곽 상자를 다시 — 그림에서 끌어 고친다
 // [키, 이름, 차지할 상자 가로·세로 mm (패드 둘레 + 여유, 회전 0 기준 대략)]
-const PART_OPTS = [["reset", "리셋 버튼", [9, 9]], ["battery", "배터리 커넥터 + 전원 스위치", [12, 18]], ["trrs", "TRRS 잭 (유선 양손 연결)", [9, 15]],
-  ["oled", "OLED (I2C 4핀)", [12, 5]], ["encoder", "로터리 엔코더", [16, 30]]];
+const PART_OPTS = [["reset", "리셋 버튼", [10, 10]], ["battery", "배터리 커넥터 + 전원 스위치", [13, 20]], ["trrs", "TRRS 잭 (유선 양손 연결)", [10, 16]],
+  ["oled", "OLED (I2C 4핀)", [13, 6]], ["encoder", "로터리 엔코더", [18, 32]]];
 function findSpot(w, h) {     // 키·부품과 겹치지 않는 1 mm 격자 자리 중 보드 둘레 상자가 가장 덜 커지는 곳 (같으면 MCU 에 가까운 곳)
   const [ux, uy] = pv.unit || [19.05, 19.05], rects = [];
   for (const k of pv.keys) {
@@ -985,10 +985,10 @@ function findSpot(w, h) {     // 키·부품과 겹치지 않는 1 mm 격자 자
     const hw = (kw * Math.cos(a) + kh * Math.sin(a)) / 2, hh = (kw * Math.sin(a) + kh * Math.cos(a)) / 2;
     rects.push([k.x - hw, k.y - hh, k.x + hw, k.y + hh]);
   }
-  for (const p of pv.parts) if (!["switch", "hole"].includes(p.kind)) {
-    const ps = padsWorld(p); if (!ps.length) continue;
-    rects.push([Math.min(...ps.map(q => q.x - q.r)) - 1, Math.min(...ps.map(q => q.y - q.r)) - 1,
-      Math.max(...ps.map(q => q.x + q.r)) + 1, Math.max(...ps.map(q => q.y + q.r)) + 1]);
+  for (const p of pv.parts) if (!["switch", "hole"].includes(p.kind)) {     // 부품 둘레 상자(마당 근사) 네 모서리 → 보드, + 1 mm
+    const [x0, y0, x1, y1] = p.box, cs = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => rotv(-p.rot, [x, p.back ? -y : y]));
+    rects.push([p.at[0] + Math.min(...cs.map(c => c[0])) - 1, p.at[1] + Math.min(...cs.map(c => c[1])) - 1,
+      p.at[0] + Math.max(...cs.map(c => c[0])) + 1, p.at[1] + Math.max(...cs.map(c => c[1])) + 1]);
   }
   const B = [Math.min(...rects.map(r => r[0])), Math.min(...rects.map(r => r[1])), Math.max(...rects.map(r => r[2])), Math.max(...rects.map(r => r[3]))];
   const [mx, my] = cfg.mcu.at, area = (b) => (b[2] - b[0]) * (b[3] - b[1]);

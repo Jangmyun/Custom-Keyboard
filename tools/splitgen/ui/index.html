@@ -709,7 +709,8 @@ function partsBox(pads) {     // 외곽에 더할 상자 = 부품 패드 둘레 
   }
   cfg.board.outline_boxes = [box.map(v => +v.toFixed(2))];
 }
-function L2keys(L, [ux, uy]) {     // 격자 설정 → 키 중심 [x, y] (model.layout_keys 와 같게)
+function L2keys(L, [ux, uy]) {     // 설정 → 키 중심 [x, y, 각도] (model.layout_keys 와 같게; 자유 편집 키는 그대로)
+  if (L.keys) return L.keys.map(k => [k.x, k.y, k.rot || 0]);
   const out = [];
   for (let r = 0; r < L.rows; r++) L.column_stagger.forEach((s, c) => out.push([c * ux, r * uy + s]));
   return out.concat((L.thumbs || []).map(t => [t.x, t.y, t.rot || 0]));
@@ -959,7 +960,61 @@ function fwHTML() {
       <div class="mut" style="font-size:12px">${fw.kind === "zmk" ? "nice!nano 계열: 리셋 두 번 → USB 드라이브에 .uf2 복사 (왼손·오른손 각각). 안 맞으면 settings_reset 먼저."
         : "Pro Micro(.hex): QMK Toolbox 로. RP2040(.uf2): BOOT 누른 채 연결 → 드라이브에 복사. 같은 PCB 양손은 처음 한 번 왼손·오른손을 각각 구워 손 정보(EE_HANDS)를 넣어요."}</div>` : ""}`;
 }
-let switchList = [];
+let switchList = [], WIRELESS = new Set();
+// MCU 옆 부품 켜고 끄기 (3단계): 새로 넣으면 MCU 아래(USB 반대쪽)에 차례로 쌓고 외곽 상자를 다시 — 그림에서 끌어 고친다
+// [키, 이름, 차지할 상자 가로·세로 mm (패드 둘레 + 여유, 회전 0 기준 대략)]
+const PART_OPTS = [["reset", "리셋 버튼", [9, 9]], ["battery", "배터리 커넥터 + 전원 스위치", [12, 18]], ["trrs", "TRRS 잭 (유선 양손 연결)", [9, 15]],
+  ["oled", "OLED (I2C 4핀)", [12, 5]], ["encoder", "로터리 엔코더", [16, 30]]];
+function findSpot(w, h) {     // 키·부품과 겹치지 않는 1 mm 격자 자리 중 보드 둘레 상자가 가장 덜 커지는 곳 (같으면 MCU 에 가까운 곳)
+  const [ux, uy] = pv.unit || [19.05, 19.05], rects = [];
+  for (const k of pv.keys) {
+    const a = Math.abs((k.rot || 0) * Math.PI / 180), kw = (k.w || 1) * ux, kh = (k.h || 1) * uy;
+    const hw = (kw * Math.cos(a) + kh * Math.sin(a)) / 2, hh = (kw * Math.sin(a) + kh * Math.cos(a)) / 2;
+    rects.push([k.x - hw, k.y - hh, k.x + hw, k.y + hh]);
+  }
+  for (const p of pv.parts) if (!["switch", "hole"].includes(p.kind)) {
+    const ps = padsWorld(p); if (!ps.length) continue;
+    rects.push([Math.min(...ps.map(q => q.x - q.r)) - 1, Math.min(...ps.map(q => q.y - q.r)) - 1,
+      Math.max(...ps.map(q => q.x + q.r)) + 1, Math.max(...ps.map(q => q.y + q.r)) + 1]);
+  }
+  const B = [Math.min(...rects.map(r => r[0])), Math.min(...rects.map(r => r[1])), Math.max(...rects.map(r => r[2])), Math.max(...rects.map(r => r[3]))];
+  const [mx, my] = cfg.mcu.at, area = (b) => (b[2] - b[0]) * (b[3] - b[1]);
+  let best = null;
+  for (let x = Math.floor(B[0] - w); x <= B[2] + w; x++) for (let y = Math.floor(B[1] - h); y <= B[3] + h; y++) {
+    const r = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+    if (rects.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) continue;
+    const grow = Math.round((area([Math.min(B[0], r[0]), Math.min(B[1], r[1]), Math.max(B[2], r[2]), Math.max(B[3], r[3])]) - area(B)) / 50);
+    const score = [grow, Math.hypot(x - mx, y - my)];
+    if (!best || score[0] < best.s[0] || (score[0] === best.s[0] && score[1] < best.s[1])) best = { s: score, x, y };
+  }
+  return best && [best.x, best.y];
+}
+function hasPart(k) { const P = cfg.parts || {}; return k === "encoder" ? [P.encoder || []].flat().length > 0 : !!P[k]; }
+function partAvail(k) {       // 이 MCU·보드에서 쓸 수 있는지 (막힌 이유, 없으면 "")
+  const wl = WIRELESS.has((cfg.mcu || {}).preset);
+  if (k === "battery" && !wl) return "무선 MCU 만";
+  if (k === "trrs" && wl) return "무선은 양손이 블루투스로";
+  return "";
+}
+function togglePart(k, on) {
+  remember();
+  const P = (cfg.parts = cfg.parts || {});
+  if (!on) { if (k === "battery") delete P.power; delete P[k]; if (!Object.keys(P).length) delete cfg.parts; pushCfg(); return; }
+  const [w, h] = PART_OPTS.find(o => o[0] === k)[2], c = findSpot(w, h);
+  if (!c) { history.pop(); return status("빈 자리를 못 찾았어요", "bad"); }
+  const [cx, cy] = c;        // 상자 가운데 → 부품 원점 (풋프린트 원점이 가운데가 아닌 것은 대략 맞춤)
+  if (k === "battery") { P.battery = { at: [cx - 2, cy - 5] }; P.power = { at: [cx, cy + 5] }; }
+  else if (k === "encoder") P.encoder = { at: [cx, cy + 6] };      // 위쪽은 엔코더 다이오드 자리 (엔코더 위 12 mm)
+  else P[k] = { at: [cx, cy] };
+  (async () => {           // 미리보기가 오면 외곽 상자를 부품 둘레로 (고정 외곽이 없을 때)
+    await refresh({ cfg }, true);
+    if (!pv || cfgBroken() || (cfg.board || {}).outline) return;
+    partsBox(pv.parts.filter(p => !["switch", "hole", "led"].includes(p.kind) && !(p.kind === "diode" && !/^DE/.test(p.ref)))
+      .flatMap(padsWorld).map(q => [q.x, q.y]));
+    refresh({ cfg }, true);
+  })();
+  status(`${PART_OPTS.find(o => o[0] === k)[1]} 넣음 — 빈 자리에. 그림에서 끌어 옮기세요 (Ctrl+Z 되돌리기)`, "ok");
+}
 function cfgKey() { return JSON.stringify(cfg); }
 function wzReset(done) { wz.done = new Set(done); wz.last = null; wz.route = null; wz.okOnce = false; wz.epoch++; }
 function expert() { return document.body.classList.contains("expert"); }
@@ -1066,6 +1121,11 @@ const STEP_HTML = {
     ${rev && !fp.endsWith("_reversible") ? `<div class="note warn">스위치 풋프린트 <code>${fp}</code> 는 단면용이에요. 리버서블이면 양면 공용 풋프린트가 맞아요.
       <button id="wFixSw">양면 공용으로 바꾸기</button></div>` : ""}
     ${!rev && fp.endsWith("_reversible") ? `<div class="note mut">리버서블이 아니면 단면 핫스왑(<code>${swFamily()}_hotswap</code>)도 쓸 수 있어요 (1단계).</div>` : ""}
+    <h4>MCU 옆 부품</h4>
+    <div class="wzRow">${PART_OPTS.map(([k, l]) => { const why = partAvail(k);
+      return `<label class="chk" style="color:var(--fg)" title="${why}"><input type="checkbox" data-part="${k}" ${hasPart(k) ? "checked" : ""}
+        ${why && !hasPart(k) ? "disabled" : ""}>${l}${why ? ` <span class="mut">(${why})</span>` : ""}</label>`; }).join("")}</div>
+    <div class="mut" style="font-size:12px">넣으면 키·부품과 겹치지 않는 빈 자리(보드가 가장 덜 커지는 곳)에 놓여요 — 그림에서 끌어 옮기고, 부품을 누르면 풋프린트를 고를 수 있어요.</div>
     ${pv ? `<div class="mut" style="font-size:12px">GPIO ${Object.keys(pv.signals).length}개 · ${pv.reversible ? "왼손·오른손 배정은 부품 탭 표" : "한 손 배정"}</div>` : ""}`;
   },
   4: () => `<p class="mut">설정으로 KiCad 회로도(.kicad_sch)·PCB(.kicad_pcb)를 만들고 전기 검사·ERC·DRC·회로도 패리티를 돌려요. 배선은 6단계에서 해요.</p>
@@ -1163,6 +1223,7 @@ function wireWiz(n, st) {
   if (n === 3) {
     proxy("#wRev", "#bRev"); proxy("#wSplit", "#bSplit"); proxy("#wRgb", "#bRgb");
     on("#wFixSw", () => setSwitch(`${swFamily()}_hotswap_reversible`));
+    document.querySelectorAll("#tWiz [data-part]").forEach(x => x.onchange = () => togglePart(x.dataset.part, x.checked));
   }
   if (n === 4) {
     proxy("#wPlate", "#optPlate");
@@ -1547,7 +1608,7 @@ async function edJob(kind) {
   $("#bMcu").innerHTML = ex.presets.map(p => `<option>${p}</option>`).join("");
   $("#bSw").innerHTML = ex.switches.map(p => `<option>${p}</option>`).join("");
   $("#exSel").innerHTML = ex.examples.map(e => `<option value="${e.path}">${e.name}</option>`).join("");
-  switchList = ex.switches;
+  switchList = ex.switches; WIRELESS = new Set(ex.wireless || []);
   let mode = null; try { mode = localStorage.getItem("splitgen.mode"); } catch (_) {}
   setMode(mode === "expert");
   let last = null; try { last = localStorage.getItem("splitgen.last"); } catch (_) {}

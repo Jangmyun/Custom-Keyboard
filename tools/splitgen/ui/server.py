@@ -394,7 +394,8 @@ class H(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             return self.send(200, (UI / "index.html").read_bytes(), "text/html; charset=utf-8")
         if path == "/api/examples":
-            return self.send(200, dict(examples=examples(), presets=sorted(PRESETS), switches=list(model.SWITCHES)))
+            return self.send(200, dict(examples=examples(), presets=sorted(PRESETS), switches=list(model.SWITCHES),
+                                       wireless=sorted(k for k, v in PRESETS.items() if v.get("wireless"))))
         if path == "/api/load":
             q = dict(x.split("=", 1) for x in u.query.split("&") if "=" in x)
             f = (ROOT / unquote(q.get("path", ""))).resolve()

@@ -293,7 +293,7 @@ function draw(refit) {
   const issues = liveChecks();
   const bad = new Set(issues.flatMap(i => i.refs));
   for (const p of pv.parts) {
-    const g = el("g", { transform: partTransform(p), "data-ref": p.ref, style: DRAG_KINDS.has(p.kind) && cfgTarget(p) ? "cursor:move" : "" }, svg);
+    const g = el("g", { transform: partTransform(p), "data-ref": p.ref, style: DRAG_KINDS.has(p.kind) && cfgTarget(p) ? "cursor:move" : gridColumn(p) >= 0 ? "cursor:ns-resize" : "" }, svg);
     if (p.kind === "switch") {         // 키캡 = w × h 키 단위 (간격 pv.unit), 사이 틈 1.05 mm (MX 1u = 18 mm)
       const k = pv.keys[+p.ref.slice(2) - 1] || {}, [ux, uy] = pv.unit || [19.05, 19.05];
       const kw = (k.w || 1) * ux - 1.05, kh = (k.h || 1) * uy - 1.05;
@@ -503,6 +503,102 @@ function duplicateKey() {
   delete k.diode; delete k.swap;
   cfg.layout.keys.push(k); sel = { ref: `SW${cfg.layout.keys.length}` }; pushCfg();
 }
+function addKey() {           // 빈 자리 (기존 키 상하좌우 1u 중 키 무리 가운데에 가장 가까운 곳) 에 1u 키 하나
+  if (!cfg || !pv) return;
+  if (!cfg.layout.keys) freeKeys(); else remember();
+  const K = cfg.layout.keys, [ux, uy] = pv.unit || [19.05, 19.05];
+  const cx = K.reduce((s, k) => s + k.x, 0) / K.length, cy = K.reduce((s, k) => s + k.y, 0) / K.length;
+  const free = (x, y) => K.every(k => Math.abs(k.x - x) > ux * ((k.w || 1) + 1) / 2 - 0.5 || Math.abs(k.y - y) > uy * ((k.h || 1) + 1) / 2 - 0.5);
+  let best = null;
+  for (const k of K) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const x = +(k.x + dx * ux * ((k.w || 1) + 1) / 2).toFixed(3), y = +(k.y + dy * uy * ((k.h || 1) + 1) / 2).toFixed(3);
+    const d = Math.hypot(x - cx, y - cy);
+    if (free(x, y) && (!best || d < best.d - 1e-6)) best = { x, y, d, k, horiz: dx !== 0 };
+  }
+  if (!best) return status("빈 자리를 못 찾았어요", "bad");
+  const n = { x: best.x, y: best.y, rot: 0 };
+  if (best.k.row !== undefined) {     // 매트릭스: 옆이면 같은 행 새 열, 위아래면 같은 열 새 행
+    if (best.horiz) { n.row = best.k.row; n.col = Math.max(...K.filter(q => q.row === n.row).map(q => q.col)) + 1; }
+    else { n.col = best.k.col; n.row = Math.max(...K.filter(q => q.col === n.col).map(q => q.row)) + 1; }
+  }
+  K.push(n); sel = { ref: `SW${K.length}` }; pushCfg();
+  status(`키 추가 (SW${K.length}) — 끌어서 옮기세요 · Ctrl+Z 되돌리기`, "ok");
+}
+
+// ------------------------------------------------------------ 새 격자 (열 엇갈림 배치를 처음부터)
+let gDraft = null;            // 단계 화면 '새로 만들기' 칸에 넣는 중인 값 (적용 전)
+const STAGGER_BASE = [8, 7, 2, 0, 3, 5.5];      // 바깥(새끼) → 안쪽(검지 안), 6열 기준 mm
+function staggerPreset(kind, cols) {
+  if (kind === "flat") return Array(cols).fill(0);
+  const s = cols <= STAGGER_BASE.length ? STAGGER_BASE.slice(-cols) : Array(cols - STAGGER_BASE.length).fill(STAGGER_BASE[0]).concat(STAGGER_BASE);
+  return s.map(v => +(v * (kind === "strong" ? 1.6 : 1)).toFixed(2));
+}
+function gridUnit() {
+  const u = cfg.layout.unit ?? (swFamily() === "choc" ? UNIT_CHOC : UNIT_MX);
+  return Array.isArray(u) ? u : [u, u];
+}
+function gridThumbs(cols, rows, n, stag) {     // 엄지 = 마지막 행 아래, 안쪽 열 밑에 한 줄
+  const [ux, uy] = gridUnit(), c0 = Math.max(0, cols - n);
+  const under = stag.slice(c0, c0 + n);
+  const y = +(rows * uy + Math.max(0, ...under) + 2).toFixed(2);
+  return Array.from({ length: n }, (_, i) => ({ x: +((c0 + i) * ux).toFixed(2), y }));
+}
+function gridValues() {       // 칸에 보일 값: 넣는 중인 값 > 지금 격자 > 기본 (5열 3행 엄지 3)
+  if (gDraft) return gDraft;
+  const L = cfg.layout;
+  if (!L.keys) return { cols: L.column_stagger.length, rows: L.rows, thumbs: (L.thumbs || []).length, stag: L.column_stagger.join(", ") };
+  return { cols: 5, rows: 3, thumbs: 3, stag: staggerPreset("mild", 5).join(", ") };
+}
+function makeGrid() {
+  const g = gridValues(), cols = Math.round(+g.cols), rows = Math.round(+g.rows), nt = Math.round(+g.thumbs);
+  if (!(cols >= 1 && cols <= 12) || !(rows >= 1 && rows <= 8) || !(nt >= 0 && nt <= 8))
+    return status("열 1–12, 행 1–8, 엄지 0–8 개로 넣어 주세요", "bad");
+  const stag = String(g.stag).trim() ? String(g.stag).split(/[\s,]+/).filter(Boolean).map(Number) : Array(cols).fill(0);
+  if (stag.some(v => !isFinite(v) || Math.abs(v) > 60)) return status("열 엇갈림은 숫자(mm, ±60 이내)를 쉼표로", "bad");
+  if (stag.length !== cols) return status(`열 엇갈림 값이 ${stag.length}개 — 열 수(${cols})와 같아야 해요`, "bad");
+  remember();
+  const unit = cfg.layout.unit;
+  cfg.layout = { ...(unit !== undefined ? { unit } : {}), rows, column_stagger: stag, thumbs: gridThumbs(cols, rows, nt, stag) };
+  const old = pv ? pv.parts.filter(p => !["switch", "hole", "diode", "led"].includes(p.kind)).flatMap(padsWorld) : [];
+  if (old.length) {       // MCU 등 부품 묶음은 모양 그대로 키 무리 안쪽(오른쪽) 바로 옆으로 (키와 겹치지 않게)
+    const [ux] = gridUnit(), dx = Math.max(...layoutKeysX(cfg.layout, ux)) + ux / 2 + 1.5 - Math.min(...old.map(d => d.x - d.r));
+    const P = cfg.parts || {}, objs = [cfg.mcu, ...Object.values(P).flat()].filter(o => o && Array.isArray(o.at));
+    // 묶음이 키 왼쪽에 있었으면 오른쪽으로 오면서 USB 가 키 쪽을 보게 되니 묶음째 180° 돌린다 (부품끼리 관계는 그대로)
+    const flip = cfg.mcu && cfg.mcu.at && cfg.mcu.at[0] < pv.keys.reduce((s, k) => s + k.x, 0) / pv.keys.length;
+    const cx = (Math.min(...old.map(d => d.x)) + Math.max(...old.map(d => d.x))) / 2, cy = (Math.min(...old.map(d => d.y)) + Math.max(...old.map(d => d.y))) / 2;
+    for (const o of objs) {
+      if (flip) { o.at = [2 * cx - o.at[0], 2 * cy - o.at[1]]; const f = o === cfg.mcu ? "rotation" : "rot";
+        o[f] = (((o[f] || 0) + 360) % 360) - 180; }
+      o.at = [+(o.at[0] + dx).toFixed(3), +o.at[1].toFixed(3)];
+    }
+    // 외곽에 더할 상자 = 옮긴 부품 패드 둘레 + 가장 가까운 키 중심까지 (키 외곽과 한 조각으로 이어지게)
+    const pads = old.map(d => [d.x + dx, d.y]);
+    (cfg.board = cfg.board || {});
+    if (pads.length) {
+      const ks = [...L2keys(cfg.layout, gridUnit())], mx = pads.reduce((s, q) => s + q[0], 0) / pads.length, my = pads.reduce((s, q) => s + q[1], 0) / pads.length;
+      const near = ks.reduce((a, k) => Math.hypot(k[0] - mx, k[1] - my) < Math.hypot(a[0] - mx, a[1] - my) ? k : a);
+      const xs = pads.map(q => q[0]).concat(near[0]), ys = pads.map(q => q[1]).concat(near[1]), m = 2.5;
+      cfg.board.outline_boxes = [[Math.min(...xs) - m, Math.min(...ys) - m, Math.max(...xs) + m, Math.max(...ys) + m].map(v => +v.toFixed(2))];
+    } else delete cfg.board.outline_boxes;
+  }
+  const b = cfg.board || {}, reset = [];         // 옛 배치에 맞춘 외곽·구멍 좌표는 버린다 (외곽 = 키·부품 둘레 자동, 구멍 = 자동)
+  if (b.outline) { delete b.outline; reset.push("외곽 자동"); }
+  if (Array.isArray(b.holes)) { b.holes = "auto"; reset.push("구멍 자동"); }
+  if (cfg.silk && cfg.silk.length) { delete cfg.silk; reset.push("실크 글자 지움"); }
+  gDraft = null; sel = null; wz.done.add(2);
+  refresh({ cfg }, false);
+  status(`새 격자: ${cols}열 × ${rows}행 + 엄지 ${nt} = ${cols * rows + nt}키${reset.length ? ` (${reset.join(", ")})` : ""} · 열을 위아래로 끌면 엇갈림 · MCU 등은 끌어서 · Ctrl+Z 되돌리기`, "ok");
+}
+function L2keys(L, [ux, uy]) {     // 격자 설정 → 키 중심 [x, y] (model.layout_keys 와 같게)
+  const out = [];
+  for (let r = 0; r < L.rows; r++) L.column_stagger.forEach((s, c) => out.push([c * ux, r * uy + s]));
+  return out.concat((L.thumbs || []).map(t => [t.x, t.y]));
+}
+function layoutKeysX(L, ux) { return [...L.column_stagger.map((_, c) => c * ux), ...(L.thumbs || []).map(t => t.x)]; }
+function gridColumn(p) {       // 격자 본체 키면 그 열 번호 (끌어서 열 엇갈림을 바꾼다)
+  const L = cfg.layout, i = +p.ref.slice(2) - 1;
+  return p.kind === "switch" && !L.keys && i < mainKeyCount() ? i % L.column_stagger.length : -1;
+}
 
 // ------------------------------------------------------------ 마우스
 function svgPt(e) { const s = $("#cv"), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(s.getScreenCTM().inverse()); }
@@ -514,6 +610,12 @@ $("#cv").addEventListener("pointerdown", (e) => {
   const p = g && pv.parts.find(q => q.ref === g.dataset.ref);
   if (p) { sel = { ref: p.ref }; partTab();
     if (DRAG_KINDS.has(p.kind) && cfgTarget(p)) drag = { p, dx: pt.x - p.at[0], dy: pt.y - p.at[1], g };
+    else if (gridColumn(p) >= 0) {      // 격자 열 = 위아래로만 (그 열 키 전부)
+      const c = gridColumn(p), n = cfg.layout.column_stagger.length;
+      drag = { col: c, y0: pt.y, s0: cfg.layout.column_stagger[c],
+        parts: pv.parts.filter(q => q.kind === "switch" && +q.ref.slice(2) - 1 < mainKeyCount() && (+q.ref.slice(2) - 1) % n === c)
+          .map(q => ({ q, at: q.at.slice() })) };
+    }
     draw(false); }
   else drag = { pan: true, x: e.clientX, y: e.clientY, v: view.slice() };
   $("#cv").setPointerCapture(e.pointerId);
@@ -524,6 +626,13 @@ $("#cv").addEventListener("pointermove", (e) => {
   if (drag.pan) { const s = $("#cv"), k = view[2] / s.clientWidth;
     view = [drag.v[0] - (e.clientX - drag.x) * k, drag.v[1] - (e.clientY - drag.y) * k, view[2], view[3]]; applyView(); return; }
   const pt = svgPt(e), snap = e.altKey ? 0.01 : 0.25;
+  if (drag.col !== undefined) {
+    const dy = Math.round((pt.y - drag.y0) / snap) * snap;
+    drag.stag = +(drag.s0 + dy).toFixed(2);
+    for (const { q, at } of drag.parts) { q.at = [at[0], at[1] + dy];
+      const g = $(`g[data-ref="${q.ref}"]`); if (g) g.setAttribute("transform", partTransform(q)); }
+    drag.moved = true; status(`${drag.col + 1}열 엇갈림 ${drag.stag} mm`); return;
+  }
   const x = Math.round((pt.x - drag.dx) / snap) * snap, y = Math.round((pt.y - drag.dy) / snap) * snap;
   drag.p.at = [x, y];
   const g = $(`g[data-ref="${drag.p.ref}"]`); if (g) g.setAttribute("transform", partTransform(drag.p));
@@ -531,7 +640,8 @@ $("#cv").addEventListener("pointermove", (e) => {
 });
 $("#cv").addEventListener("pointerup", (e) => {
   if (ed.on) return edUp(e);
-  if (drag && drag.moved && !drag.pan) { setPos(drag.p, drag.p.at[0], drag.p.at[1]); pushCfg(); }
+  if (drag && drag.moved && drag.col !== undefined) { remember(); cfg.layout.column_stagger[drag.col] = drag.stag; gDraft = null; pushCfg(); }
+  else if (drag && drag.moved && !drag.pan) { setPos(drag.p, drag.p.at[0], drag.p.at[1]); pushCfg(); }
   drag = null;
 });
 $("#cv").addEventListener("wheel", (e) => {
@@ -562,7 +672,7 @@ async function save() { if (!cfg) return; const r = await api("/api/save", { cfg
   status(r.error ? r.error : `저장: ${r.path}`, r.error ? "bad" : "ok"); }
 $("#saveBtn").onclick = save;
 $("#loadBtn").onclick = async () => { const res = await fetch("/api/load?path=" + encodeURIComponent($("#exSel").value)); const j = await res.json();
-  if (j.cfg) cfg = j.cfg; $("#toml").value = j.toml || ""; sel = null; routed = null; history = [];
+  if (j.cfg) cfg = j.cfg; $("#toml").value = j.toml || ""; sel = null; routed = null; history = []; gDraft = null;
   if (j.error) { $("#err").style.display = "block"; $("#err").textContent = j.error; } else $("#err").style.display = "none";
   wzReset([1, 2, 3]);           // 파일에 스위치·배치·리버서블이 이미 정해져 있다
   pv = j.preview || null; drcMarks = []; draw(true);
@@ -747,16 +857,25 @@ const STEP_HTML = {
       <option value="hotswap">핫스왑 소켓 · 단면 (리버서블 아닌 보드)</option></select></div>
     <p class="mut">지금: <code>${(cfg.switch || {}).footprint || "mx_hotswap_reversible"}</code> · 키 간격 ${(pv && pv.unit || [19.05, 19.05]).join(" × ")} mm</p>`,
   2: () => {
-    const nk = pv ? pv.parts.filter(p => p.kind === "switch").length : 0, iss = pv ? liveChecks().length : 0;
+    const nk = pv ? pv.parts.filter(p => p.kind === "switch").length : 0, iss = pv ? liveChecks().length : 0, g = gridValues();
     return `<p class="mut">키 배치를 정하세요. 예제·저장한 보드에서 시작하거나, KLE(keyboard-layout-editor.com) JSON 을 가져오거나, 그림에서 키를 끌어 고쳐요.</p>
     <h4>시작점</h4>
     <div class="wzRow"><select id="wEx" style="flex:1;min-width:0"></select><button id="wLoad">불러오기</button></div>
     <div class="wzRow"><button id="wKle">KLE JSON 파일 고르기…</button><input type="file" id="wKleFile" accept=".json,application/json" hidden>
       <span class="mut" style="font-size:12px">화면에 끌어 놓아도 돼요 · 1단계 스위치 간격으로 변환</span></div>
+    <h4>새로 만들기 (열 엇갈림 격자, 한 손 기준)</h4>
+    <div class="kv"><span>열 · 행</span><div class="wzRow" style="flex-wrap:nowrap"><input id="gCols" type="number" min="1" max="12" value="${g.cols}">
+      <span>×</span><input id="gRows" type="number" min="1" max="8" value="${g.rows}"></div>
+      <span>엄지 키</span><input id="gThumbs" type="number" min="0" max="8" value="${g.thumbs}">
+      <span>엇갈림 틀</span><select id="gPre"><option value="">고르면 아래 칸을 채워요</option><option value="flat">일자 (오쏘리니어)</option>
+        <option value="mild">보통 열 엇갈림</option><option value="strong">강한 열 엇갈림</option></select>
+      <span>열별 mm</span><input id="gStag" value="${g.stag}" placeholder="바깥 → 안쪽, 예: 7, 2, 0, 3, 5.5"></div>
+    <div class="wzRow"><button id="gMake">격자 만들기</button>
+      <span class="mut" style="font-size:12px">키 간격 ${gridUnit().join(" × ")} mm (1단계) · 엇갈림 값이 클수록 그 열이 아래로 · 지금 배치는 Ctrl+Z 로 되돌려요</span></div>
     <h4>편집</h4>
-    <div class="wzRow"><button id="wFree" ${cfg.layout.keys ? "disabled" : ""}>키 자유 편집</button>
-      <span class="mut" style="font-size:12px">${cfg.layout.keys ? "모든 키를 끌 수 있어요" : "지금은 열 엇갈림 격자 (엄지 키만 끌림)"}</span></div>
-    <div class="mut" style="font-size:12px">끌기: 이동 · R / Shift+R: 회전 · D: 복제 · Delete: 삭제 · Ctrl+Z: 되돌리기. 키를 누르면 아래에서 글자(펌웨어 키맵)를 넣어요.</div>
+    <div class="wzRow"><button id="wFree" ${cfg.layout.keys ? "disabled" : ""}>키 자유 편집</button><button id="wAddKey">키 추가</button>
+      <span class="mut" style="font-size:12px">${cfg.layout.keys ? "모든 키를 끌 수 있어요" : "지금은 격자 — 본체 키를 위아래로 끌면 그 열 엇갈림, 엄지 키는 자유롭게"}</span></div>
+    <div class="mut" style="font-size:12px">끌기: 이동 · R / Shift+R: 회전 · D: 복제 · Delete: 삭제 · Ctrl+Z: 되돌리기. 키 추가는 빈 자리에 1u 키 (격자면 자유 편집으로 바뀜). 키를 누르면 아래에서 글자(펌웨어 키맵)를 넣어요.</div>
     <div class="kv"><span>MCU</span><select id="wMcu"></select><span>배선</span><select id="wMode"></select></div>
     <h4>선택한 부품</h4><div id="wzPartSlot"></div>
     <div class="note ${iss ? "warn" : "ok"}">${nk}키${pv ? ` · ${pv.size[0]}×${pv.size[1]} mm` : ""} · ${iss ? `겹침·기판 밖 ${iss}건 (부품 탭 실시간 점검)` : "겹침·기판 밖 없음"}</div>`;
@@ -847,6 +966,16 @@ function wireWiz(n, st) {
     on("#wKle", () => $("#wKleFile").click());
     $("#wKleFile").onchange = (e) => { const f = e.target.files[0]; if (f) importKle(f); };
     on("#wFree", () => { freeKeys(); wz.done.add(2); });
+    on("#wAddKey", () => { addKey(); wz.done.add(2); });
+    on("#gMake", makeGrid);
+    const draft = () => { gDraft = { cols: $("#gCols").value, rows: $("#gRows").value, thumbs: $("#gThumbs").value, stag: $("#gStag").value }; };
+    for (const id of ["#gCols", "#gRows", "#gThumbs", "#gStag"]) $(id).oninput = draft;
+    $("#gCols").onchange = () => {          // 열 수가 바뀌면 엇갈림 칸도 그 개수로 (모자라면 마지막 값, 넘치면 자름)
+      draft(); const n = Math.round(+gDraft.cols), s = String(gDraft.stag).split(/[\s,]+/).filter(Boolean).map(Number);
+      if (n >= 1 && n <= 12 && s.length !== n) { while (s.length < n) s.push(s.length ? s[s.length - 1] : 0);
+        gDraft.stag = s.slice(0, n).join(", "); $("#gStag").value = gDraft.stag; } };
+    $("#gPre").onchange = () => { draft(); const n = Math.round(+gDraft.cols);
+      if ($("#gPre").value && n >= 1 && n <= 12) { gDraft.stag = staggerPreset($("#gPre").value, n).join(", "); $("#gStag").value = gDraft.stag; } };
     proxy("#wMcu", "#bMcu"); proxy("#wMode", "#bMode");
   }
   if (n === 3) {

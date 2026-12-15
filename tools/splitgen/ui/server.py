@@ -5,6 +5,8 @@
 
 구조: 미리보기(설정 → 모델 → 부품 패드·외곽)는 이 프로세스에서 바로 계산 (pcbnew 는 풋프린트 모양·외곽 계산에만).
 생성·자동 배선·거버는 splitgen.py 를 따로 띄워 돌리고, 진행 로그는 작업 번호로 가져간다.
+배선 편집기(/api/edit*)는 생성된 PCB 를 route_edit.py 로 이 프로세스에서 바로 고치고 (잇기·그리기·지우기·되돌리기),
+나머지 자동 배선·DRC/거버 다시는 router.py / route_edit.py check 를 작업으로 띄운다.
 설정은 서버가 TOML ↔ JSON 을 맡는다 (브라우저는 JSON 만 고친다). TOML 주석은 다시 쓸 때 사라진다.
 작업 파일: ui/work/<이름>/ (설정 <이름>.toml, 생성 결과)
 """
@@ -34,6 +36,7 @@ import holes  # noqa: E402
 import kicad_pcb  # noqa: E402
 import tomlw  # noqa: E402
 import model  # noqa: E402
+import route_edit  # noqa: E402
 from mcu import PRESETS  # noqa: E402
 
 WORK = UI / "work"
@@ -188,6 +191,11 @@ def _run_job(j, name, cfg, opts):
             j["log"].append(line.rstrip())
     p.wait()
     j["rc"] = p.returncode
+    j["result"] = collect(out, opts.get("route"))
+
+
+def collect(out, routed):
+    """생성 폴더 → 화면에 줄 결과 (파일 목록, 펌웨어 zip, DRC, 배선 트랙·비아, 핀 배정)."""
     fw = [d for d in (out / "zmk-config", out / "qmk") if d.is_dir()]
     res = dict(files=[], firmware=[d.name for d in fw])      # 펌웨어 종류 (화면 7단계 안내)
     if fw:                    # 펌웨어 설정 폴더는 zip 하나로 내려받게
@@ -208,10 +216,11 @@ def _run_job(j, name, cfg, opts):
         res["unconnected"] = len(drc.get("unconnected_items", []))
     except (OSError, ValueError, KeyError):
         pass
-    if opts.get("route"):           # 배선 결과를 미리보기에 겹쳐 그리도록 트랙·비아 좌표
+    pcb = main_pcb(out)
+    if routed and pcb:           # 배선 결과를 미리보기에 겹쳐 그리도록 트랙·비아 좌표
         try:
             with _lock:
-                b = pcbnew.LoadBoard(str(next(out.glob("*.kicad_pcb"))))
+                b = pcbnew.LoadBoard(str(pcb))
                 tr, vi = [], []
                 for t in b.GetTracks():
                     if t.Type() == pcbnew.PCB_VIA_T:
@@ -221,13 +230,87 @@ def _run_job(j, name, cfg, opts):
                                    round(pcbnew.ToMM(t.GetEnd().x) - OX, 3), round(pcbnew.ToMM(t.GetEnd().y) - OY, 3),
                                    0 if t.GetLayer() == pcbnew.F_Cu else 1])
                 res["tracks"], res["vias"] = tr, vi
-        except (StopIteration, OSError):
+        except OSError:
             pass
     try:
         res["pinmap"] = json.loads((out / "pinmap.json").read_text(encoding="utf-8"))["signals"]
     except (OSError, ValueError, KeyError):
         pass
-    j["result"] = res
+    return res
+
+
+def main_pcb(out):
+    """생성 폴더의 보드 .kicad_pcb (플레이트·시험용 사본 빼고). 없으면 None."""
+    c = [f for f in sorted(out.glob("*.kicad_pcb")) if not f.stem.endswith(("_plate", "_routed"))]
+    pref = out / f"{out.parent.name}.kicad_pcb"
+    return pref if pref in c else (c[0] if c else None)
+
+
+# ---------------------------------------------------------------- 배선 편집기 (route_edit.py)
+def edit_pcb(name):
+    """보드 이름 → ui/work/<이름>/gen/<보드>.kicad_pcb (WORK 안만). 없으면 None."""
+    if not isinstance(name, str) or not name.strip():
+        return None
+    d = (WORK / safe_name(name) / "gen").resolve()
+    if WORK.resolve() not in d.parents or not d.is_dir():
+        return None
+    return main_pcb(d)
+
+
+def edit_state(pcb, timing=None):
+    """편집기 그림 자료 + 미리보기 좌표와의 차이(off: 미리보기 = 보드 − off) + 파일 경로 (ui/work 기준)."""
+    st = route_edit.state(pcb, timing)
+    st["off"] = [OX, OY]
+    st["file"] = pcb.relative_to(WORK.resolve()).as_posix()
+    return st
+
+
+def warm(pcb):
+    """편집기를 열면 격자(패드 칸)를 미리 만들어 둔다 → 첫 잇기·그리기가 빠르게."""
+    try:
+        with _lock:
+            route_edit.grid(route_edit.load(pcb), pcb)
+    except Exception:  # noqa: BLE001 — 미리 만들기는 실패해도 편집 때 다시
+        pass
+
+
+def run_edit_job(jid, name, kind, pcb):
+    """편집기의 긴 작업: 나머지 자동 배선(router.py, 내 배선 유지) / DRC·거버 다시(route_edit.py check). 같은 보드 작업과 겹치지 않게."""
+    j = JOBS[jid]
+    try:
+        with _name_locks.setdefault(safe_name(name), threading.Lock()):
+            if kind == "route":
+                route_edit.snapshot(pcb)            # 되돌리기로 배선 전으로
+                args = [PY, "-u", str(ROOT / "router.py"), str(pcb)]
+            else:
+                args = [PY, "-u", str(ROOT / "route_edit.py"), "check", str(pcb)]
+            j["cmd"] = " ".join(Path(a).name for a in args)
+            p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                 errors="replace", cwd=ROOT)
+            for line in p.stdout:
+                if "image handler" not in line:
+                    j["log"].append(line.rstrip())
+            p.wait()
+            j["rc"] = p.returncode
+            if kind == "route":
+                route_edit.mark_saved(pcb)
+            j["result"] = collect(pcb.parent, True)
+    except Exception as e:  # noqa: BLE001
+        j["log"].append(f"오류: {type(e).__name__}: {e}")
+        j["rc"] = -1
+        j["result"] = dict(files=[])
+    finally:
+        j["done"] = True
+        j["seconds"] = round(time.time() - j["t0"], 1)
+
+
+def new_job():
+    now = time.time()
+    for k in [k for k, j in JOBS.items() if j["done"] and now - j["t0"] > 3600]:     # 끝난 지 오래된 작업은 버린다
+        del JOBS[k]
+    jid = f"{int(now * 1000)}_{next(_job_seq)}"
+    JOBS[jid] = dict(log=[], done=False, t0=now)
+    return jid
 
 
 # ---------------------------------------------------------------- HTTP
@@ -283,6 +366,25 @@ class H(BaseHTTPRequestHandler):
                 since = 0
             return self.send(200, dict(log=j["log"][since:], n=len(j["log"]), done=j["done"], rc=j.get("rc"),
                                        result=j.get("result"), seconds=j.get("seconds"), cmd=j.get("cmd")))
+        if path == "/api/edit/state":       # 배선 편집기: 보드 그림·남은 연결
+            q = dict(x.split("=", 1) for x in u.query.split("&") if "=" in x)
+            name = unquote(q.get("name", ""))
+            pcb = edit_pcb(name)
+            if not pcb:
+                return self.send(200, dict(error="생성된 보드가 없어요 — 먼저 생성(4단계)·배선(6단계)을 돌리세요"))
+            lock = _name_locks.setdefault(safe_name(name), threading.Lock())
+            if not lock.acquire(blocking=False):
+                return self.send(200, dict(error="이 보드는 생성·배선 작업 중이에요 — 끝난 뒤에 다시", busy=True))
+            try:
+                with _lock:
+                    st = edit_state(pcb)
+            except route_edit.EditError as e:
+                return self.send(200, dict(error=str(e)))
+            finally:
+                lock.release()
+            if q.get("warm"):
+                threading.Thread(target=warm, args=(pcb,), daemon=True).start()
+            return self.send(200, st)
         if path.startswith("/files/"):
             f = (WORK / path[len("/files/"):]).resolve()
             if WORK.resolve() not in f.parents or not f.is_file():
@@ -385,12 +487,36 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/generate":
             if not isinstance(b["cfg"], dict):
                 return self.send(400, dict(error="cfg 가 표(객체)가 아님"))
-            now = time.time()
-            for k in [k for k, j in JOBS.items() if j["done"] and now - j["t0"] > 3600]:     # 끝난 지 오래된 작업은 버린다
-                del JOBS[k]
-            jid = f"{int(now * 1000)}_{next(_job_seq)}"
-            JOBS[jid] = dict(log=[], done=False, t0=now)
+            jid = new_job()
             threading.Thread(target=run_job, args=(jid, b["cfg"], b.get("opts", {})), daemon=True).start()
+            return self.send(200, dict(job=jid))
+        if path == "/api/edit":          # 배선 편집 하나 (잇기·그리기·지우기·되돌리기) → 결과 + 새 상태
+            pcb = edit_pcb(b["name"])
+            if not pcb:
+                return self.send(400, dict(error="생성된 보드가 없음"))
+            op = b["op"]
+            if op not in route_edit.OPS:
+                return self.send(400, dict(error=f"모르는 편집: {op}"))
+            lock = _name_locks.setdefault(safe_name(b["name"]), threading.Lock())
+            if not lock.acquire(blocking=False):
+                return self.send(409, dict(error="이 보드는 생성·배선 작업 중이에요 — 끝난 뒤에 다시"))
+            try:
+                with _lock:
+                    res = route_edit.apply(pcb, op, b)
+                    res["state"] = edit_state(pcb, res.get("timing"))
+            except route_edit.EditError as e:
+                return self.send(200, dict(ok=False, error=str(e)))
+            finally:
+                lock.release()
+            return self.send(200, res)
+        if path == "/api/edit/job":      # 나머지 자동 배선 / DRC·거버 다시 (작업 번호로 진행 가져감)
+            pcb = edit_pcb(b["name"])
+            if not pcb:
+                return self.send(400, dict(error="생성된 보드가 없음"))
+            if b["kind"] not in ("route", "check"):
+                return self.send(400, dict(error="kind 는 route | check"))
+            jid = new_job()
+            threading.Thread(target=run_edit_job, args=(jid, b["name"], b["kind"], pcb), daemon=True).start()
             return self.send(200, dict(job=jid))
         self.send(404, dict(error="없음"))
 

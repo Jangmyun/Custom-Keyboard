@@ -90,6 +90,16 @@ body:not(.expert) .xp-only { display: none; }
 .note { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 13px; }
 .note.warn { border-color: var(--warn); } .note.bad { border-color: var(--bad); } .note.ok { border-color: var(--ok); }
 #wzProg { font: 12px/1.35 ui-monospace, Consolas, monospace; color: var(--mut); white-space: pre-wrap; }
+/* 배선 편집기 (body.editing): 그림은 생성된 .kicad_pcb, 오른쪽은 '배선 편집' 탭 */
+.tabs button[data-tab="tEd"] { display: none; }
+body.editing .tabs button[data-tab="tEd"] { display: block; }
+body.editing svg#cv { cursor: crosshair; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button.on { background: var(--acc); color: #fff; }
+#edMsg { font-size: 13px; white-space: pre-wrap; }
+#edLog { margin: 0; font: 12px/1.35 ui-monospace, Consolas, monospace; color: var(--mut); white-space: pre-wrap; max-height: 120px; overflow: auto; }
+#edRn button { font-size: 12px; padding: 1px 6px; margin: 1px; }
 @media (max-width: 760px) { main { flex-direction: column; } aside { width: auto; max-width: none; height: 45vh; border-left: 0; border-top: 1px solid var(--line); } }
 </style>
 </head>
@@ -106,6 +116,7 @@ body:not(.expert) .xp-only { display: none; }
   <label class="chk" title="마지막 자동 배선 결과를 그림에 겹쳐 보기"><input type="checkbox" id="showTracks" checked>배선 보기</label>
   <button id="saveBtn" title="ui/work/<이름>/<이름>.toml (Ctrl+S)">저장</button>
   <button id="genBtn" class="primary xp-only">생성·검사</button>
+  <button id="edBtn" class="xp-only" title="생성·배선된 PCB 의 트랙을 그림에서 고치기 (반자동 잇기·직접 그리기·지우기)">배선 편집</button>
   <button id="modeBtn" title="단계별 안내 ↔ 모든 도구를 한 화면에 (전체 보기)">전체 보기</button>
   <span id="status">준비</span>
 </header>
@@ -122,6 +133,29 @@ body:not(.expert) .xp-only { display: none; }
       <button data-tab="tPart" class="on">부품</button>
       <button data-tab="tCfg">설정</button>
       <button data-tab="tRes">결과</button>
+      <button data-tab="tEd">배선 편집</button>
+    </div>
+    <div class="tab" id="tEd">
+      <div class="wzRow"><b class="wzTitle">배선 편집기</b><span class="mut" id="edFile"></span><span style="flex:1"></span><button id="edClose">닫기</button></div>
+      <div id="edCounts" class="note"></div>
+      <div class="wzRow"><span class="seg" id="edModes"><button data-m="select" title="트랙·비아 선택 (S) · 남은 연결 선을 누르면 바로 잇기">선택</button><button data-m="connect" title="남은 연결 선, 또는 패드 A → 같은 넷 패드 B (C)">반자동 잇기</button><button data-m="draw" title="패드·트랙에서 시작해 점 찍기, 같은 넷 구리에서 끝 (W)">직접 그리기</button></span></div>
+      <div class="wzRow"><span class="mut">보기</span><label class="chk"><input type="checkbox" id="edShowF" checked>F.Cu</label><label class="chk"><input type="checkbox" id="edShowB" checked>B.Cu</label>
+        <label class="chk"><input type="checkbox" id="edShowZ" checked>GND 면</label><label class="chk"><input type="checkbox" id="edShowR" checked>남은 연결</label></div>
+      <div class="wzRow"><span class="mut">그릴 층</span><span class="seg" id="edLayer"><button data-l="0">F.Cu</button><button data-l="1">B.Cu</button></span>
+        <button id="edVia" title="그리는 중: 지금 점에 비아를 놓고 층 바꾸기 (V)">비아 · 층 바꾸기</button></div>
+      <div class="wzRow"><button id="edDel" title="Delete">선택 지우기</button><button id="edDelNet" title="선택한 넷의 트랙·비아 모두 (자동·내 배선 모두)">넷 전체 지우기</button>
+        <button id="edUndo" title="Ctrl+Z">되돌리기</button><button id="edRedo" title="Ctrl+Y">다시</button></div>
+      <div class="wzRow"><button id="edRoute" class="primary" title="내 배선은 남기고 나머지를 자동 배선 (router.py)">나머지 자동 배선</button>
+        <button id="edCheck" title="다시 생성하지 않고 지금 PCB 로 kicad-cli DRC + 거버 zip + 렌더">DRC/거버 다시</button></div>
+      <div id="edSel" class="note mut">선택 없음</div>
+      <div id="edMsg"></div>
+      <pre id="edLog"></pre>
+      <h4 style="margin:4px 0 0;font-size:13px">남은 연결 (누르면 반자동 잇기)</h4>
+      <div id="edRn"></div>
+      <div class="mut" style="font-size:12px">빨강 = 앞면(F), 파랑 = 뒷면(B), 노랑 = 양면 패드·비아. 흐린 선 = 자동 배선(그룹 autoroute), 가운데 흰 줄 = 내 배선
+        (다시 자동 배선·'내 배선 유지' 로 다시 생성해도 남음). 점선 = 남은 연결.<br>
+        직접 그리기: 패드·트랙을 눌러 시작 → 점 찍기(0/45/90° 로 맞춤) → 같은 넷 패드·트랙을 누르면 끝 (더블클릭·Enter: 지금 점에서 끝).
+        V: 비아 놓고 층 바꾸기 · Backspace: 마지막 점 빼기 · Esc: 취소. 간격이 모자라면 서버가 거부하고 걸린 조각을 빨갛게 보여 줘요.</div>
     </div>
     <div class="tab" id="tWiz"></div>
     <div class="tab on" id="tPart">
@@ -165,6 +199,9 @@ body:not(.expert) .xp-only { display: none; }
 const $ = (s) => document.querySelector(s);
 const NS = "http://www.w3.org/2000/svg";
 let cfg = null, pv = null, sel = null, view = null, drcMarks = [], routed = null;
+// 배선 편집기 상태: st = 서버 상태(보드 절대 mm), mode = select | connect | draw, path = 그리는 중 점 [[x, y, 층]], bad = 거부된 그리기
+const ed = { on: false, name: null, st: null, mode: "select", sel: null, padA: null, path: null, net: null, start: null,
+  cursor: null, bad: null, busy: false, layer: 0, down: null, job: null, prevTab: null };
 const DRAG_KINDS = new Set(["mcu", "reset", "battery", "power", "trrs", "hole", "switch", "encoder", "oled"]);
 
 async function api(path, body) {
@@ -248,6 +285,7 @@ function fit() { const b = bounds(), m = 12; view = [b[0] - m, b[1] - m, b[2] - 
 function applyView() { $("#cv").setAttribute("viewBox", view.join(" ")); }
 
 function draw(refit) {
+  if (ed.on) return edDraw();
   const svg = $("#cv"); svg.innerHTML = "";
   if (!pv) return;
   if (refit || !view) fit();
@@ -470,6 +508,7 @@ function duplicateKey() {
 function svgPt(e) { const s = $("#cv"), pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(s.getScreenCTM().inverse()); }
 let drag = null;
 $("#cv").addEventListener("pointerdown", (e) => {
+  if (ed.on) return edDown(e);
   if (!pv) return;
   const g = e.target.closest("g[data-ref]"), pt = svgPt(e);
   const p = g && pv.parts.find(q => q.ref === g.dataset.ref);
@@ -480,6 +519,7 @@ $("#cv").addEventListener("pointerdown", (e) => {
   $("#cv").setPointerCapture(e.pointerId);
 });
 $("#cv").addEventListener("pointermove", (e) => {
+  if (ed.on) return edMove(e);
   if (!drag) return;
   if (drag.pan) { const s = $("#cv"), k = view[2] / s.clientWidth;
     view = [drag.v[0] - (e.clientX - drag.x) * k, drag.v[1] - (e.clientY - drag.y) * k, view[2], view[3]]; applyView(); return; }
@@ -489,7 +529,8 @@ $("#cv").addEventListener("pointermove", (e) => {
   const g = $(`g[data-ref="${drag.p.ref}"]`); if (g) g.setAttribute("transform", partTransform(drag.p));
   drag.moved = true;
 });
-$("#cv").addEventListener("pointerup", () => {
+$("#cv").addEventListener("pointerup", (e) => {
+  if (ed.on) return edUp(e);
   if (drag && drag.moved && !drag.pan) { setPos(drag.p, drag.p.at[0], drag.p.at[1]); pushCfg(); }
   drag = null;
 });
@@ -498,7 +539,8 @@ $("#cv").addEventListener("wheel", (e) => {
   view = [pt.x - (pt.x - view[0]) * k, pt.y - (pt.y - view[1]) * k, view[2] * k, view[3] * k]; applyView();
 }, { passive: false });
 document.addEventListener("keydown", (e) => {
-  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName) && document.activeElement.type !== "checkbox") return;
+  if (ed.on) return edKey(e);
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); return undo(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); return save(); }
   if (e.key === "f" || e.key === "F") fit();
@@ -756,6 +798,8 @@ const STEP_HTML = {
     ${genSummary(r, true)}
     ${r && r.pass && r.unconnected ? `<div class="note warn">남은 연결 ${r.unconnected}개 — 부품을 조금 옮겨 다시 돌리거나 KiCad 에서 마저 이어요.</div>` : ""}
     ${gz ? `<div class="wzRow"><a href="/files/${gz}" download>거버 zip 받기</a>${pro ? '<button id="wKicad">KiCad 에서 열기</button>' : ""}</div>` : ""}
+    <div class="wzRow"><button id="wEdit" ${genBusy ? "disabled" : ""}>배선 편집기 열기</button>
+      <span class="mut" style="font-size:12px">그림에서 남은 연결 잇기·직접 그리기·지우기, 나머지 자동 배선, DRC/거버 다시</span></div>
     <label class="chk"><input type="checkbox" id="wShowTr" ${$("#showTracks").checked ? "checked" : ""}>그림에 배선 겹쳐 보기</label>`;
   },
   7: () => {
@@ -838,6 +882,7 @@ function wireWiz(n, st) {
     const r = wz.route, pro = r && r.files.find(f => f.endsWith(".kicad_pro"));
     on("#wKicad", async () => { const r2 = await api("/api/open", { path: pro }); status(r2.error || "KiCad 여는 중…"); });
     const t = $("#wShowTr"); if (t) t.onchange = () => { $("#showTracks").checked = t.checked; draw(false); };
+    on("#wEdit", () => edOpen());
   }
   if (n === 7) { const a = $("#wFw"); if (a) a.onclick = () => { wz.done.add(7); setTimeout(() => wzUpdate(true), 0); }; }
 }
@@ -849,6 +894,336 @@ function setMode(exp) {
   if (!exp) { tab("tWiz"); wzUpdate(true); }
 }
 $("#modeBtn").onclick = () => setMode(!expert());
+
+// ------------------------------------------------------------ 배선 편집기
+// 서버(route_edit.py)가 생성된 .kicad_pcb 를 고치고 면을 다시 채워 저장한 뒤 새 상태를 돌려준다. 좌표는 보드 절대 mm.
+const r4 = (v) => Math.round(v * 1e4) / 1e4;
+function mmpx() { return view[2] / Math.max(1, $("#cv").clientWidth); }
+function ringsD(rings) { return rings.map(r => "M" + r.map(p => p.join(" ")).join(" L") + " Z").join(" "); }
+function segDist(p, xa, ya, xb, yb) {
+  const dx = xb - xa, dy = yb - ya, ll = dx * dx + dy * dy;
+  const t = ll ? Math.max(0, Math.min(1, ((p.x - xa) * dx + (p.y - ya) * dy) / ll)) : 0;
+  return { d: Math.hypot(p.x - xa - t * dx, p.y - ya - t * dy), x: xa + t * dx, y: ya + t * dy };
+}
+function edLayerOn(L) { return $(L ? "#edShowB" : "#edShowF").checked; }
+function padOn(p, L) { return p.layer.includes(L ? "B" : "F"); }
+function edFit() {
+  const o = ed.st.outline.flatMap(s => s[0]), xs = o.map(p => p[0]), ys = o.map(p => p[1]), m = 6;
+  const x0 = Math.min(...xs), y0 = Math.min(...ys);
+  view = [x0 - m, y0 - m, Math.max(...xs) - x0 + 2 * m, Math.max(...ys) - y0 + 2 * m]; applyView();
+}
+async function edOpen() {
+  if (!cfg || genBusy) return;
+  status("배선 편집기 여는 중…");
+  const st = await (await fetch(`/api/edit/state?warm=1&name=${encodeURIComponent(cfg.name || "board")}`)).json();
+  if (st.error) return status(st.error, "bad");
+  ed.st = st; ed.name = cfg.name || "board"; ed.on = true; ed.sel = ed.padA = ed.path = ed.bad = null;
+  ed.prevTab = (document.querySelector(".tabs button.on") || {}).dataset?.tab || "tPart";
+  document.body.classList.add("editing");
+  $("#hint").textContent = "누르기: 선택·잇기·점 찍기 (모드는 오른쪽) · 빈 곳 끌기: 화면 이동 · 휠: 확대 · F: 맞춤 · Ctrl+Z / Ctrl+Y: 되돌리기·다시 · Esc: 취소";
+  tab("tEd"); edFit(); edPanel(); edDraw();
+  status(`배선 편집: ${st.file}`, "ok");
+}
+function edClose() {
+  if (!ed.on) return;
+  ed.on = false; document.body.classList.remove("editing");
+  $("#hint").textContent = "끌기: 부품 이동 (Alt: 0.01 mm) · R / Shift+R: 15° 회전 · Ctrl+Z: 되돌리기 · Ctrl+S: 저장 · 휠: 확대 · 빈 곳 끌기: 화면 이동 · F: 맞춤";
+  if (ed.st) {         // 미리보기에 겹쳐 그릴 배선을 편집 결과로 (미리보기 좌표 = 보드 좌표 − off)
+    const [ox, oy] = ed.st.off;
+    routed = { tracks: ed.st.tracks.map(t => [t[3] - ox, t[4] - oy, t[5] - ox, t[6] - oy, t[2]]), vias: ed.st.vias.map(v => [v[2] - ox, v[3] - oy]) };
+  }
+  tab(ed.prevTab === "tEd" ? (expert() ? "tRes" : "tWiz") : ed.prevTab); drcMarks = []; fit(); draw(false);
+}
+$("#edBtn").onclick = () => edOpen();
+$("#edClose").onclick = edClose;
+
+function edSetMode(m) { ed.mode = m; ed.padA = null; ed.path = null; ed.bad = null; edPanel(); edDraw(); }
+document.querySelectorAll("#edModes button").forEach(b => b.onclick = () => edSetMode(b.dataset.m));
+document.querySelectorAll("#edLayer button").forEach(b => b.onclick = () => { ed.layer = +b.dataset.l; edPanel(); edDraw(); });
+for (const id of ["#edShowF", "#edShowB", "#edShowZ", "#edShowR"]) $(id).onchange = () => edDraw();
+$("#edVia").onclick = () => edVia();
+$("#edDel").onclick = () => edDelete();
+$("#edDelNet").onclick = () => edDeleteNet();
+$("#edUndo").onclick = () => edOp("undo", {});
+$("#edRedo").onclick = () => edOp("redo", {});
+$("#edRoute").onclick = () => edJob("route");
+$("#edCheck").onclick = () => edJob("check");
+
+function edSelNet() { return (ed.sel && ed.sel.net) || (ed.padA && ed.padA.net) || ed.net || null; }
+function edPanel() {
+  const st = ed.st; if (!st) return;
+  const c = st.counts;
+  $("#edFile").textContent = st.file || "";
+  $("#edCounts").innerHTML = `<b class="${c.unconnected ? "warn" : "ok"}">남은 연결 ${c.unconnected}</b> · 트랙 ${c.tracks} (내 배선 ${c.user_tracks}) · 비아 ${c.vias} (내 ${c.user_vias})`;
+  document.querySelectorAll("#edModes button").forEach(b => b.classList.toggle("on", b.dataset.m === ed.mode));
+  document.querySelectorAll("#edLayer button").forEach(b => b.classList.toggle("on", +b.dataset.l === ed.layer));
+  const busy = ed.busy || !!ed.job;
+  for (const id of ["#edDel", "#edDelNet", "#edUndo", "#edRedo", "#edRoute", "#edCheck", "#edVia"]) $(id).disabled = busy;
+  if (!busy) { $("#edUndo").disabled = !st.undo; $("#edRedo").disabled = !st.redo; $("#edDel").disabled = !ed.sel;
+    $("#edDelNet").disabled = !edSelNet(); $("#edVia").disabled = !ed.path; }
+  $("#edUndo").textContent = `되돌리기${st.undo ? ` (${st.undo})` : ""}`; $("#edRedo").textContent = `다시${st.redo ? ` (${st.redo})` : ""}`;
+  const s = ed.sel, n = edSelNet();
+  $("#edSel").innerHTML = s ? `${s.kind === "via" ? "비아" : "트랙"} · 넷 <b>${s.net}</b>${s.kind === "track" ? ` · ${s.t[2] ? "B" : "F"}.Cu · 폭 ${s.t[7]} mm` : ""} · ${s.auto ? "자동 배선" : "내 배선"}`
+    : ed.padA ? `패드 A: ${ed.padA.ref}.${ed.padA.num} · 넷 <b>${ed.padA.net}</b> — 같은 넷 패드 B 를 누르세요`
+    : ed.path ? `그리는 중: 넷 <b>${ed.net}</b> · ${ed.path[ed.path.length - 1][2] ? "B" : "F"}.Cu · 폭 ${st.widths[ed.net] ?? "?"} mm · 점 ${ed.path.length}`
+    : n ? `넷 ${n}` : { select: "선택: 트랙·비아를 누르세요 (남은 연결 선을 누르면 바로 잇기)", connect: "잇기: 남은 연결 선, 또는 패드 A → 패드 B",
+      draw: "그리기: 패드·트랙을 눌러 시작" }[ed.mode];
+  const pad = Object.fromEntries(st.pads.map(p => [p.id, p]));
+  $("#edRn").innerHTML = st.ratsnest.length ? st.ratsnest.slice(0, 80).map((e, i) =>
+    `<button data-i="${i}" title="반자동 잇기">${e.net}: ${pad[e.pa].ref}.${pad[e.pa].num} ↔ ${pad[e.pb].ref}.${pad[e.pb].num}</button>`).join("")
+    + (st.ratsnest.length > 80 ? `<span class="mut"> … ${st.ratsnest.length - 80}개 더</span>` : "") : '<span class="ok">없음</span>';
+  document.querySelectorAll("#edRn button").forEach(b => b.onclick = () => { const e = st.ratsnest[+b.dataset.i]; edConnect(e.pa, e.pb); });
+}
+function edMsg(t, cls) { $("#edMsg").innerHTML = ""; const d = document.createElement("div"); d.className = cls || ""; d.textContent = t; $("#edMsg").appendChild(d); }
+function fmtTiming(t) {
+  if (!t) return "";
+  const n = { load: "읽기", grid: "격자", astar: "A*", check: "간격 검사", fill: "면 채우기", save: "저장", state: "그림 자료" };
+  return `${(t.total ?? 0) + (t.state ?? 0) > 0 ? ((t.total || 0) + (t.state || 0)).toFixed(2) : "?"} s (` +
+    Object.entries(n).filter(([k]) => t[k] !== undefined).map(([k, v]) => `${v} ${t[k]}${k === "grid" && t.grid_cached ? " 캐시" : ""}`).join(", ") + ")";
+}
+
+// ---- 그리기
+function edDraw() {
+  const svg = $("#cv"); svg.innerHTML = "";
+  const st = ed.st; if (!st) return;
+  if (!view) edFit();
+  const px = mmpx(), selNet = edSelNet();
+  for (const rings of st.outline) el("path", { d: ringsD(rings), fill: "var(--board)", "fill-rule": "evenodd", stroke: "var(--edge)", "stroke-width": 0.3 }, svg);
+  const cur = ed.path ? ed.path[ed.path.length - 1][2] : ed.layer;
+  const col = (L) => L ? "var(--cuB)" : "var(--cuF)";
+  for (const L of cur ? [0, 1] : [1, 0]) {          // 지금 층을 위에
+    if (!edLayerOn(L)) continue;
+    const g = el("g", { opacity: L === cur ? 1 : 0.55 }, svg);
+    if ($("#edShowZ").checked) for (const z of st.zones) if (z.layer === L)
+      for (const rings of z.polys) el("path", { d: ringsD(rings), fill: col(L), "fill-rule": "evenodd", opacity: 0.12 }, g);
+    for (const p of st.pads) if (p.layer === (L ? "B" : "F"))
+      for (const r of p.poly) el("path", { d: ringsD([r]), fill: col(L), opacity: 0.85, stroke: p.net && p.net === selNet ? "var(--sel)" : "none", "stroke-width": 2 * px }, g);
+    for (const t of st.tracks) if (t[2] === L) {
+      const hi = t[1] === selNet;
+      if (hi) el("line", { x1: t[3], y1: t[4], x2: t[5], y2: t[6], stroke: "var(--sel)", "stroke-width": t[7] + 3 * px, "stroke-linecap": "round", opacity: 0.6 }, g);
+      el("line", { x1: t[3], y1: t[4], x2: t[5], y2: t[6], stroke: col(L), "stroke-width": t[7], "stroke-linecap": "round", opacity: t[8] ? 0.6 : 1 }, g);
+      if (!t[8]) el("line", { x1: t[3], y1: t[4], x2: t[5], y2: t[6], stroke: "#fff", "stroke-width": t[7] * 0.3, "stroke-linecap": "round", opacity: 0.75 }, g);
+    }
+  }
+  for (const p of st.pads) if (p.layer === "FB" || p.npth || !p.layer) {
+    for (const r of p.poly) el("path", { d: ringsD([r]), fill: p.npth || !p.layer ? "var(--hole)" : "var(--th)", opacity: 0.9,
+      stroke: p.net && p.net === selNet ? "var(--sel)" : "none", "stroke-width": 2 * px }, svg);
+    if (p.hole && !p.npth) el("circle", { cx: p.x, cy: p.y, r: p.hole / 2, fill: "var(--board)" }, svg);
+  }
+  if (ed.padA) for (const r of ed.padA.poly) el("path", { d: ringsD([r]), fill: "none", stroke: "var(--sel)", "stroke-width": 4 * px }, svg);
+  for (const v of st.vias) {
+    if (v[1] === selNet) el("circle", { cx: v[2], cy: v[3], r: v[4] / 2 + 1.5 * px, fill: "var(--sel)", opacity: 0.6 }, svg);
+    el("circle", { cx: v[2], cy: v[3], r: v[4] / 2, fill: "var(--th)", opacity: v[5] ? 0.7 : 1, stroke: v[5] ? "none" : "#fff", "stroke-width": v[4] * 0.12 }, svg);
+    el("circle", { cx: v[2], cy: v[3], r: v[4] / 4, fill: "var(--board)" }, svg);
+  }
+  if ($("#edShowR").checked) for (const e of st.ratsnest)
+    el("line", { x1: e.a[0], y1: e.a[1], x2: e.b[0], y2: e.b[1], stroke: "var(--fg)", "stroke-width": 1.2 * px, "stroke-dasharray": `${6 * px} ${4 * px}`, opacity: 0.8 }, svg);
+  if (ed.sel) {
+    const s = ed.sel;
+    if (s.kind === "track") el("line", { x1: s.t[3], y1: s.t[4], x2: s.t[5], y2: s.t[6], stroke: "var(--sel)", "stroke-width": s.t[7] + 2 * px, "stroke-linecap": "round", fill: "none", opacity: 0.9 }, svg);
+    else el("circle", { cx: s.v[2], cy: s.v[3], r: s.v[4] / 2 + 2 * px, fill: "none", stroke: "var(--sel)", "stroke-width": 3 * px }, svg);
+  }
+  const w = ed.net ? (st.widths[ed.net] || 0.25) : 0.25;
+  const seg = (a, b, L, extra) => el("line", Object.assign({ x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col(L), "stroke-width": w, "stroke-linecap": "round", opacity: 0.85 }, extra || {}), svg);
+  if (ed.path) {
+    const P = ed.path;
+    for (let i = 1; i < P.length; i++) {
+      if (P[i][2] !== P[i - 1][2]) el("circle", { cx: P[i][0], cy: P[i][1], r: st.via_d / 2, fill: "var(--th)" }, svg);
+      else seg(P[i - 1], P[i], P[i][2]);
+    }
+    if (ed.cursor) for (const [a, b] of edPreview()) seg(a, b, P[P.length - 1][2], { "stroke-dasharray": `${4 * px} ${3 * px}`, opacity: 0.6 });
+  }
+  if (ed.bad) {          // 거부된 그리기: 걸린 조각 빨강 + 걸린 점
+    const P = ed.bad.pts, i = ed.bad.seg;
+    for (let k = 1; k < P.length; k++) if (P[k][2] === P[k - 1][2]) seg(P[k - 1], P[k], P[k][2], { opacity: 0.35 });
+    if (i !== null && i !== undefined && P[i + 1]) el("line", { x1: P[i][0], y1: P[i][1], x2: P[i + 1][0], y2: P[i + 1][1], stroke: "var(--bad)", "stroke-width": w + 2 * px, "stroke-linecap": "round" }, svg);
+    if (ed.bad.at) el("circle", { cx: ed.bad.at[0], cy: ed.bad.at[1], r: 0.5 + 3 * px, fill: "none", stroke: "var(--bad)", "stroke-width": 3 * px }, svg);
+  }
+  const [ox, oy] = st.off;
+  for (const m of drcMarks) el("circle", { cx: m.x + ox, cy: m.y + oy, r: 1.6, fill: "none", stroke: "var(--bad)", "stroke-width": 0.4 }, svg);
+}
+
+// ---- 맞추기·찾기
+function snap45(a, p) {       // a 에서 p 쪽으로 0/45/90° 로 맞춘 점
+  const dx = p[0] - a[0], dy = p[1] - a[1], ax = Math.abs(dx), ay = Math.abs(dy);
+  if (ax > 2.414 * ay) return [r4(a[0] + dx), a[1]];
+  if (ay > 2.414 * ax) return [a[0], r4(a[1] + dy)];
+  const d = (ax + ay) / 2; return [r4(a[0] + Math.sign(dx) * d), r4(a[1] + Math.sign(dy) * d)];
+}
+function octo(a, b) {         // a → b 를 45° 배수 조각으로: 곧으면 [b], 아니면 꺾는 점 하나 (대각 먼저)
+  const dx = b[0] - a[0], dy = b[1] - a[1], ax = Math.abs(dx), ay = Math.abs(dy);
+  if (ax < 1e-4 || ay < 1e-4 || Math.abs(ax - ay) < 1e-4) return [b];
+  const m = Math.min(ax, ay); return [[r4(a[0] + Math.sign(dx) * m), r4(a[1] + Math.sign(dy) * m)], b];
+}
+function edHit(pt, onlyNet) {
+  const st = ed.st, tol = 4 * mmpx(), P = { x: pt[0], y: pt[1] };
+  for (const v of st.vias) if ((!onlyNet || v[1] === onlyNet) && Math.hypot(pt[0] - v[2], pt[1] - v[3]) <= v[4] / 2 + tol * 0.5)
+    return { kind: "via", v, net: v[1], id: v[0], auto: !!v[5], at: [v[2], v[3]] };
+  let best = null;
+  for (const t of st.tracks) {
+    if (!edLayerOn(t[2]) || (onlyNet && t[1] !== onlyNet)) continue;
+    const s = segDist(P, t[3], t[4], t[5], t[6]);
+    if (s.d <= t[7] / 2 + tol * 0.5 && (!best || s.d < best.d)) best = { kind: "track", t, net: t[1], id: t[0], auto: !!t[8], d: s.d, at: [r4(s.x), r4(s.y)] };
+  }
+  if (best) {        // 끝점 가까이면 끝점으로
+    for (const e of [[best.t[3], best.t[4]], [best.t[5], best.t[6]]]) if (Math.hypot(pt[0] - e[0], pt[1] - e[1]) <= Math.max(best.t[7], 3 * tol)) best.at = e;
+    return best;
+  }
+  for (const p of st.pads) {
+    if (!p.net || p.npth || !p.layer || (onlyNet && p.net !== onlyNet)) continue;
+    if (!(edLayerOn(0) && padOn(p, 0)) && !(edLayerOn(1) && padOn(p, 1))) continue;
+    if (p.poly.some(r => inPoly(pt[0], pt[1], r))) return { kind: "pad", p, net: p.net, at: [p.x, p.y] };
+  }
+  return null;
+}
+function edHitRats(pt) {
+  if (!$("#edShowR").checked) return null;
+  const tol = 5 * mmpx(); let best = null;
+  for (const e of ed.st.ratsnest) { const s = segDist({ x: pt[0], y: pt[1] }, e.a[0], e.a[1], e.b[0], e.b[1]);
+    if (s.d <= tol && (!best || s.d < best.d)) best = { e, d: s.d }; }
+  return best && best.e;
+}
+function edPreview() {        // 지금 커서까지 이어질 조각 (같은 넷 구리 위면 그 점까지 꺾어서)
+  const P = ed.path, a = P[P.length - 1], L = a[2], h = edHit(ed.cursor, ed.net);
+  if (h && edEndOk(h, L)) { let q = a; return octo(a, h.at).map(b => { const s = [q, b]; q = b; return s; }); }
+  return [[a, snap45(a, ed.cursor)]];
+}
+function edEndOk(h, L) { return h.kind === "via" || (h.kind === "track" && h.t[2] === L) || (h.kind === "pad" && padOn(h.p, L)); }
+
+// ---- 마우스·키
+function edDown(e) {
+  ed.down = { x: e.clientX, y: e.clientY, v: view.slice(), pan: false };
+  $("#cv").setPointerCapture(e.pointerId);
+}
+function edMove(e) {
+  const pt = svgPt(e);
+  if (ed.down) {
+    if (!ed.down.pan && Math.hypot(e.clientX - ed.down.x, e.clientY - ed.down.y) > 4) ed.down.pan = true;
+    if (ed.down.pan) { const k = mmpx(), d = ed.down;
+      view = [d.v[0] - (e.clientX - d.x) * k, d.v[1] - (e.clientY - d.y) * k, view[2], view[3]]; applyView(); return; }
+  }
+  if (ed.path) { ed.cursor = [pt.x, pt.y]; edDraw(); }
+}
+function edUp(e) {
+  const d = ed.down; ed.down = null;
+  if (!d || d.pan || ed.busy || ed.job) return;
+  const pt = svgPt(e); edClick([pt.x, pt.y]);
+}
+function edClick(pt) {
+  if (ed.mode === "draw") return edDrawClick(pt);
+  const h = edHit(pt);
+  if (ed.mode === "select") {
+    if (h && (h.kind === "track" || h.kind === "via")) { ed.sel = h; ed.bad = null; edPanel(); edDraw(); return; }
+    const rn = edHitRats(pt);
+    if (rn) return edConnect(rn.pa, rn.pb);
+    ed.sel = null; ed.net = h ? h.net : null; edPanel(); edDraw(); return;
+  }
+  // 잇기
+  const rn = !h || h.kind !== "pad" ? edHitRats(pt) : null;
+  if (rn) return edConnect(rn.pa, rn.pb);
+  if (!h || h.kind !== "pad") { ed.padA = null; edPanel(); edDraw(); return; }
+  if (!ed.padA || ed.padA.id === h.p.id) { ed.padA = ed.padA ? null : h.p; edPanel(); edDraw(); return; }
+  if (ed.padA.net !== h.p.net) return edMsg(`다른 넷이에요: ${ed.padA.net} ↔ ${h.p.net}`, "bad");
+  const a = ed.padA; ed.padA = null; edConnect(a.id, h.p.id);
+}
+function edDrawClick(pt) {
+  if (!ed.path) {             // 시작: 패드·트랙·비아 위
+    const h = edHit(pt);
+    if (!h) return edMsg("패드·트랙·비아 위에서 시작하세요", "warn");
+    const L = h.kind === "track" ? h.t[2] : h.kind === "pad" && h.p.layer !== "FB" ? (h.p.layer === "B" ? 1 : 0) : ed.layer;
+    ed.path = [[h.at[0], h.at[1], L]]; ed.net = h.net; ed.start = h; ed.layer = L; ed.bad = null; ed.cursor = pt;
+    edPanel(); edDraw(); return;
+  }
+  const P = ed.path, a = P[P.length - 1], L = a[2], h = edHit(pt, ed.net);
+  if (h && edEndOk(h, L) && Math.hypot(h.at[0] - a[0], h.at[1] - a[1]) > 0.01 && !(P.length === 1 && h.kind === ed.start.kind && (h.id || h.p?.id) === (ed.start.id || ed.start.p?.id)))
+    return edFinish(P.concat(octo(a, h.at).map(q => [q[0], q[1], L])));
+  if (h && !edEndOk(h, L)) edMsg(`그 ${h.kind === "pad" ? "패드" : "트랙"}는 ${L ? "B" : "F"}.Cu 에 없어요 — V 로 비아를 놓고 층을 바꾸세요`, "warn");
+  const q = snap45(a, pt);
+  if (Math.hypot(q[0] - a[0], q[1] - a[1]) < 0.01) return;
+  P.push([q[0], q[1], L]); edPanel(); edDraw();
+}
+function edVia() {
+  if (!ed.path) { ed.layer = 1 - ed.layer; edPanel(); edDraw(); return; }
+  const P = ed.path, a = P[P.length - 1];
+  if (P.length > 1 && P[P.length - 2][2] !== a[2]) { P.pop(); }       // 방금 놓은 비아를 다시 누르면 취소
+  else P.push([a[0], a[1], 1 - a[2]]);
+  ed.layer = P[P.length - 1][2]; edPanel(); edDraw();
+}
+function edCancel() { ed.path = null; ed.net = null; ed.cursor = null; ed.padA = null; edPanel(); edDraw(); }
+async function edFinish(pts) {
+  if (pts.length < 2) return edMsg("점이 모자라요", "warn");
+  const res = await edOp("draw", { pts }, true);
+  if (!res) return;
+  if (res.ok) { ed.path = null; ed.net = null; ed.cursor = null; }
+  else ed.bad = { pts, seg: res.seg, at: res.at };
+  edPanel(); edDraw();
+}
+function edKey(e) {
+  const k = e.key, ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && k.toLowerCase() === "z" && !e.shiftKey) { e.preventDefault(); return edOp("undo", {}); }
+  if (ctrl && (k.toLowerCase() === "y" || (k.toLowerCase() === "z" && e.shiftKey))) { e.preventDefault(); return edOp("redo", {}); }
+  if (ctrl) return;
+  if (k === "Escape") { if (ed.path || ed.padA || ed.bad) { ed.bad = null; return edCancel(); } ed.sel = null; ed.net = null; edPanel(); return edDraw(); }
+  if (k === "f" || k === "F") { edFit(); return edDraw(); }
+  if (k === "s" || k === "S") return edSetMode("select");
+  if (k === "c" || k === "C") return edSetMode("connect");
+  if (k === "w" || k === "W") return edSetMode("draw");
+  if (k === "v" || k === "V") return edVia();
+  if (k === "Enter" && ed.path) return edFinish(ed.path.slice());
+  if (k === "Backspace" && ed.path) { e.preventDefault(); ed.path.pop(); if (!ed.path.length) return edCancel(); ed.layer = ed.path[ed.path.length - 1][2]; edPanel(); return edDraw(); }
+  if ((k === "Delete" || k === "Backspace") && ed.sel) { e.preventDefault(); return edDelete(); }
+}
+$("#cv").addEventListener("dblclick", (e) => { if (ed.on && ed.mode === "draw" && ed.path && ed.path.length > 1 && !ed.busy) edFinish(ed.path.slice()); });
+
+// ---- 서버
+async function edOp(op, body, keepPath) {
+  if (ed.busy || ed.job) return null;
+  ed.busy = true; edPanel();
+  const label = { connect: "잇는 중 (A*)…", draw: "간격 검사·그리는 중…", delete: "지우는 중…", delete_net: "넷 지우는 중…", undo: "되돌리는 중…", redo: "다시 하는 중…" }[op];
+  edMsg(label, "mut"); status(label);
+  try {
+    const r = await fetch("/api/edit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ name: ed.name, op }, body)) });
+    const res = await r.json();
+    if (res.state) { ed.st = res.state; if (ed.sel && !ed.st.tracks.some(t => t[0] === ed.sel.id) && !ed.st.vias.some(v => v[0] === ed.sel.id)) ed.sel = null; }
+    if (res.ok) { edMsg(`${res.msg} · ${fmtTiming(res.state && res.state.timing)}`, "ok"); status(res.msg, "ok"); }
+    else { edMsg(`거부: ${res.error}${res.at ? ` (${res.at.map(v => v.toFixed(2)).join(", ")} mm)` : ""}`, "bad"); status(res.error, "bad"); }
+    if (!keepPath && op !== "draw") ed.bad = null;
+    return res;
+  } catch (err) { edMsg("요청 실패: " + err, "bad"); return null; }
+  finally { ed.busy = false; edPanel(); edDraw(); }
+}
+function edConnect(a, b) { ed.padA = null; return edOp("connect", { a, b }); }
+function edDelete() { if (ed.sel) { const id = ed.sel.id; ed.sel = null; edOp("delete", { uuids: [id] }); } }
+function edDeleteNet() { const n = edSelNet(); if (n) { ed.sel = null; ed.net = null; edOp("delete_net", { net: n }); } }
+async function edJob(kind) {
+  if (ed.busy || ed.job) return;
+  const { job, error } = await api("/api/edit/job", { name: ed.name, kind });
+  if (error) return edMsg(error, "bad");
+  ed.job = job; edPanel(); $("#edLog").textContent = "";
+  edMsg(kind === "route" ? "나머지 자동 배선 중 (내 배선은 남김, 1–3분)…" : "DRC·거버 만드는 중…", "mut");
+  let n = 0, j;
+  try {
+    for (;;) {
+      j = await (await fetch(`/api/job/${job}?since=${n}`)).json();
+      n = j.n; if (j.log.length) { const L = $("#edLog"); L.textContent = (L.textContent + j.log.join("\n") + "\n").split("\n").slice(-12).join("\n"); L.scrollTop = 1e9; }
+      if (j.done) break;
+      await new Promise(r => setTimeout(r, 700));
+    }
+  } finally { ed.job = null; }
+  const st = await (await fetch(`/api/edit/state?name=${encodeURIComponent(ed.name)}`)).json();
+  if (!st.error) ed.st = st;
+  if (kind === "check") {
+    $("#log").textContent = j.log.join("\n") + "\n";
+    const pass = showResult(j), r = j.result || {};          // 결과 탭 (DRC 목록·렌더·파일) + 그림에 DRC 위치
+    wz.route = { hash: cfgKey(), opts: { route: true, gerber: true }, pass, rc: j.rc, seconds: j.seconds, files: r.files || [],
+      firmware: r.firmware || [], unconnected: r.unconnected, drcN: (r.drc || []).length };
+    const gz = (r.files || []).find(f => /_gerber\.zip$/.test(f));
+    $("#edMsg").innerHTML = `<div class="${pass ? "ok" : "bad"}"><b>${pass ? "PASS" : "FAIL"}</b> · DRC/패리티 ${(r.drc || []).length} · 남은 연결 ${r.unconnected ?? "?"} · ${j.seconds}s</div>` +
+      (gz ? `<a href="/files/${gz}" download>거버 zip 받기</a> · ` : "") + `<a href="#" id="edToRes">결과 탭</a>`;
+    $("#edToRes").onclick = (e) => { e.preventDefault(); tab("tRes"); };
+  } else edMsg(`자동 배선 끝 (${j.seconds}s): ${(j.log.filter(l => l.startsWith("배선:")).pop() || "로그 참고")}`, j.rc ? "bad" : "ok");
+  edPanel(); edDraw();
+}
 
 // ------------------------------------------------------------ 시작
 (async () => {

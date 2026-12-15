@@ -123,9 +123,12 @@ def even_odd(pts, CX, CY):
 
 
 class Router:
-    def __init__(self, board, gnd_pour):
+    def __init__(self, board, gnd_pour, keep_pads=False):
+        """keep_pads: 패드·구멍만 찍은 격자(pad_state)를 따로 남긴다 → 같은 배치의 (편집된) 보드에 다시 쓴다 (route_edit 캐시)."""
         self.board = board
         self.gnd_pour = gnd_pour
+        self.keep_pads = keep_pads
+        self.pad_state = None
         ds = board.GetDesignSettings()
         nc = ds.m_NetSettings.GetDefaultNetclass()
         mm = lambda v, d: pcbnew.ToMM(v) if v and v > 0 else d
@@ -197,6 +200,11 @@ class Router:
                     iy, ix = self.cell(pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y))
                     cells = [(L, iy, ix) for L in layers]
                 self.pad_cells.setdefault(name, []).append(cells)
+        if self.keep_pads:
+            self.pad_state = (self.cop.copy(), dict(self.net_ids), {k: [list(g) for g in v] for k, v in self.pad_cells.items()})
+        self.reset_tracks()
+
+    def reset_tracks(self):
         for t in sorted(self.board.GetTracks(), key=item_key):     # 이미 있는 트랙·비아는 장애물
             n = self.nid(t.GetNetname()) if t.GetNetname() else BLOCK
             if t.Type() == pcbnew.PCB_VIA_T:
@@ -848,9 +856,11 @@ def remove_dangling(board):
         removed += len(dead)
 
 
-def add_items(board, r, tracks, vias):
+def add_items(board, r, tracks, vias, auto=True):
+    """트랙·비아를 보드에 넣는다. auto: 그룹 autoroute 에 (False = 사용자 배선으로, 웹 편집기의 반자동 잇기). 반환: 넣은 항목."""
     V = lambda x, y: pcbnew.VECTOR2I(MM(float(x)), MM(float(y)))
-    grp = auto_group(board)
+    grp = auto_group(board) if auto else None
+    out = []
     for name, L, (xa, ya), (xb, yb), w in tracks:
         t = pcbnew.PCB_TRACK(board)
         t.SetStart(V(xa, ya))
@@ -859,7 +869,9 @@ def add_items(board, r, tracks, vias):
         t.SetLayer(pcbnew.F_Cu if L == 0 else pcbnew.B_Cu)
         t.SetNet(board.FindNet(name))
         board.Add(t)
-        grp.AddItem(t)
+        if grp:
+            grp.AddItem(t)
+        out.append(t)
     for name, (x, y) in vias:
         v = pcbnew.PCB_VIA(board)
         v.SetPosition(V(x, y))
@@ -868,7 +880,10 @@ def add_items(board, r, tracks, vias):
         v.SetViaType(pcbnew.VIATYPE_THROUGH)
         v.SetNet(board.FindNet(name))
         board.Add(v)
-        grp.AddItem(v)
+        if grp:
+            grp.AddItem(v)
+        out.append(v)
+    return out
 
 
 def user_items(pcb_path):

@@ -407,11 +407,25 @@ function setPrefer(txt) {
 }
 
 // ------------------------------------------------------------ 실시간 점검 (근사: 패드 원 겹침, 외곽 밖 패드)
-function padsWorld(p) {
+function rotv(deg, [x, y]) { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return [x * c - y * s, x * s + y * c]; }
+function padsWorld(p) {     // 패드 → 보드 좌표 중심·반지름(r, 큰 쪽) + 모양 (u·v = 가로·세로 축 단위 벡터, hw·hh = 반폭, circ = 원)
   const a = -p.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  const M = (pd, v) => { let w = rotv(-pd.a, v); if (p.back) w = [w[0], -w[1]]; return rotv(-p.rot, w); };   // 그림의 transform 과 같게
   return p.pads.map(pd => { const x = pd.x, y = p.back ? -pd.y : pd.y;
     return { x: p.at[0] + x * c - y * s, y: p.at[1] + x * s + y * c, r: (pd.npth ? Math.min(pd.w, pd.h) : Math.max(pd.w, pd.h)) / 2,
-      layer: pd.npth ? "FB" : pd.layer, n: pd.n }; });
+      layer: pd.npth ? "FB" : pd.layer, n: pd.n, u: M(pd, [1, 0]), v: M(pd, [0, 1]), hw: pd.w / 2, hh: pd.h / 2,
+      circ: pd.npth || (pd.shape === "circle" && Math.abs(pd.w - pd.h) < 1e-3) }; });
+}
+function padsHit(a, b, clr) {     // 두 패드가 clr 보다 가까운지 (원·사각을 모양대로 — 타원·둥근 사각은 사각으로)
+  const dx = b.x - a.x, dy = b.y - a.y;
+  if (a.circ && b.circ) return Math.hypot(dx, dy) < a.r + b.r + clr;
+  if (a.circ || b.circ) {
+    const [C, R, sg] = a.circ ? [a, b, -1] : [b, a, 1], ex = sg * dx, ey = sg * dy;      // 원 중심을 사각 축으로
+    const px = Math.max(-R.hw, Math.min(R.hw, ex * R.u[0] + ey * R.u[1])), py = Math.max(-R.hh, Math.min(R.hh, ex * R.v[0] + ey * R.v[1]));
+    return Math.hypot(ex * R.u[0] + ey * R.u[1] - px, ex * R.v[0] + ey * R.v[1] - py) < C.r + clr;
+  }
+  const proj = (P, n) => P.hw * Math.abs(P.u[0] * n[0] + P.u[1] * n[1]) + P.hh * Math.abs(P.v[0] * n[0] + P.v[1] * n[1]);
+  return [a.u, a.v, b.u, b.v].every(n => Math.abs(dx * n[0] + dy * n[1]) < proj(a, n) + proj(b, n) + clr);    // 분리축이 없으면 겹침
 }
 function inPoly(x, y, poly) {
   let c = false;
@@ -432,8 +446,7 @@ function liveChecks() {
     let hit = false;
     for (const a of A.pads) { for (const b of B.pads) {
       if (!(a.layer.includes("F") && b.layer.includes("F")) && !(a.layer.includes("B") && b.layer.includes("B"))) continue;
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < a.r + b.r + 0.2) { hit = true; break; } } if (hit) break; }
+      if (Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + 0.2 && padsHit(a, b, 0.2)) { hit = true; break; } } if (hit) break; }
     if (hit) out.push({ refs: [A.p.ref, B.p.ref], msg: `${A.p.ref} ↔ ${B.p.ref}: 패드가 너무 가까움` });
   }
   return out;

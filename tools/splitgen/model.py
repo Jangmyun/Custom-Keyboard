@@ -351,7 +351,7 @@ def build(cfg):
     if rgb:                   # 키마다 LED 가 LED 창(키 아래 5.08)을 쓰므로 다이오드는 오른쪽 아래 SMD 로
         wiring = dict(wiring)
         wiring.setdefault("diode_footprint", "sod123")
-        wiring.setdefault("diode_offset", [5.5, 6.2] if sw_fp.startswith("mx") else [6.0, -7.0])
+        wiring.setdefault("diode_offset", [5.9, 6.2] if sw_fp.startswith("mx") else [6.0, -7.0])   # MX: LED 패드와 0.4 mm (5.5 는 붙음)
     stab_skipped = []         # 2u 이상인데 스탭 구멍을 못 만든 키 (Choc)
     doff = wiring.get("diode_offset", [0.0, 5.8] if sw_fp.startswith("mx") else [0.0, -5.6])   # 소켓 반대쪽
     for k, key in enumerate(keys):

@@ -51,7 +51,7 @@ table { border-collapse: collapse; font-size: 13px; width: 100%; }
 td, th { text-align: left; padding: 2px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--mut); font-weight: 500; }
 .kv { display: grid; grid-template-columns: 90px 1fr; gap: 4px 8px; align-items: center; }
-.kv input { width: 100%; }
+.kv input, .kv select { width: 100%; min-width: 0; }
 .mut { color: var(--mut); font-size: 13px; }
 .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
 pre#log { margin: 0; font: 12px/1.35 ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line);

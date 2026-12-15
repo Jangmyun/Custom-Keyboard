@@ -73,7 +73,7 @@ KiCad 10 내장 파이썬만 쓴다 (`tomllib`, `pcbnew`, `numpy`). 추가 설�
 | `<name>_bom.csv`, `<name>_cpl.csv` | `--bom`: JLCPCB 조립(SMT)용. SMD 부품만(다이오드 SOD-123, 핫스왑 소켓, MSK12C02 등), LCSC 번호는 비워 둠. 리버서블 보드는 소켓이 양면에 있어 조립 주문에는 맞지 않음 (단면 설정 권장) |
 | `<name>_plate.kicad_pcb`, `<name>_plate.dxf` (+ `_plate_gerber.zip`) | `--plate`: 스위치 플레이트. 키 둘레 외곽(MCU 자리는 비움), MX 14.0 / Choc 13.8 mm 컷아웃(키와 함께 회전, 모서리 R0.5), 2u 이상 MX 키는 Cherry 스탭 컷아웃, 판 안의 고정 구멍 |
 
-ZMK·QMK 파일은 생성만 하고 이 환경에서 빌드는 검증하지 않았다 (ZMK 는 GitHub Actions, QMK 는 `qmk compile`).
+ZMK·QMK 설정은 `test_firmware.py` 로 WSL 에서 실제 빌드해 확인한다 (ZMK 93/93, QMK 35/35). 사용자는 ZMK 를 GitHub Actions, QMK 를 `qmk compile` 로 빌드.
 duo34 로 만든 ZMK 양손 핀·행렬 변환은 손으로 쓴 `keyboards/duo34/zmk-config` 와 같다.
 
 **기본 키맵** (`keycodes.py`): `layout.keys` 의 키마다 `label = "Q"` (1층), `label2 = "1"` (2층),

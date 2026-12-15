@@ -18,6 +18,16 @@ BOARDS = {"supermini_nrf52840": "nice_nano_v2", "nice_nano_v2": "nice_nano_v2", 
 FILL = [f"&kp {c}" for c in "QWERTYUIOPASDFGHJKLZXCVBNM"] + [f"&kp N{d}" for d in "1234567890"]
 
 
+
+def bt_name(name):
+    """블루투스 장치 이름: Zephyr 는 BUILD_ASSERT(길이 < BT_DEVICE_NAME_MAX=16) → UTF-8 15바이트까지 (글자 중간에서 안 자름)."""
+    out = ""
+    for ch in name:
+        if len((out + ch).encode("utf-8")) > 15:
+            break
+        out += ch
+    return out
+
 def gpio(f):
     m = re.match(r"P(\d)\.(\d\d)$", f)
     return f"&gpio{m.group(1)} {int(m.group(2))}"
@@ -79,7 +89,7 @@ def write(m, out_dir):
     (sh / "Kconfig.shield").write_text("".join(
         f"config SHIELD_{s.upper()}\n    def_bool $(shields_list_contains,{s})\n\n" for s in shields), encoding="utf-8")
     first = f"SHIELD_{shields[0].upper()}"
-    defc = f"if {first}\n\nconfig ZMK_KEYBOARD_NAME\n    default \"{m['name'][:16]}\"\n\n"
+    defc = f"if {first}\n\nconfig ZMK_KEYBOARD_NAME\n    default \"{bt_name(m['name'])}\"\n\n"
     defc += "config ZMK_SPLIT_ROLE_CENTRAL\n    default y\n\nendif\n" if split else "endif\n"
     if split:
         defc += f"\nif {' || '.join('SHIELD_' + s.upper() for s in shields)}\n\nconfig ZMK_SPLIT\n    default y\n\nendif\n"
@@ -143,9 +153,12 @@ def write(m, out_dir):
                                                      for r in rows) + ";\n"
                     "    col-gpios =\n" + ",\n".join(f"            <{f(f'COL{c}')} GPIO_ACTIVE_HIGH>" for c in cols) + ";\n")
         else:
-            body = "    input-gpios =\n" + ",\n".join(
-                [f"            <{f(f'K{k}')} (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // K{k}" for k in range(K)]
-                + [f"            <{f(q['nets']['S1'])} (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>   // {q['ref']} 누름" for q in enc_direct]) + ";\n"
+            items = ([(f(f'K{k}'), f"K{k}") for k in range(K)]
+                     + [(f(q['nets']['S1']), f"{q['ref']} 누름") for q in enc_direct])
+            # 쉼표·세미콜론은 주석 앞에 (주석 뒤에 붙으면 devicetree 가 구분자를 못 본다)
+            body = "    input-gpios =\n" + "".join(
+                f"            <{g} (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>{';' if i == len(items) - 1 else ','}   // {c}\n"
+                for i, (g, c) in enumerate(items))
         extra = f"\n&default_transform {{\n    col-offset = <{C}>;\n}};\n" if s == "right" else ""
         for i, q in enumerate(encs):                 # 엔코더 A·B (이 손 GPIO)
             extra += (f"\n&enc{i}_{side} {{\n    a-gpios = <{f(q['nets']['A'])} (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;\n"

@@ -205,6 +205,7 @@ GND 비아 회색)과 지표(층별 트랙 길이, 신호·GND 스티칭 비아 
 | `test_keycodes.py` | 키 글자 → ZMK/QMK 키코드 단위 시험 + KLE(3x5+3 스플릿, 60% 아래 두 줄) → kle.py → splitgen.py 끝까지: 자리별 키코드, 층, 바인딩 수 = transform 키 수, keymap.json 키 수 = LAYOUT |
 | `test_edge.py` | 엣지 케이스 35개: 엔코더·OLED·TRRS 조합, Choc 간격·기본 간격, 넓은 키(KLE 1.25u·2u·세로 2u), 스탭(2u·2.25u·세로 2u·6.25u, 리버서블·단면·납땜, Choc 건너뜀), 45° 키, 지름 구멍, 구멍 자동 배치(개수·`pinmap.json`), SOD-123 뒷면, GPIO 부족·잘못된 조합의 친절한 거부 메시지 |
 | `test_presets.py` | 프리셋 × 리버서블/단면 × 직결/매트릭스 (무선은 배터리, 유선은 TRRS) |
+| `test_firmware.py [이름 일부]` | 예제·프리셋·엣지·가져온 보드의 **ZMK 설정을 실제로 빌드** (WSL 의 west + Zephyr SDK, 대상마다 uf2). 준비: WSL 에서 `fw/zmk_setup.sh` 한 번 (`~/zmk-build`, 약 3 GB, sudo 없음, ZMK v0.3 · CMake 3.28 고정). 결과 `testdata/firmware_report.md` |
 | `test_router.py` | 두 예제를 자동 배선 → 실패 0, DRC 0, 미배선 0 |
 | `score.py` | 점수판: 가져오기 정확도·생성 PASS·고유 DRC·자동 배선 완성도·배선 품질(신호 비아, GND 스티칭, 45° 아닌 조각 비율, 트랙 길이)을 지표로 모아 `testdata/score_history.md` 에 기록 |
 | `route_quality.py` | 배선된 PCB → 지표(트랙·비아·45°·예각·짧은 조각·패드 윤곽 기준 우회율) + 그림 (`*_route_both/F/B.png`, 실제 패드 모양, 범례·지표 줄). `test_import.py --route` 가 보드마다 불러 `report_routed.json` 과 `gen/` 에 남김 |
@@ -224,6 +225,6 @@ KiCad 5 형식은 KiCad 10 파이썬이 읽다 죽으므로 사본을 `kicad-cli
 - 조이스틱·트랙볼·디스플레이(OLED 128×32 외) 같은 부가 부품, 케이스 생성 연동.
 - 리버서블이 아닌 스플릿(왼손·오른손 PCB 가 따로)을 가져오면 PCB 는 한쪽만 (오른손은 KiCad 에서 거울로), 펌웨어는 `board.split = "mirror"` 로 양손.
 - MX·Choc 겸용 소켓, Choc v2 전용 소켓 — 원본이 이런 소켓이면 우리 소켓으로 바꾸고 맞춤 오차를 메모로 남김.
-- ZMK/QMK 설정은 생성만 — 여기에 빌드 도구가 없어 실제 빌드는 미검증 (GitHub Actions 로 확인).
+- QMK 설정은 생성만 — 실제 빌드는 미검증 (ZMK 는 `test_firmware.py` 로 빌드 확인).
 - 키별 RGB 의 Choc LED 위치(`[0, -4.7]`)는 실물 미검증.
 - 라우터는 순수 파이썬 A* (가중 A* 는 실패가 늘어 쓰지 않음) — 키 60개 근처면 수 분.

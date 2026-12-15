@@ -466,7 +466,19 @@ $("#bSw").onchange = boardEdit(() => {
   // 간격이 다른 쪽 기본값 그대로면 새 스위치 기본으로 바꾼다 (사용자가 정한 다른 간격은 그대로). 없으면 서버가 기본을 쓴다
   if (sameUnit(L.unit, choc ? UNIT_MX : UNIT_CHOC)) L.unit = choc ? [...UNIT_CHOC] : UNIT_MX;
 });
-$("#bMode").onchange = boardEdit(() => { (cfg.wiring = cfg.wiring || {}).mode = $("#bMode").value; });
+$("#bMode").onchange = boardEdit(() => { (cfg.wiring = cfg.wiring || {}).mode = $("#bMode").value;
+  const K = cfg.layout.keys;
+  if (cfg.wiring.mode === "matrix" && K && K.some(k => k.row === undefined || k.col === undefined)) autoMatrix(K); });
+function autoMatrix(K) {      // 자유 편집 키 → 행·열: x 로 열을 나누고 (반 칸 안이면 같은 열) 열 안에서 위부터 행 0, 1, …
+  const u = (pv && pv.unit || [19.05])[0], order = K.map((k, i) => i).sort((a, b) => K[a].x - K[b].x);
+  const cols = [];
+  for (const i of order) {
+    const c = cols.find(c => Math.abs(c.x - K[i].x) < u / 2);
+    if (c) c.keys.push(i); else cols.push({ x: K[i].x, keys: [i] });
+  }
+  cols.forEach((c, ci) => c.keys.sort((a, b) => K[a].y - K[b].y).forEach((i, r) => { K[i].row = r; K[i].col = ci; }));
+  status(`매트릭스: 키 위치로 행·열을 정함 (열 ${cols.length} × 행 ${Math.max(...cols.map(c => c.keys.length))}) — 설정 탭 layout.keys 의 row·col 로 고칠 수 있어요`, "ok");
+}
 $("#bRev").onchange = boardEdit(() => { (cfg.board = cfg.board || {}).reversible = $("#bRev").checked; });
 $("#bSplit").onchange = boardEdit(() => { const b = (cfg.board = cfg.board || {});
   if ($("#bSplit").value) b.split = "mirror"; else delete b.split; });
@@ -1005,6 +1017,8 @@ const STEP_HTML = {
     <div class="mut" style="font-size:12px">끌기: 이동 · R / Shift+R: 회전 · D: 복제 · Delete: 삭제 · Ctrl+Z: 되돌리기. 키 추가는 빈 자리에 1u 키 (격자면 자유 편집으로 바뀜). 키를 누르면 아래에서 글자(펌웨어 키맵)를 넣어요.</div>
     <div class="kv"><span>MCU</span><select id="wMcu"></select><span>배선</span><select id="wMode"></select></div>
     <h4>선택한 부품</h4><div id="wzPartSlot"></div>
+    ${cfgBroken() && /GPIO 부족/.test($("#err").textContent) && (cfg.wiring || {}).mode !== "matrix" ? `<div class="note warn">키마다 GPIO 하나(직결)로는
+      MCU 핀이 모자라요. 매트릭스(행·열 + 다이오드)로 바꾸면 필요한 GPIO 가 행 수 + 열 수로 줄어요. <button id="wToMatrix">매트릭스로 바꾸기</button></div>` : ""}
     <div class="note ${iss ? "warn" : "ok"}">${nk}키${pv ? ` · ${pv.size[0]}×${pv.size[1]} mm` : ""} · ${iss ? `겹침·기판 밖 ${iss}건 (부품 탭 실시간 점검)` : "겹침·기판 밖 없음"}</div>`;
   },
   3: () => {
@@ -1096,6 +1110,7 @@ function wireWiz(n, st) {
     $("#wKleFile").onchange = (e) => { const f = e.target.files[0]; if (f) importKle(f); };
     on("#wFree", () => { freeKeys(); wz.done.add(2); });
     on("#wAddKey", () => { addKey(); wz.done.add(2); });
+    on("#wToMatrix", () => { $("#bMode").value = "matrix"; $("#bMode").onchange(); });
     on("#gMake", makeGrid);
     const draft = () => { gDraft = { cols: $("#gCols").value, rows: $("#gRows").value, thumbs: $("#gThumbs").value, stag: $("#gStag").value }; };
     for (const id of ["#gCols", "#gRows", "#gThumbs", "#gStag"]) $(id).oninput = draft;

@@ -551,6 +551,10 @@ def import_board(path, name, reversible="auto", _notes=None):
                     if near.count("1") > near.count("2"):
                         k["swap"] = True
         keys.append(k)
+    if mode == "matrix":      # 같은 (행, 열) 키가 둘 = 듀플렉스 행렬 (다이오드 방향으로 구분, Cheapino 등) → 대상 아님
+        dup = len(keys) - len({(k["row"], k["col"]) for k in keys})
+        if dup:
+            raise ValueError(f"듀플렉스 행렬 (같은 행·열 키 {dup}쌍, 다이오드 방향으로 구분) 은 대상 아님")
 
     def part_at(f, extra=None):
         c = pads_bbox_center(f)

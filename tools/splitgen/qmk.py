@@ -5,7 +5,7 @@
   (같은 PCB를 뒤집은 것이라 핀 이름이 다르다). 왼손·오른손 판정은 EE_HANDS (각각 한 번 handedness 를 굽는다).
 - LAYOUT 은 왼손 그대로 + 오른손 거울 배치. 키맵은 키 글자(label/label2, 오른손 label_r/label2_r)를 keycodes.py 로,
   글자가 하나도 없으면 시험용 A–Z, 1–0.
-이 환경에는 QMK 빌드 도구가 없어 컴파일은 검증하지 않았다 (`qmk compile`).
+컴파일은 test_firmware.py (WSL qmk_firmware) 로 확인.
 """
 import json
 import re
@@ -19,7 +19,7 @@ TARGETS = {
     "xiao_rp2040": ("RP2040", "rp2040", "vendor"),
     "pico": ("RP2040", "rp2040", "vendor"),
     "rp2040_zero": ("RP2040", "rp2040", "vendor"),
-    "blackpill": ("STM32F411", "stm32-dfu", "usart"),
+    "blackpill": ("STM32F411", "stm32-dfu", "bitbang"),   # usart 는 TX 핀(A9·B6·A2·A11·C6)만 — 배정 핀(B12 등)은 아님
 }
 FILL = [f"KC_{c}" for c in "QWERTYUIOPASDFGHJKLZXCVBNM"] + [f"KC_{d}" for d in "1234567890"]
 
@@ -101,6 +101,13 @@ def write(m, out_dir):
         if split:
             layout.append({"matrix": [rc[0] + (R if matrix else 1), rc[1]], **place(ek, mirror=True)})
     layout.sort(key=lambda e: (round(e["y"] * 2), e["x"]))
+    for a in ("x", "y"):            # QMK 는 음수 좌표를 거부 (키보다 바깥에 있는 엔코더 등) → 전체를 밀어 0 이상으로
+        lo = min(e[a] for e in layout)
+        if lo < 0:
+            for e in layout:
+                e[a] = round(e[a] - lo, 3)
+                if "r" + a in e:
+                    e["r" + a] = round(e["r" + a] - lo, 3)
     kb = {
         "manufacturer": "splitgen", "keyboard_name": m["name"], "maintainer": "splitgen",
         "processor": proc, "bootloader": boot, "usb": {"vid": "0xFEED", "pid": "0x0001", "device_version": "0.0.1"},
@@ -140,6 +147,9 @@ def write(m, out_dir):
     if "SDA" in m["signals"] and proc == "RP2040":     # RP2040 I2C 핀 (ATmega 는 D1/D0 고정)
         cfg_h += ["#define I2C_DRIVER I2CD1", f"#define I2C1_SDA_PIN {pin(m['signals']['SDA']['left'])}",
                   f"#define I2C1_SCL_PIN {pin(m['signals']['SCL']['left'])}"]
+    if split and "DATA" in m["signals"] and proc.startswith("STM32"):    # ChibiOS bitbang 시리얼: PAL 이벤트·대기
+        (d / "halconf.h").write_text("#pragma once\n\n#define PAL_USE_CALLBACKS TRUE\n#define PAL_USE_WAIT TRUE\n\n"
+                                     "#include_next <halconf.h>\n", encoding="utf-8")
     if len(cfg_h) > 2:
         (d / "config.h").write_text("\n".join(cfg_h) + "\n", encoding="utf-8")
     (d / "keyboard.json").write_text(json.dumps(kb, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

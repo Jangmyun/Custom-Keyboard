@@ -78,6 +78,7 @@ repo = "https://github.com/tompi/cheapino"
 commit = "e4bc9a9757a9d196e0dc6d3e3f453ae633bf1b60"
 pcb = "pcb/cheapino.kicad_pcb"
 kind = "split"
+expect = "unsupported"   # 듀플렉스 행렬 (RJ45 로 MCU 하나에 양손) — PCB 생성 대상에서 뺌
 
 [[board]]
 name = "cantor-mx"

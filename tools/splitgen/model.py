@@ -7,6 +7,7 @@
 import copy
 import math
 import re
+from collections import Counter
 
 from mcu import PRESETS, footprint_pads, is_gpio
 
@@ -262,6 +263,10 @@ def build(cfg):
     elif mode == "matrix":
         if any(k.get("row") is None or k.get("col") is None for k in keys):
             raise ValueError("매트릭스 배선인데 행·열이 없는 키가 있음 (layout.keys 의 row·col)")
+        dup = [rc for rc, n in Counter((k["row"], k["col"]) for k in keys).items() if n > 1]
+        if dup:
+            raise ValueError(f"매트릭스에서 같은 행·열을 쓰는 키가 있음 {dup[:4]} — 두 키가 같은 스위치처럼 읽힘 "
+                             "(layout.keys 의 row·col 을 키마다 다르게)")
         for e in encoders(pt):       # 매트릭스 위치가 없는 엔코더 누름: 마지막 행의 빈 열 (없으면 새 열)
             if "matrix" not in e:
                 lr = max(k["row"] for k in keys)

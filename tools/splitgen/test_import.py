@@ -71,8 +71,9 @@ def main():
         pcb = prepare(src, work)
         cfg = work / f"{b['name']}.toml"
         rc, out = run([HERE / "import_kicad.py", pcb, "-o", cfg, "--name", b["name"].replace(".", "_")], 600)
-        if rc and b.get("expect") == "unsupported" and out and "MCU 모듈 없음" in out[-1]:
-            rows.append((b, "거부됨 (예상대로: MCU 칩 직접 실장)", {}, "", ""))
+        if rc and b.get("expect") == "unsupported" and out and "대상 아님" in out[-1]:
+            why = "듀플렉스 행렬" if "듀플렉스" in out[-1] else "MCU 칩 직접 실장"
+            rows.append((b, f"거부됨 (예상대로: {why})", {}, "", ""))
             print(b["name"], rows[-1][1], flush=True)
             continue
         if rc:

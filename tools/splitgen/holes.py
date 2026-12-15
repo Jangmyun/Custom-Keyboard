@@ -137,8 +137,10 @@ def candidates(m, d=D):
             for L in (pcbnew.F_Cu, pcbnew.B_Cu):
                 if p.IsOnLayer(L):
                     p.TransformShapeToPolygon(ps, L, MM(r + PAD_M), MM(0.02), pcbnew.ERROR_OUTSIDE)
-            if p.GetDrillSizeX():
-                p.TransformHoleToPolygon(ps, MM(r + PAD_M), MM(0.02), pcbnew.ERROR_OUTSIDE)
+            if p.GetDrillSizeX():             # NPTH 는 구멍 풋프린트 마당 밖이어야 (DRC npth_inside_courtyard)
+                npth = p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
+                p.TransformHoleToPolygon(ps, MM(max(r + PAD_M, cy_r + RES) if npth else r + PAD_M), MM(0.02),
+                                         pcbnew.ERROR_OUTSIDE)
             g.polyset(ps, 0)
         if q["kind"] == "switch":
             continue

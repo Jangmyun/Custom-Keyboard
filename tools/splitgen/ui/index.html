@@ -621,17 +621,25 @@ function gridUnit() {
   const u = cfg.layout.unit ?? (swFamily() === "choc" ? UNIT_CHOC : UNIT_MX);
   return Array.isArray(u) ? u : [u, u];
 }
-function gridThumbs(cols, rows, n, stag) {     // 엄지 = 마지막 행 아래, 안쪽 열 밑에 한 줄
+function gridThumbs(cols, rows, n, stag, fan) {     // 엄지 = 마지막 행 아래, 안쪽 열 밑에 한 줄 (fan: 키마다 12°, 모두 합쳐 30° 까지 부채꼴)
   const [ux, uy] = gridUnit(), c0 = Math.max(0, cols - n);
   const under = stag.slice(c0, c0 + n);
   const y = +(rows * uy + Math.max(0, ...under) + 2).toFixed(2);
-  return Array.from({ length: n }, (_, i) => ({ x: +((c0 + i) * ux).toFixed(2), y }));
+  if (!fan) return Array.from({ length: n }, (_, i) => ({ x: +((c0 + i) * ux).toFixed(2), y }));
+  const out = [{ x: +(c0 * ux).toFixed(2), y, rot: 0 }];
+  for (let i = 1; i < n; i++) {        // 다음 키 = 앞 키에서 두 키 각도의 가운데 방향으로 1u (+0.6 mm, 모서리가 안 겹치게)
+    const p = out[i - 1], r = -Math.min(FAN_DEG, FAN_MAX / (n - 1)) * i, m = (p.rot + r) / 2 * Math.PI / 180, L = ux + 0.6;
+    out.push({ x: +(p.x + L * Math.cos(m)).toFixed(2), y: +(p.y - L * Math.sin(m)).toFixed(2), rot: r });
+  }
+  return out;
 }
+const FAN_DEG = 12, FAN_MAX = 30;
 function gridValues() {       // 칸에 보일 값: 넣는 중인 값 > 지금 격자 > 기본 (5열 3행 엄지 3)
   if (gDraft) return gDraft;
   const L = cfg.layout;
-  if (!L.keys) return { cols: L.column_stagger.length, rows: L.rows, thumbs: (L.thumbs || []).length, stag: L.column_stagger.join(", ") };
-  return { cols: 5, rows: 3, thumbs: 3, stag: staggerPreset("mild", 5).join(", ") };
+  if (!L.keys) return { cols: L.column_stagger.length, rows: L.rows, thumbs: (L.thumbs || []).length, stag: L.column_stagger.join(", "),
+    fan: (L.thumbs || []).some(t => t.rot) ? "fan" : "" };
+  return { cols: 5, rows: 3, thumbs: 3, stag: staggerPreset("mild", 5).join(", "), fan: "" };
 }
 function makeGrid() {
   const g = gridValues(), cols = Math.round(+g.cols), rows = Math.round(+g.rows), nt = Math.round(+g.thumbs);
@@ -642,7 +650,7 @@ function makeGrid() {
   if (stag.length !== cols) return status(`열 엇갈림 값이 ${stag.length}개 — 열 수(${cols})와 같아야 해요`, "bad");
   remember();
   const unit = cfg.layout.unit;
-  cfg.layout = { ...(unit !== undefined ? { unit } : {}), rows, column_stagger: stag, thumbs: gridThumbs(cols, rows, nt, stag) };
+  cfg.layout = { ...(unit !== undefined ? { unit } : {}), rows, column_stagger: stag, thumbs: gridThumbs(cols, rows, nt, stag, g.fan === "fan") };
   const old = pv ? pv.parts.filter(p => !["switch", "hole", "diode", "led"].includes(p.kind)).flatMap(padsWorld) : [];
   if (old.length && cfg.mcu && Array.isArray(cfg.mcu.at)) {
     // MCU 등 부품 묶음을 통째로 돌려(부품끼리 관계는 그대로) MCU 의 USB(풋프린트 -y)가 위를 보게 하고,
@@ -651,8 +659,14 @@ function makeGrid() {
     const a = d * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
     const turn = ([x, y]) => [mx + (x - mx) * ca + (y - my) * sa, my - (x - mx) * sa + (y - my) * ca];   // KiCad 회전 (y 아래)
     const rp = old.map(q => [...turn([q.x, q.y]), q.r]);
-    const tx = (S.length - 1) * ux + ux / 2 + 1.5 - Math.min(...rp.map(q => q[0] - q[2]));
     const ty = S[S.length - 1] - uy / 2 + 1 - Math.min(...rp.map(q => q[1] - q[2]));
+    const y0 = Math.min(...rp.map(q => q[1] - q[2])) + ty - 1, y1 = Math.max(...rp.map(q => q[1] + q[2])) + ty + 1;
+    let right = (S.length - 1) * ux + ux / 2;          // 묶음과 세로로 겹치는 키(부채꼴 엄지 포함)의 오른쪽 끝
+    for (const [kx, ky, kr] of L2keys(cfg.layout, [ux, uy])) {
+      const a = Math.abs((kr || 0) * Math.PI / 180), hw = ux / 2 * Math.cos(a) + uy / 2 * Math.sin(a), hh = ux / 2 * Math.sin(a) + uy / 2 * Math.cos(a);
+      if (ky + hh > y0 && ky - hh < y1) right = Math.max(right, kx + hw);
+    }
+    const tx = right + 1.5 - Math.min(...rp.map(q => q[0] - q[2]));
     const P = cfg.parts || {}, objs = [cfg.mcu, ...Object.values(P).flat()].filter(o => o && Array.isArray(o.at));
     for (const e of [P.encoder || []].flat()) {     // 엔코더 다이오드 자리·행렬 자리는 옛 배치 것 → 모델 기본 (엔코더 옆, 빈 행·열)
       for (const k of ["diode_at", "diode_rot", "diode_back", "matrix"]) delete e[k];
@@ -691,13 +705,14 @@ function partsBox(pads) {     // 외곽에 더할 상자 = 부품 패드 둘레 
   const L = cfg.layout, [ux, uy] = gridUnit();
   if (!L.keys && Math.min(...pads.map(q => q[0])) > (L.column_stagger.length - 0.5) * ux) {     // 안쪽 열 옆 상자: 그 열 아래 끝까지 늘려 엄지·아래 행 신호가 지날 길
     box[3] = Math.max(box[3], L.column_stagger[L.column_stagger.length - 1] + (L.rows - 0.5) * uy);
+    for (const t of L.thumbs || []) if (t.x + ux / 2 > box[0]) box[3] = Math.max(box[3], t.y);    // 상자 밑으로 나온 (부채꼴) 엄지까지
   }
   cfg.board.outline_boxes = [box.map(v => +v.toFixed(2))];
 }
 function L2keys(L, [ux, uy]) {     // 격자 설정 → 키 중심 [x, y] (model.layout_keys 와 같게)
   const out = [];
   for (let r = 0; r < L.rows; r++) L.column_stagger.forEach((s, c) => out.push([c * ux, r * uy + s]));
-  return out.concat((L.thumbs || []).map(t => [t.x, t.y]));
+  return out.concat((L.thumbs || []).map(t => [t.x, t.y, t.rot || 0]));
 }
 function gridColumn(p) {       // 격자 본체 키면 그 열 번호 (끌어서 열 엇갈림을 바꾼다)
   const L = cfg.layout, i = +p.ref.slice(2) - 1;
@@ -1025,7 +1040,8 @@ const STEP_HTML = {
     <h4>새로 만들기 (열 엇갈림 격자, 한 손 기준)</h4>
     <div class="kv"><span>열 · 행</span><div class="wzRow" style="flex-wrap:nowrap"><input id="gCols" type="number" min="1" max="12" value="${g.cols}">
       <span>×</span><input id="gRows" type="number" min="1" max="8" value="${g.rows}"></div>
-      <span>엄지 키</span><input id="gThumbs" type="number" min="0" max="8" value="${g.thumbs}">
+      <span>엄지 키</span><div class="wzRow" style="flex-wrap:nowrap"><input id="gThumbs" type="number" min="0" max="8" value="${g.thumbs}">
+        <select id="gFan"><option value="">일자</option><option value="fan" ${g.fan === "fan" ? "selected" : ""}>부채꼴 (${FAN_DEG}°씩, 최대 ${FAN_MAX}°)</option></select></div>
       <span>엇갈림 틀</span><select id="gPre"><option value="">고르면 아래 칸을 채워요</option><option value="flat">일자 (오쏘리니어)</option>
         <option value="mild">보통 열 엇갈림</option><option value="strong">강한 열 엇갈림</option></select>
       <span>열별 mm</span><input id="gStag" value="${g.stag}" placeholder="바깥 → 안쪽, 예: 7, 2, 0, 3, 5.5"></div>
@@ -1132,7 +1148,9 @@ function wireWiz(n, st) {
     on("#wAddKey", () => { addKey(); wz.done.add(2); });
     on("#wToMatrix", () => { $("#bMode").value = "matrix"; $("#bMode").onchange(); });
     on("#gMake", makeGrid);
-    const draft = () => { gDraft = { cols: $("#gCols").value, rows: $("#gRows").value, thumbs: $("#gThumbs").value, stag: $("#gStag").value }; };
+    const draft = () => { gDraft = { cols: $("#gCols").value, rows: $("#gRows").value, thumbs: $("#gThumbs").value, stag: $("#gStag").value,
+      fan: $("#gFan").value }; };
+    $("#gFan").onchange = draft;
     for (const id of ["#gCols", "#gRows", "#gThumbs", "#gStag"]) $(id).oninput = draft;
     $("#gCols").onchange = () => {          // 열 수가 바뀌면 엇갈림 칸도 그 개수로 (모자라면 마지막 값, 넘치면 자름)
       draft(); const n = Math.round(+gDraft.cols), s = String(gDraft.stag).split(/[\s,]+/).filter(Boolean).map(Number);

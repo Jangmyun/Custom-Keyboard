@@ -101,6 +101,7 @@ body:not(.expert) .xp-only { display: none; }
   <span class="mut">|</span>
   <label class="chk xp-only"><input type="checkbox" id="optRoute">자동 배선</label>
   <label class="chk xp-only"><input type="checkbox" id="optGerber">거버</label>
+  <label class="chk xp-only" title="KiCad 에서 그린 트랙(그룹 autoroute 밖)을 남기고 나머지만 자동 배선"><input type="checkbox" id="optKeep" checked>내 배선 유지</label>
   <label class="chk xp-only" title="스위치 플레이트 (kicad_pcb + DXF)"><input type="checkbox" id="optPlate">플레이트</label>
   <label class="chk" title="마지막 자동 배선 결과를 그림에 겹쳐 보기"><input type="checkbox" id="showTracks" checked>배선 보기</label>
   <button id="saveBtn" title="ui/work/<이름>/<이름>.toml (Ctrl+S)">저장</button>
@@ -559,7 +560,7 @@ async function runGenerate(opts, toResults) {
     status("생성 요청 실패: " + e, "bad"); return null;
   } finally { genBusy = false; $("#genBtn").disabled = false; wzUpdate(true); }
 }
-$("#genBtn").onclick = () => runGenerate({ route: $("#optRoute").checked, gerber: $("#optGerber").checked, plate: $("#optPlate").checked }, true);
+$("#genBtn").onclick = () => runGenerate({ route: $("#optRoute").checked, gerber: $("#optGerber").checked, plate: $("#optPlate").checked, keep_routes: $("#optKeep").checked }, true);
 function showResult(j) {
   const log = $("#log").textContent, pass = /\nPASS\n?$/.test(log.trimEnd() + "\n") || log.trimEnd().endsWith("PASS");
   const r = j.result || {};
@@ -748,6 +749,8 @@ const STEP_HTML = {
     const r = wz.route, gz = r && r.files.find(f => /_gerber\.zip$/.test(f)), pro = r && r.files.find(f => f.endsWith(".kicad_pro"));
     return `<p class="mut">자동 배선(2층 A* + 양면 GND 면)으로 트랙을 깔고, 제조용 거버+드릴 zip(JLCPCB 층 구성)을 만들어요. 보드 크기에 따라 1–3분.</p>
     <label class="chk"><input type="checkbox" id="wPlate6">스위치 플레이트도 (kicad_pcb + DXF)</label>
+    <label class="chk"><input type="checkbox" id="wKeep6" ${$("#optKeep").checked ? "checked" : ""}>KiCad 에서 직접 그린 배선 유지 (나머지만 자동)</label>
+    <div class="mut" style="font-size:12px">직접 배선: 'KiCad 에서 열기' → 원하는 트랙을 그리고 저장 → 다시 '자동 배선'. 자동 배선 트랙은 그룹 <b>autoroute</b> 에 있어요 — 남기고 싶은 자동 트랙은 그룹에서 빼면(Ungroup) 내 배선이 돼요. 부품 자리가 바뀌어 안 맞는 내 트랙은 버려요.</div>
     <div class="wzRow"><button id="wRoute" class="primary">자동 배선 + 거버 만들기</button>${genBusy ? '<span class="mut">돌리는 중…</span>' : ""}</div>
     <div id="wzProg"></div>
     ${genSummary(r, true)}
@@ -829,7 +832,8 @@ function wireWiz(n, st) {
     on("#wClrH", () => { if (!cfg.board || cfg.board.holes === undefined) return; remember(); delete cfg.board.holes; sel = null; pushCfg(); });
   }
   if (n === 6) {
-    on("#wRoute", () => runGenerate({ route: true, gerber: true, plate: $("#wPlate6").checked }));
+    on("#wRoute", () => runGenerate({ route: true, gerber: true, plate: $("#wPlate6").checked, keep_routes: $("#wKeep6").checked }));
+    const k6 = $("#wKeep6"); if (k6) k6.onchange = () => { $("#optKeep").checked = k6.checked; };
     lockBtns("#wRoute");
     const r = wz.route, pro = r && r.files.find(f => f.endsWith(".kicad_pro"));
     on("#wKicad", async () => { const r2 = await api("/api/open", { path: pro }); status(r2.error || "KiCad 여는 중…"); });

@@ -178,6 +178,8 @@ def _run_job(j, name, cfg, opts):
     out = d / "gen"
     args = [PY, "-u", str(ROOT / "splitgen.py"), str(tpath), "-o", str(out), "--render"]
     args += [f"--{o}" for o in ("route", "gerber", "plate") if opts.get(o)]
+    if opts.get("route") and opts.get("keep_routes"):      # KiCad 에서 그린 트랙(그룹 autoroute 밖)을 옮겨 넣고 나머지만
+        args.append("--keep-routes")
     j["cmd"] = " ".join(Path(a).name if i < 3 else a for i, a in enumerate(args))
     p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
                          errors="replace", cwd=ROOT)

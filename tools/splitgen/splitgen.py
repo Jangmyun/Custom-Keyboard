@@ -2,6 +2,7 @@
 
 실행: "C:/Program Files/KiCad/10.0/bin/python.exe" splitgen.py examples/duo34.toml [-o 출력폴더] [--route] [--no-check]
 --route: 2층 A* 자동 배선 + 양면 GND 면 (router.py). 검사에서 배선할 연결이 0 이어야 PASS.
+--keep-routes: 이전 PCB 에서 사용자가 그린 트랙·비아(그룹 autoroute 밖)를 새 PCB 로 옮기고 나머지만 배선.
 출력: <name>.kicad_pcb / .kicad_sch / .kicad_pro, <name>.pretty/, <name>.kicad_sym, 라이브러리 표, 3d/, pinmap.json,
       무선 MCU 면 zmk-config/ (ZMK shield)
 기본 출력 폴더: 설정 파일 옆 build/<name>/
@@ -76,6 +77,8 @@ def main():
     ap.add_argument("-o", "--out")
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--route", action="store_true", help="자동 배선")
+    ap.add_argument("--keep-routes", action="store_true",
+                    help="다시 생성할 때 이전 PCB 의 사용자 트랙·비아(그룹 autoroute 밖)를 옮겨 넣고 나머지만 자동 배선")
     ap.add_argument("--gerber", action="store_true", help="JLCPCB 용 거버+드릴 zip")
     ap.add_argument("--render", action="store_true", help="위·아래 렌더 PNG")
     ap.add_argument("--plate", action="store_true", help="스위치 플레이트 (kicad_pcb + DXF, --gerber 면 판 거버도)")
@@ -96,7 +99,14 @@ def main():
 
     kicad_sch.symbol_blocks(m)
     sym_pins = {q["ref"]: {n: v[3] for n, v in q["pins"].items()} for q in m["parts"]}
+    pcb_file = out / f"{m['name']}.kicad_pcb"
+    keep = []
+    if a.keep_routes and pcb_file.exists():
+        import router
+        keep = router.user_items(pcb_file)
     fpids, size, poly = kicad_pcb.write(m, out, sym_pins)
+    if keep:
+        router.put_user_items(pcb_file, keep, log=lambda *x: print(*x, flush=True))
     labels, ncs = kicad_sch.write(m, out, fpids)
     (out / "pinmap.json").write_text(json.dumps(pinmap(m, size, poly), indent=1, ensure_ascii=False), encoding="utf-8")
     (out / f"{m['name']}.kicad_dru").write_text(

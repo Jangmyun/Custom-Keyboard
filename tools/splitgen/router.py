@@ -39,6 +39,59 @@ POWER_W = 0.4                    # 전원 넷 트랙 폭 기본값 (mm). 라우�
 STITCH_R = 20.0                  # 양면 GND 면이 겹치는 곳은 어디서나 이 거리(mm) 안에 앞·뒤를 잇는 점 (비아·스루홀 GND 패드)
 
 
+AUTO_GROUP = "autoroute"          # 라우터가 놓은 트랙·비아는 이 그룹에 (그룹 밖 트랙 = 사용자가 그린 것, 다시 배선해도 남김)
+AUTO_ZONE = "autoroute_gnd"       # 라우터가 놓은 GND 면 이름
+
+
+def merge_groups(groups):
+    """셀 묶음 목록 → 셀을 공유하는 것끼리 (이어서) 합친 목록. 입력 순서 유지."""
+    out = []
+    for g in groups:
+        gs = set(g)
+        hit = [i for i, m in enumerate(out) if m & gs]
+        if not hit:
+            out.append(gs)
+            continue
+        for i in hit:
+            gs |= out[i]
+        out[hit[0]] = gs                    # 처음 맞은 자리에 (하나만 맞으면 예전과 같은 순서·결과)
+        out = [m for i, m in enumerate(out) if i not in hit[1:]]
+    return out
+
+
+def is_auto(item):
+    g = item.GetParentGroup()
+    return g is not None and g.GetName() == AUTO_GROUP
+
+
+def auto_group(board):
+    for g in board.Groups():
+        if g.GetName() == AUTO_GROUP:
+            return g
+    g = pcbnew.PCB_GROUP(board)
+    g.SetName(AUTO_GROUP)
+    board.Add(g)
+    return g
+
+
+def clear_auto(board, fresh=False):
+    """지난 자동 배선(그룹 autoroute 의 트랙·비아, 이름 autoroute_gnd 인 면)을 지운다. fresh 면 트랙·비아·GND 면 전부.
+    반환: (지운 트랙·비아 수, 남은 사용자 트랙·비아 수)."""
+    gone = [t for t in board.GetTracks() if fresh or is_auto(t)]
+    for t in gone:
+        board.Remove(t)
+        t.thisown = False
+    for z in list(board.Zones()):
+        if z.GetZoneName() == AUTO_ZONE or (fresh and z.GetNetname() == "GND"):
+            board.Remove(z)
+            z.thisown = False
+    for g in list(board.Groups()):
+        if g.GetName() == AUTO_GROUP:
+            board.Remove(g)
+            g.thisown = False
+    return len(gone), len(board.GetTracks())
+
+
 def fp_key(f):
     """풋프린트 정렬 열쇠. KiCad 는 파일에 UUID 순으로 저장해 읽는 순서가 실행마다 달라질 수 있다 → 늘 이 순서로 읽는다."""
     p = f.GetPosition()
@@ -153,7 +206,30 @@ class Router:
                 L = 0 if t.GetLayer() == pcbnew.F_Cu else 1
                 self.mark_segment(L, pcbnew.ToMM(t.GetStart().x), pcbnew.ToMM(t.GetStart().y),
                                   pcbnew.ToMM(t.GetEnd().x), pcbnew.ToMM(t.GetEnd().y), pcbnew.ToMM(t.GetWidth()) / 2, n)
+        self.user_groups()
         self.base = self.cop.copy()        # 배선 전 (패드·구멍·기존 트랙) — 뜯어낼 때 되돌릴 기준
+
+    def user_groups(self):
+        """이미 있는 (사용자) 트랙·비아: 트랙 셀 + KiCad 연결로 닿은 패드 셀을 그 넷의 묶음 하나로 더한다.
+        → 사용자가 이어 둔 패드끼리는 다시 잇지 않고, 남은 패드는 그 트랙에서 가지를 친다. 패드에 안 닿은 조각은 장애물만."""
+        tracks = sorted((t for t in self.board.GetTracks() if t.GetNetname()), key=item_key)
+        if not tracks:
+            return
+        self.board.BuildConnectivity()
+        c = self.board.GetConnectivity()
+        for t in tracks:
+            name = t.GetNetname()
+            pads = sorted((q for q in c.GetConnectedItems(t) if q.Type() == pcbnew.PCB_PAD_T), key=pad_key)
+            if not pads or name not in self.pad_cells:
+                continue
+            if t.Type() == pcbnew.PCB_VIA_T:
+                iy, ix = self.cell(pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y))
+                cells = [(0, iy, ix), (1, iy, ix)]
+            else:
+                L = 0 if t.GetLayer() == pcbnew.F_Cu else 1
+                cells = self.mark_segment(L, pcbnew.ToMM(t.GetStart().x), pcbnew.ToMM(t.GetStart().y),
+                                          pcbnew.ToMM(t.GetEnd().x), pcbnew.ToMM(t.GetEnd().y), 0, self.nid(name))
+            self.pad_cells[name].append(sorted(set(cells) | {x for q in pads for x in self.pad_cells_for(q)}))
 
     def pad_cells_for(self, p):
         """패드 하나의 연결 지점 셀 (패드 안쪽)."""
@@ -474,15 +550,7 @@ class Router:
         return (max(0, min(iy) - k), min(self.H, max(iy) + k + 1), max(0, min(ix) - k), min(self.W, max(ix) + k + 1))
 
     def route_net(self, name, **kw):
-        merged = []                    # 같은 패드(셀 공유)끼리 묶기
-        for g in self.pad_cells.get(name, []):
-            gs = set(g)
-            for m in merged:
-                if m & gs:
-                    m |= gs
-                    break
-            else:
-                merged.append(gs)
+        merged = merge_groups(self.pad_cells.get(name, []))     # 같은 패드·사용자 트랙(셀 공유)끼리 묶기
         if len(merged) < 2:
             return True
         if name == "GND" and self.gnd_pour:     # 면이 양면 패드를 잇는다. 한 면에만 있는 패드만 양면 패드까지 배선
@@ -564,16 +632,7 @@ class Router:
                 self.mark_disk((0, 1), xx, yy, self.via_d / 2 + G * 0.5, gnd)
 
     def groups(self, name):
-        merged = []
-        for g in self.pad_cells.get(name, []):
-            gs = set(g)
-            for m in merged:
-                if m & gs:
-                    m |= gs
-                    break
-            else:
-                merged.append(gs)
-        return merged
+        return merge_groups(self.pad_cells.get(name, []))
 
     def ripup(self, name):
         """넷 하나의 배선(트랙·비아)을 뜯어 격자를 배선 전으로 되돌린다."""
@@ -741,6 +800,7 @@ def prune_stitches(board, stitched, log, R=STITCH_R):
         unc &= ~reach[:, k]
     # 연결: 나머지를 묶음으로 빼 보고, 미연결이 늘면 되돌려 반씩 나눠 다시
     base = unconnected(board)
+    grp = auto_group(board)
 
     def drop(batch):
         for v in batch:
@@ -749,6 +809,7 @@ def prune_stitches(board, stitched, log, R=STITCH_R):
             return list(batch)
         for v in batch:
             board.Add(v)
+            grp.AddItem(v)          # 뺐다 다시 넣으면 그룹에서 빠지므로
         if len(batch) == 1:
             return []
         h = len(batch) // 2
@@ -760,6 +821,7 @@ def prune_stitches(board, stitched, log, R=STITCH_R):
         if unconnected(board) > base:          # 다시 채우니 깨짐 → 모두 되돌림
             for v in gone:
                 board.Add(v)
+                grp.AddItem(v)
             pcbnew.ZONE_FILLER(board).Fill(board.Zones())
             log("stitch prune: 다시 채우니 미연결이 늘어 되돌림")
             return 0
@@ -770,13 +832,14 @@ def prune_stitches(board, stitched, log, R=STITCH_R):
 
 
 def remove_dangling(board):
-    """끝이 떠 있는 트랙 조각(경로 다듬기에서 남은 꼬리)을 지운다. 판단은 KiCad 연결 계산 (DRC track_dangling 과 같음).
+    """끝이 떠 있는 자동 배선 트랙 조각(경로 다듬기에서 남은 꼬리)을 지운다 (사용자 트랙은 그대로). 판단은 KiCad 연결 계산 (DRC track_dangling 과 같음).
     지우면 옆 조각이 새로 떠 있을 수 있어 없을 때까지 되풀이. 반환: 지운 수."""
     removed = 0
     while True:
         board.BuildConnectivity()
         c = board.GetConnectivity()
-        dead = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T and c.TestTrackEndpointDangling(t, False)]
+        dead = [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T and is_auto(t)
+                and c.TestTrackEndpointDangling(t, False)]
         if not dead:
             return removed
         for t in dead:
@@ -787,6 +850,7 @@ def remove_dangling(board):
 
 def add_items(board, r, tracks, vias):
     V = lambda x, y: pcbnew.VECTOR2I(MM(float(x)), MM(float(y)))
+    grp = auto_group(board)
     for name, L, (xa, ya), (xb, yb), w in tracks:
         t = pcbnew.PCB_TRACK(board)
         t.SetStart(V(xa, ya))
@@ -795,6 +859,7 @@ def add_items(board, r, tracks, vias):
         t.SetLayer(pcbnew.F_Cu if L == 0 else pcbnew.B_Cu)
         t.SetNet(board.FindNet(name))
         board.Add(t)
+        grp.AddItem(t)
     for name, (x, y) in vias:
         v = pcbnew.PCB_VIA(board)
         v.SetPosition(V(x, y))
@@ -803,13 +868,97 @@ def add_items(board, r, tracks, vias):
         v.SetViaType(pcbnew.VIATYPE_THROUGH)
         v.SetNet(board.FindNet(name))
         board.Add(v)
+        grp.AddItem(v)
 
 
-def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3):
+def user_items(pcb_path):
+    """PCB 의 사용자 트랙·비아 (그룹 autoroute 밖) → 다시 생성해도 옮겨 넣을 수 있는 값 목록."""
+    board = pcbnew.LoadBoard(str(pcb_path))
+    out = []
+    for t in sorted(board.GetTracks(), key=item_key):
+        if is_auto(t) or not t.GetNetname():
+            continue
+        if t.Type() == pcbnew.PCB_VIA_T:
+            out.append(dict(via=True, net=t.GetNetname(), at=(t.GetPosition().x, t.GetPosition().y),
+                            d=t.GetWidth(pcbnew.F_Cu), drill=t.GetDrillValue()))
+        else:
+            out.append(dict(via=False, net=t.GetNetname(), a=(t.GetStart().x, t.GetStart().y),
+                            b=(t.GetEnd().x, t.GetEnd().y), w=t.GetWidth(), layer=t.GetLayer()))
+    return out
+
+
+def via_layers(c, v):
+    """비아에 닿은 구리 층 수 (트랙·패드·면). 2 보다 작으면 DRC via_dangling."""
+    hit = set()
+    for q in c.GetConnectedItems(v):
+        if q.Type() == pcbnew.PCB_PAD_T and q.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+            hit |= {pcbnew.F_Cu, pcbnew.B_Cu}
+        elif q.Type() in (pcbnew.PCB_PAD_T, pcbnew.PCB_TRACE_T, pcbnew.PCB_ARC_T, pcbnew.PCB_ZONE_T):
+            hit |= {L for L in (pcbnew.F_Cu, pcbnew.B_Cu) if q.IsOnLayer(L)}
+    return len(hit)
+
+
+def put_user_items(pcb_path, items, log=print):
+    """user_items 를 새로 만든 PCB 에 다시 넣는다. 넷이 없어진 것, 다른 넷 패드에 닿는 것(배치가 바뀜),
+    넣은 뒤 끝이 떠 있는 트랙은 버린다 (떠 있는 것은 없을 때까지 되풀이). 반환: (넣은 수, 버린 수)."""
+    if not items:
+        return 0, 0
+    board = pcbnew.LoadBoard(str(pcb_path))
+    pads = [p for f in board.GetFootprints() for p in f.Pads()]
+    V = lambda xy: pcbnew.VECTOR2I(int(xy[0]), int(xy[1]))
+    added, dropped = [], 0
+    for it in items:
+        net = board.FindNet(it["net"])
+        if net is None:
+            dropped += 1
+            continue
+        if it["via"]:
+            t = pcbnew.PCB_VIA(board)
+            t.SetPosition(V(it["at"]))
+            t.SetWidth(it["d"])
+            t.SetDrill(it["drill"])
+            t.SetViaType(pcbnew.VIATYPE_THROUGH)
+        else:
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(V(it["a"]))
+            t.SetEnd(V(it["b"]))
+            t.SetWidth(it["w"])
+            t.SetLayer(it["layer"])
+        t.SetNet(net)
+        layers = (pcbnew.F_Cu, pcbnew.B_Cu) if it["via"] else (it["layer"],)
+        if any(p.GetNetname() != it["net"] and p.IsOnLayer(L)
+               and t.GetEffectiveShape(L).Collide(p.GetEffectiveShape(L), MM(0.2)) for p in pads for L in layers):
+            dropped += 1
+            continue
+        board.Add(t)
+        added.append(t)
+    while True:
+        board.BuildConnectivity()
+        c = board.GetConnectivity()
+        dead = [t for t in added if (t.Type() == pcbnew.PCB_TRACE_T and c.TestTrackEndpointDangling(t, False))
+                or (t.Type() == pcbnew.PCB_VIA_T and via_layers(c, t) < 2)]
+        if not dead:
+            break
+        for t in dead:
+            board.Remove(t)
+            t.thisown = False
+            added.remove(t)
+        dropped += len(dead)
+    board.Save(str(pcb_path))
+    log(f"사용자 트랙·비아 옮겨 넣음 {len(added)}, 버림 {dropped} (넷 없음·다른 넷 패드에 닿음·끝이 뜸)")
+    return len(added), dropped
+
+
+def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3, fresh=False):
+    """자동 배선. 지난 자동 배선(그룹 autoroute)은 지우고 다시 하며, 그룹 밖 트랙·비아(사용자가 그린 것)는 남기고
+    그것으로 이미 이어진 연결은 건너뛴다. fresh 면 기존 트랙·비아·GND 면을 모두 지우고 처음부터."""
     t0 = time.time()
     pcb_path = str(pcb_path)
     pcbnew.KIID.SeedGenerator(zlib.crc32(pcb_path.replace("\\", "/").rsplit("/", 1)[-1].encode()))   # 새 트랙·비아 UUID 고정 → 같은 입력이면 같은 파일
     board = pcbnew.LoadBoard(pcb_path)
+    n_old, n_user = clear_auto(board, fresh)
+    if n_old or n_user:
+        log(f"지난 자동 배선 {n_old} 지움, 사용자 트랙·비아 {n_user} 남김")
     r = Router(board, gnd_pour)
     order = list(net_order) if net_order else default_order(r)
     best = None
@@ -827,14 +976,16 @@ def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3):
     r.tracks, r.vias = tracks, vias
     r.reduce_vias(log)
     has_gnd = gnd_pour and board.FindNet("GND") is not None and "GND" in r.net_ids
+    user_gnd = any(z.GetNetname() == "GND" for z in board.Zones())       # 사용자가 그린 GND 면이 있으면 그대로 씀
     if has_gnd:
         r.stitch_vias()
 
     # ------------------------------------------------------------ 보드에 쓰기
     add_items(board, r, r.tracks, r.vias)
-    if has_gnd:
+    if has_gnd and not user_gnd:
         for lid in (pcbnew.F_Cu, pcbnew.B_Cu):
             z = pcbnew.ZONE(board)
+            z.SetZoneName(AUTO_ZONE)
             z.SetLayer(lid)
             z.SetNet(board.FindNet("GND"))
             for i in range(r.outline.OutlineCount()):
@@ -852,10 +1003,11 @@ def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3):
         board = pcbnew.LoadBoard(pcb_path)    # 프로젝트와 함께 다시 열어야 존 채우기가 안정적
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         # 채운 뒤 한 면이라도 GND 면에 닿지 않는 스티칭 비아는 빼고 다시 채운다 (배선 비아는 남김)
-        zones = {z.GetLayer(): z for z in board.Zones()}
+        zones = {z.GetLayer(): z for z in board.Zones() if z.GetNetname() == "GND"}
         stitched = lambda v: (round(pcbnew.ToMM(v.GetPosition().x), 3), round(pcbnew.ToMM(v.GetPosition().y), 3)) in r.stitches
         dead = [v for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T and v.GetNetname() == "GND" and stitched(v)
-                and not all(zones[l].GetFilledPolysList(l).Contains(v.GetPosition()) for l in (pcbnew.F_Cu, pcbnew.B_Cu))]
+                and not all(l in zones and zones[l].GetFilledPolysList(l).Contains(v.GetPosition())
+                            for l in (pcbnew.F_Cu, pcbnew.B_Cu))]
         for v in dead:
             board.Remove(v)
         if dead:
@@ -881,3 +1033,14 @@ def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3):
     left = board.GetConnectivity().GetUnconnectedCount(True)
     return dict(routed=routed, failed=failed, tracks=n_tracks, vias=n_vias, unconnected=left,
                 seconds=round(time.time() - t0, 1))
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="자동 배선 (지난 자동 배선은 지우고, 사용자가 그린 트랙·비아는 남겨 나머지만)")
+    ap.add_argument("pcb")
+    ap.add_argument("--fresh", action="store_true", help="기존 트랙·비아·GND 면을 모두 지우고 처음부터")
+    a = ap.parse_args()
+    res = route(a.pcb, fresh=a.fresh, log=lambda *x: print("  배선 진행:", *x, flush=True))
+    print(f"배선: 넷 {len(res['routed'])}, 실패 {len(res['failed'])} {res['failed'] or ''}, 트랙 {res['tracks']}, "
+          f"비아 {res['vias']}, 남은 연결 {res['unconnected']}, {res['seconds']:.0f} s")

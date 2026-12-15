@@ -1,4 +1,5 @@
 """모델 → <name>.kicad_pcb (부품 배치·넷·외곽선·실크, 배선 없음) + <name>.pretty/ + fp-lib-table. KiCad 파이썬 필요."""
+import json
 import math
 import re
 import zlib
@@ -565,6 +566,28 @@ def silk_cleanup(board, outline, edge=0.3, clr=0.15):
     return removed, changed
 
 
+def add_keepouts(board, keepouts):
+    """route.keepout → KiCad 규칙 영역 (트랙·비아·면 금지). KiCad DRC 가 검사하고 라우터는 장애물로 읽는다."""
+    for i, k in enumerate(keepouts):
+        z = pcbnew.ZONE(board)
+        z.SetIsRuleArea(True)
+        z.SetZoneName(f"keepout_{i + 1}")
+        z.SetDoNotAllowTracks(k["tracks"])
+        z.SetDoNotAllowVias(k["vias"])
+        z.SetDoNotAllowZoneFills(k["pour"])
+        z.SetDoNotAllowPads(False)
+        z.SetDoNotAllowFootprints(False)
+        ls = pcbnew.LSET()
+        for s in ("F", "B") if k["layers"] == "both" else (k["layers"],):
+            ls.AddLayer(pcbnew.F_Cu if s == "F" else pcbnew.B_Cu)
+        z.SetLayerSet(ls)
+        o = z.Outline()
+        o.NewOutline()
+        for x, y in k["poly"]:
+            o.Append(MM(x + OX), MM(y + OY))
+        board.Add(z)
+
+
 def write(m, out_dir, sym_pins):
     """반환 fpids = {참조번호: ('lib:이름', BOM 포함)}. sym_pins: {참조번호: {번호: 핀 이름}} — 연결 없는 패드 넷 이름을 회로도와 같게 만든다."""
     name = m["name"]
@@ -676,6 +699,13 @@ def write(m, out_dir, sym_pins):
     edge.SetWidth(MM(0.1))
     edge.SetFilled(False)
     board.Add(edge)
+    add_keepouts(board, m.get("route", {}).get("keepout", []))
+    hints = out_dir / f"{name}.route.json"        # 넷별 층 선호 → 라우터 (router.py 는 PCB 만 읽으므로 옆 파일로)
+    prefer = m.get("route", {}).get("prefer", {})
+    if prefer:
+        hints.write_text(json.dumps({"prefer": prefer}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    elif hints.exists():
+        hints.unlink()
 
     # 실크 글자: {name} {version} {side}(LEFT/RIGHT) 치환, side = both | F | B
     for t in m["silk"]:

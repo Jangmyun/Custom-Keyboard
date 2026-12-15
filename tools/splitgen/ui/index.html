@@ -181,6 +181,8 @@ body.editing svg#cv { cursor: crosshair; }
       <ul class="issues" id="liveIssues"></ul>
       <h3 style="margin:8px 0 0;font-size:14px">GPIO 배정</h3>
       <div id="sigTable"></div>
+      <h3 style="margin:8px 0 0;font-size:14px">배선 힌트</h3>
+      <div id="hintBox"></div>
     </div>
     <div class="tab" id="tCfg">
       <div style="display:flex;gap:6px"><button id="applyBtn">적용</button>
@@ -321,6 +323,7 @@ function draw(refit) {
       t.textContent = p.ref;
     }
   }
+  koDraw(svg);
   if (routed && $("#showTracks").checked) {      // 자동 배선 결과 (마지막 생성)
     for (const [xa, ya, xb, yb, L] of routed.tracks) el("line", { x1: xa, y1: ya, x2: xb, y2: yb, stroke: L ? "var(--cuB)" : "var(--cuF)",
       "stroke-width": 0.25, "stroke-linecap": "round", opacity: 0.85, "pointer-events": "none" }, svg);
@@ -330,8 +333,77 @@ function draw(refit) {
   showIssues(issues);
   showSignals();
   showBoard();
+  showHints();
   if (sel) showPart(pv.parts.find(p => p.ref === sel.ref));
   wzUpdate();
+}
+
+// ------------------------------------------------------------ 배선 힌트: 금지 영역 (route.keepout), 넷별 층 (route.prefer)
+const kz = { on: false, start: null, cur: null };       // 금지 영역 그리기 (그림에서 끌어 사각형)
+function koList() { return ((cfg && cfg.route) || {}).keepout || []; }
+function koPoly(k) { if (k.poly) return k.poly; const [x0, y0, x1, y1] = k.rect; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+function koPath(pts) { return "M" + pts.map(p => p.join(" ")).join(" L") + " Z"; }
+function koDraw(svg) {
+  koList().forEach((k, i) => {
+    const pts = koPoly(k);
+    el("path", { d: koPath(pts), fill: "var(--bad)", "fill-opacity": 0.1, stroke: "var(--bad)", "stroke-width": 0.3,
+      "stroke-dasharray": "1 0.6", "pointer-events": "none" }, svg);
+    const t = el("text", { x: Math.min(...pts.map(p => p[0])) + 0.6, y: Math.min(...pts.map(p => p[1])) + 2.4, "font-size": 2,
+      fill: "var(--bad)", "pointer-events": "none" }, svg);
+    t.textContent = `금지 ${i + 1}${k.layers && k.layers !== "both" ? " " + k.layers : ""}`;
+  });
+  if (kz.start && kz.cur) el("path", { id: "kzTmp", d: koPath(koPoly({ rect: koRect() })),
+    fill: "var(--bad)", "fill-opacity": 0.15, stroke: "var(--bad)", "stroke-width": 0.3, "pointer-events": "none" }, svg);
+}
+function koRect() {
+  const s = (v) => Math.round(v * 2) / 2, [ax, ay] = kz.start, [bx, by] = kz.cur;
+  return [s(Math.min(ax, bx)), s(Math.min(ay, by)), s(Math.max(ax, bx)), s(Math.max(ay, by))];
+}
+function koEdit(fn) { remember(); const r = (cfg.route = cfg.route || {}); r.keepout = r.keepout || []; fn(r);
+  if (!r.keepout.length) delete r.keepout; if (!Object.keys(r).length) delete cfg.route; pushCfg(); }
+function hintsHTML() {       // 6단계·부품 탭 공용 (id 대신 data-h 로 찾는다)
+  return `
+    <div class="wzRow"><button data-h="kz" class="${kz.on ? "primary" : ""}">${kz.on ? "그림에서 끌어 사각형 그리기… (Esc 취소)" : "금지 영역 그리기"}</button>
+      <span class="mut" style="font-size:12px">트랙·비아·GND 면을 막을 곳 (안테나 아래, 나사 머리, 로고 자리 등)</span></div>
+    ${koList().map((k, i) => `<div class="wzRow"><b style="color:var(--bad)">금지 ${i + 1}</b>
+      <span class="mut" style="font-size:12px">${k.rect ? k.rect.join(", ") : `다각형 ${k.poly.length}점`}</span>
+      <select data-ko="${i}" data-f="layers">${[["both", "양면"], ["F", "앞면만"], ["B", "뒷면만"]].map(([v, l]) =>
+        `<option value="${v}" ${(k.layers || "both") === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <label class="chk"><input type="checkbox" data-ko="${i}" data-f="vias" ${k.vias === false ? "checked" : ""}>비아 허용</label>
+      <button data-kodel="${i}">삭제</button></div>`).join("")}
+    <div class="kv"><span>넷별 층</span><input data-h="prefer" value="${preferText().replace(/"/g, "&quot;")}" placeholder="예: COL*=B, ROW*=F"></div>
+    <div class="mut" style="font-size:12px">넷 이름 패턴(* 가능) = F(앞면)·B(뒷면). 그 넷은 다른 층을 2배 비싸게 보고 깔아요 (막지는 않음). 신호 이름은 부품 탭 표.</div>
+`;
+}
+function wireHints(root) {
+  root.querySelectorAll('[data-h="kz"]').forEach(b => b.onclick = () => { kz.on = !kz.on; kz.start = null; wzUpdate(true); showHints();
+    status(kz.on ? "금지 영역: 그림에서 사각형을 끌어 그리세요 (Esc 취소)" : "금지 영역 그리기 끔"); });
+  root.querySelectorAll("[data-ko]").forEach(x => x.onchange = () => {
+    const i = +x.dataset.ko;
+    koEdit(R => { const k = R.keepout[i];
+      if (x.dataset.f === "layers") { if (x.value === "both") delete k.layers; else k.layers = x.value; }
+      else if (x.checked) k.vias = false; else delete k.vias; });
+  });
+  root.querySelectorAll("[data-kodel]").forEach(x => x.onclick = () => koEdit(R => R.keepout.splice(+x.dataset.kodel, 1)));
+  root.querySelectorAll('[data-h="prefer"]').forEach(pf => pf.onchange = () => setPrefer(pf.value));
+}
+function showHints() {         // 부품 탭 (전체 보기). 글자를 넣는 중이면 다시 그리지 않는다
+  const box = $("#hintBox"), ae = document.activeElement;
+  if (!box || !cfg || (box.contains(ae) && ae.tagName === "INPUT" && ae.type !== "checkbox")) return;
+  box.innerHTML = hintsHTML(); wireHints(box);
+}
+function preferText() { return Object.entries(((cfg && cfg.route) || {}).prefer || {}).map(([k, v]) => `${k}=${v}`).join(", "); }
+function setPrefer(txt) {
+  const p = {};
+  for (const part of txt.split(",").map(s => s.trim()).filter(Boolean)) {
+    const m = part.match(/^([^=\s]+)\s*=\s*([FBfb])$/);
+    if (!m) return status(`넷별 층 '${part}': '넷패턴=F' 또는 '=B' 로`, "bad");
+    p[m[1]] = m[2].toUpperCase();
+  }
+  remember(); const r = (cfg.route = cfg.route || {});
+  if (Object.keys(p).length) r.prefer = p; else delete r.prefer;
+  if (!Object.keys(r).length) delete cfg.route;
+  pushCfg(); status(Object.keys(p).length ? `넷별 층: ${preferText()}` : "넷별 층 선호 없음", "ok");
 }
 
 // ------------------------------------------------------------ 실시간 점검 (근사: 패드 원 겹침, 외곽 밖 패드)
@@ -607,6 +679,7 @@ $("#cv").addEventListener("pointerdown", (e) => {
   if (ed.on) return edDown(e);
   if (!pv) return;
   const g = e.target.closest("g[data-ref]"), pt = svgPt(e);
+  if (kz.on) { kz.start = kz.cur = [pt.x, pt.y]; $("#cv").setPointerCapture(e.pointerId); return; }
   const p = g && pv.parts.find(q => q.ref === g.dataset.ref);
   if (p) { sel = { ref: p.ref }; partTab();
     if (DRAG_KINDS.has(p.kind) && cfgTarget(p)) drag = { p, dx: pt.x - p.at[0], dy: pt.y - p.at[1], g };
@@ -622,6 +695,8 @@ $("#cv").addEventListener("pointerdown", (e) => {
 });
 $("#cv").addEventListener("pointermove", (e) => {
   if (ed.on) return edMove(e);
+  if (kz.start) { const pt = svgPt(e); kz.cur = [pt.x, pt.y]; const t = $("#kzTmp");
+    if (t) t.setAttribute("d", koPath(koPoly({ rect: koRect() }))); else draw(false); return; }
   if (!drag) return;
   if (drag.pan) { const s = $("#cv"), k = view[2] / s.clientWidth;
     view = [drag.v[0] - (e.clientX - drag.x) * k, drag.v[1] - (e.clientY - drag.y) * k, view[2], view[3]]; applyView(); return; }
@@ -640,6 +715,12 @@ $("#cv").addEventListener("pointermove", (e) => {
 });
 $("#cv").addEventListener("pointerup", (e) => {
   if (ed.on) return edUp(e);
+  if (kz.start) {
+    const r = koRect(); kz.start = kz.cur = null; kz.on = false;
+    if (r[2] - r[0] >= 0.5 && r[3] - r[1] >= 0.5) { koEdit(R => R.keepout.push({ rect: r })); status(`금지 영역 ${koList().length}: ${r.join(", ")} (양면 트랙·비아·면)`, "ok"); }
+    else { status("너무 작아요 (0.5 mm 이상 끌기)", "bad"); draw(false); }
+    return;
+  }
   if (drag && drag.moved && drag.col !== undefined) { remember(); cfg.layout.column_stagger[drag.col] = drag.stag; gDraft = null; pushCfg(); }
   else if (drag && drag.moved && !drag.pan) { setPos(drag.p, drag.p.at[0], drag.p.at[1]); pushCfg(); }
   drag = null;
@@ -658,7 +739,7 @@ document.addEventListener("keydown", (e) => {
     const t = p && cfgTarget(p);         // 지금 각도는 설정에서 (미리보기는 서버 응답 전이라 늦을 수 있음)
     const cur = t && t.rot ? (t.obj[t.rot] ?? p.rot) : 0;
     if (p && setRot(p, cur + (e.shiftKey ? -15 : 15))) pushCfg(); }
-  if (e.key === "Escape") select(null);
+  if (e.key === "Escape") { if (kz.on) { kz.on = false; kz.start = null; draw(false); status("금지 영역 그리기 취소"); } else select(null); }
   if ((e.key === "Delete" || e.key === "Backspace") && sel) deleteKey();
   if ((e.key === "d" || e.key === "D") && sel) duplicateKey();
 });
@@ -912,6 +993,7 @@ const STEP_HTML = {
     <label class="chk"><input type="checkbox" id="wPlate6">스위치 플레이트도 (kicad_pcb + DXF)</label>
     <label class="chk"><input type="checkbox" id="wKeep6" ${$("#optKeep").checked ? "checked" : ""}>KiCad 에서 직접 그린 배선 유지 (나머지만 자동)</label>
     <div class="mut" style="font-size:12px">직접 배선: 'KiCad 에서 열기' → 원하는 트랙을 그리고 저장 → 다시 '자동 배선'. 자동 배선 트랙은 그룹 <b>autoroute</b> 에 있어요 — 남기고 싶은 자동 트랙은 그룹에서 빼면(Ungroup) 내 배선이 돼요. 부품 자리가 바뀌어 안 맞는 내 트랙은 버려요.</div>
+    <h4>배선 힌트 (선택)</h4>${hintsHTML()}
     <div class="wzRow"><button id="wRoute" class="primary">자동 배선 + 거버 만들기</button>${genBusy ? '<span class="mut">돌리는 중…</span>' : ""}</div>
     <div id="wzProg"></div>
     ${genSummary(r, true)}
@@ -1012,6 +1094,7 @@ function wireWiz(n, st) {
     on("#wKicad", async () => { const r2 = await api("/api/open", { path: pro }); status(r2.error || "KiCad 여는 중…"); });
     const t = $("#wShowTr"); if (t) t.onchange = () => { $("#showTracks").checked = t.checked; draw(false); };
     on("#wEdit", () => edOpen());
+    wireHints($("#tWiz"));
   }
   if (n === 7) { const a = $("#wFw"); if (a) a.onclick = () => { wz.done.add(7); setTimeout(() => wzUpdate(true), 0); }; }
 }
@@ -1118,6 +1201,9 @@ function edDraw() {
   if (!view) edFit();
   const px = mmpx(), selNet = edSelNet();
   for (const rings of st.outline) el("path", { d: ringsD(rings), fill: "var(--board)", "fill-rule": "evenodd", stroke: "var(--edge)", "stroke-width": 0.3 }, svg);
+  for (const k of st.keepouts || []) for (const rings of k.polys)       // 금지 영역 (트랙·비아 막힘)
+    el("path", { d: ringsD(rings), fill: "var(--bad)", "fill-opacity": 0.1, stroke: "var(--bad)", "stroke-width": 1.2 * px,
+      "stroke-dasharray": `${4 * px} ${3 * px}`, "pointer-events": "none" }, svg);
   const cur = ed.path ? ed.path[ed.path.length - 1][2] : ed.layer;
   const col = (L) => L ? "var(--cuB)" : "var(--cuF)";
   for (const L of cur ? [0, 1] : [1, 0]) {          // 지금 층을 위에

@@ -203,6 +203,33 @@ def plan_mcu(p, fpads, signals, reversible, roles, center, pad_xy):
     return tgt, funcs, fn
 
 
+def keepout(k, i):
+    """route.keepout 항목 하나 → {poly, layers, tracks, vias, pour}. rect = [x0, y0, x1, y1] 또는 poly = [[x, y], ...] (mm)."""
+    where = f"route.keepout[{i}]"
+    if not isinstance(k, dict) or ("rect" in k) == ("poly" in k):
+        raise ValueError(f"{where}: rect = [x0, y0, x1, y1] 또는 poly = [[x, y], ...] 중 하나")
+    try:
+        if "rect" in k:
+            x0, y0, x1, y1 = (float(v) for v in k["rect"])
+            if x1 - x0 < 0.5 or y1 - y0 < 0.5:
+                raise ValueError
+            poly = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+        else:
+            poly = [[float(x), float(y)] for x, y in k["poly"]]
+            if len(poly) < 3:
+                raise ValueError
+    except (TypeError, ValueError):
+        raise ValueError(f"{where}: rect 는 x0 < x1, y0 < y1 (0.5 mm 이상), poly 는 점 3개 이상") from None
+    layers = k.get("layers", "both")
+    if layers not in ("F", "B", "both"):
+        raise ValueError(f"{where}.layers = {layers!r}: \"F\", \"B\", \"both\"")
+    out = dict(poly=poly, layers=layers, tracks=bool(k.get("tracks", True)), vias=bool(k.get("vias", True)),
+               pour=bool(k.get("pour", True)))
+    if not (out["tracks"] or out["vias"] or out["pour"]):
+        raise ValueError(f"{where}: tracks·vias·pour 가 모두 false 면 막는 게 없음")
+    return out
+
+
 # ---------------------------------------------------------------- 모델
 def build(cfg):
     cfg = copy.deepcopy(cfg)          # 호출한 쪽 설정은 건드리지 않는다 (엔코더 자동 매트릭스 자리 등)
@@ -218,6 +245,12 @@ def build(cfg):
     pw = route.get("power_width")
     if pw is not None and not (isinstance(pw, (int, float)) and 0.2 <= pw <= 2.0):
         raise ValueError(f"route.power_width = {pw!r}: 전원 트랙 폭 mm, 0.2 ~ 2.0 (기본 0.4, 0.25 면 신호와 같은 폭)")
+    route = dict(route, keepout=[keepout(k, i) for i, k in enumerate(route.get("keepout", []))])
+    if not isinstance(route.get("prefer", {}), dict):
+        raise ValueError("route.prefer: { \"넷 패턴\" = \"F\" | \"B\" } 표 (예: prefer = { \"COL*\" = \"B\", \"ROW*\" = \"F\" })")
+    for pat, side in route.get("prefer", {}).items():
+        if side not in ("F", "B"):
+            raise ValueError(f"route.prefer.{pat} = {side!r}: \"F\" (앞면) 또는 \"B\" (뒷면)")
     if sw_fp not in SWITCHES:
         raise ValueError(f"switch.footprint: {sw_fp} (가능: {SWITCHES})")
     if "unit" not in lay and sw_fp.startswith("choc"):     # Choc 는 키 간격 18 × 17 mm 가 기본 (MX 19.05)

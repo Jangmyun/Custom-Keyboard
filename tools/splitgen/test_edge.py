@@ -184,6 +184,13 @@ CASES = [
     ("잘못된_holes", base(board__holes="many"), "board.holes"),
     ("전원폭_0.5", base(route={"power_width": 0.5}), "PASS"),
     ("전원폭_범위밖", base(route={"power_width": 5}), "route.power_width"),
+    ("금지영역_층선호", base(route={"keepout": [{"rect": [20.0, 10.0, 28.0, 16.0]}, {"poly": [[0.0, 40.0], [6.0, 40.0], [3.0, 45.0]],
+                                                 "layers": "B", "vias": False}], "prefer": {"COL*": "B", "K1?": "F"}}), "PASS"),
+    ("금지영역_사각형_뒤집힘", base(route={"keepout": [{"rect": [28.0, 10.0, 20.0, 16.0]}]}), "x0 < x1"),
+    ("금지영역_rect_poly_둘다", base(route={"keepout": [{"rect": [0, 0, 5, 5], "poly": [[0, 0], [1, 0], [0, 1]]}]}), "중 하나"),
+    ("금지영역_층_잘못", base(route={"keepout": [{"rect": [0, 0, 5, 5], "layers": "top"}]}), "layers"),
+    ("금지영역_막는게없음", base(route={"keepout": [{"rect": [0, 0, 5, 5], "tracks": False, "vias": False, "pour": False}]}), "모두 false"),
+    ("층선호_잘못", base(route={"prefer": {"COL*": "bottom"}}), "route.prefer"),
     ("스탭_2u_리버서블", base(layout=STAB_A, board__holes=[], board__outline_boxes=STAB_A_BOX), "PASS"),
     ("스탭_2u_단면", base(layout=STAB_A, board__holes=[], board__outline_boxes=STAB_A_BOX, board__reversible=False,
                          switch__footprint="mx_hotswap"), "PASS"),
@@ -248,6 +255,14 @@ def main():
                 sum(max(k.get("w", 1), k.get("h", 1)) >= 2 for k in cfg["layout"]["keys"])
             if n_st != n_want or (n_want == 0 and not any("경고: Choc" in l for l in out)):
                 ok, got = False, f"스탭 풋프린트 {n_st}개, 예상 {n_want}"
+        if ok and expect == "PASS" and cfg.get("route", {}).get("keepout"):    # 금지 영역 → 규칙 영역, 층 선호 → <이름>.route.json
+            import json as _json
+            pcb = (OUT / name / f"{cfg['name']}.kicad_pcb").read_text(encoding="utf-8")
+            hj = OUT / name / f"{cfg['name']}.route.json"
+            n_ko, want_ko = pcb.count("(keepout"), len(cfg["route"]["keepout"])
+            pref = _json.loads(hj.read_text(encoding="utf-8")).get("prefer") if hj.exists() else None
+            if n_ko != want_ko or pref != cfg["route"].get("prefer"):
+                ok, got = False, f"규칙 영역 {n_ko}/{want_ko}, route.json prefer {pref}"
         if ok and expect == "PASS" and cfg.get("board", {}).get("split") == "mirror":   # 거울 스플릿 → 펌웨어 양손
             import json as _json
             kj = list((OUT / name / "qmk").rglob("keyboard.json"))

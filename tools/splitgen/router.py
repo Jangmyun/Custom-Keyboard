@@ -7,7 +7,9 @@
   → dict(routed=[...], failed=[...], tracks=n, vias=n, seconds=t)
 실패한 넷이 있으면 그 넷을 맨 앞으로 옮겨 처음부터 다시 배선한다 (최대 attempts 번, 가장 좋은 결과 사용).
 """
+import fnmatch
 import heapq
+import json
 import math
 import time
 import zlib
@@ -32,6 +34,7 @@ VIA_LEN_MAX = 1.3                # 비아 줄이기: 새 배선 길이가 원래
 VIA_MIN = 4                      # 비아 줄이기: 꼭 필요한 것 빼고 비아가 이만큼 이상인 넷만 (적은 넷은 얻는 게 적고 시간만 든다)
 VIA_NETS = 4                     # 비아 줄이기: 한 번에 다시 놓아 볼 넷 수 상한 (넷 하나 다시 놓기가 처음 배선만큼 들어 시간 제한)
 VIA_ROUNDS = 0                   # 비아 줄이기 횟수. 기본 끔: VIA_COST 100 위에서는 4 보드 합 −7 비아에 시간 1.3~2배 (1 로 켜기)
+PREFER_COST = 2.0                # route.prefer: 선호하지 않는 층의 칸 값 배수
 HEUR_W = 1.0                     # 가중 A*: f = g + W·h (1.5 는 시험에서 실패·rip-up 이 늘어 더 느렸다 → 1.0)
 POWER = ["GND", "B+", "BAT", "RST", "VCC", "3V3", "5V", "VBUS", "RAW", "VSYS"]
 POWER_NETS = [n for n in POWER if n != "RST"]   # 굵게 까는 전원 넷 (RST 는 신호). kicad_pcb 가 "Power" 넷클래스로 묶는다
@@ -123,12 +126,13 @@ def even_odd(pts, CX, CY):
 
 
 class Router:
-    def __init__(self, board, gnd_pour, keep_pads=False):
+    def __init__(self, board, gnd_pour, keep_pads=False, prefer=None):
         """keep_pads: 패드·구멍만 찍은 격자(pad_state)를 따로 남긴다 → 같은 배치의 (편집된) 보드에 다시 쓴다 (route_edit 캐시)."""
         self.board = board
         self.gnd_pour = gnd_pour
         self.keep_pads = keep_pads
         self.pad_state = None
+        self.prefer = prefer or {}       # 넷 이름 패턴 → "F" | "B" (route.prefer, <이름>.route.json)
         ds = board.GetDesignSettings()
         nc = ds.m_NetSettings.GetDefaultNetclass()
         mm = lambda v, d: pcbnew.ToMM(v) if v and v > 0 else d
@@ -169,11 +173,46 @@ class Router:
         self.edge_cache[self.tw] = self.EDGE_BLOCK
         # 비아는 트랙보다 굵다 → 가장자리 막힘을 반지름 차이만큼 넓힌 것 (비아 자리 검사용)
         self.EDGE_VIA = self.dilate(self.EDGE_BLOCK, self.kernel(self.via_d / 2 - self.tw / 2 + G * 0.5))
+        self.keepouts()
         self.reset()
+
+    def keepouts(self):
+        """KiCad 규칙 영역(트랙·비아 금지) → 막힘. 트랙 금지는 그 층 칸을 굵은 트랙 반폭만큼 넓혀 KEEP_T[층] 에,
+        비아 금지는 비아 반지름만큼 넓혀 KEEP_V 에 (reset 이 KEEP_T 를 BLOCK 으로 찍고, blocked_maps 가 KEEP_V 를 비아 막힘에 더한다)."""
+        self.KEEP_T = np.zeros((2, self.H, self.W), bool)
+        self.KEEP_V = np.zeros((self.H, self.W), bool)
+        self.keep_n = 0
+        self.keep_pads_in = set()        # 트랙 금지 영역 안에 있는 패드 (참조.번호)
+        for z in sorted(self.board.Zones(), key=lambda z: z.GetZoneName()):
+            if not z.GetIsRuleArea() or not (z.GetDoNotAllowTracks() or z.GetDoNotAllowVias()):
+                continue
+            self.keep_n += 1
+            layers = [L for L, lid in ((0, pcbnew.F_Cu), (1, pcbnew.B_Cu)) if z.IsOnLayer(lid)]
+            if z.GetDoNotAllowTracks():      # 금지 영역 안 패드는 트랙이 못 나온다 → 알림 (배선 실패 원인)
+                self.keep_pads_in |= {f"{p.GetParentFootprint().GetReference()}.{p.GetNumber()}"
+                                      for fp in self.board.GetFootprints() for p in fp.Pads()
+                                      if p.GetNetname() and any(p.IsOnLayer(lid) for L, lid in ((0, pcbnew.F_Cu), (1, pcbnew.B_Cu))
+                                                                if L in layers)
+                                      and z.Outline().Contains(p.GetPosition())}
+            for flag, grow, dest in ((z.GetDoNotAllowTracks(), max(POWER_W, self.tw) / 2 + G * 0.5, "t"),
+                                     (z.GetDoNotAllowVias(), self.via_d / 2 + G * 0.5, "v")):
+                if not flag or not layers:
+                    continue
+                poly = pcbnew.SHAPE_POLY_SET(z.Outline())
+                poly.Inflate(MM(grow), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, MM(0.01))
+                m = np.zeros((self.H, self.W), bool)
+                for i in range(poly.OutlineCount()):
+                    m |= even_odd(poly_points(poly.Outline(i)), self.CX, self.CY)
+                if dest == "v":
+                    self.KEEP_V |= m
+                else:
+                    for L in layers:
+                        self.KEEP_T[L] |= m
 
     # ------------------------------------------------------------ 격자
     def reset(self):
         self.cop = np.full((2, self.H, self.W), FREE, dtype=np.int32)      # 0 = F.Cu, 1 = B.Cu
+        self.cop[self.KEEP_T] = BLOCK          # 금지 영역 (패드는 아래에서 그 위에 다시 찍힌다)
         self.net_ids = {}
         self.pad_cells = {}           # 넷 → [[(layer, iy, ix)], ...] 패드마다
         self.tracks, self.vias = [], []
@@ -367,7 +406,7 @@ class Router:
         hard = sub == BLOCK
         edge = self.edge_for(w)[a0:a1, b0:b1]
         bt = np.stack([self.dilate(other[L], kt) | edge | hard[L] for L in (0, 1)])
-        bv = self.dilate(other[0] | other[1], self.K_VIA) | self.EDGE_VIA[a0:a1, b0:b1] | hard[0] | hard[1]
+        bv = self.dilate(other[0] | other[1], self.K_VIA) | self.EDGE_VIA[a0:a1, b0:b1] | hard[0] | hard[1] | self.KEEP_V[a0:a1, b0:b1]
         ci, cj = slice(i0 - a0, i0 - a0 + (i1 - i0)), slice(j0 - b0, j0 - b0 + (j1 - j0))
         if not soft:
             return bt[:, ci, cj], bv[ci, cj]
@@ -570,6 +609,9 @@ class Router:
                 tree, rest = set(merged[0]), merged[1:]
         else:
             tree, rest = set(merged[0]), merged[1:]
+        side = next((s for pat, s in self.prefer.items() if fnmatch.fnmatchcase(name, pat)), None)
+        if side and "bias" not in kw:          # 사용자 층 선호 (route.prefer): 다른 층 칸 값 ×PREFER_COST
+            kw["bias"] = (1.0, PREFER_COST) if side == "F" else (PREFER_COST, 1.0)
         if DIR_BIAS and "bias" not in kw:      # 가로로 긴 넷은 앞면, 세로로 긴 넷은 뒷면 (행·열이 다른 층에서 엇갈려 비아가 준다)
             cs = [c for m in merged for c in m]
             sy = max(c[1] for c in cs) - min(c[1] for c in cs)
@@ -964,6 +1006,17 @@ def put_user_items(pcb_path, items, log=print):
     return len(added), dropped
 
 
+def load_hints(pcb_path):
+    """<이름>.route.json (splitgen 이 route.prefer 로 씀): {"prefer": {넷 패턴: "F" | "B"}}. 없으면 {}."""
+    p = str(pcb_path)
+    p = p[:-len(".kicad_pcb")] + ".route.json" if p.endswith(".kicad_pcb") else p + ".route.json"
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
 def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3, fresh=False):
     """자동 배선. 지난 자동 배선(그룹 autoroute)은 지우고 다시 하며, 그룹 밖 트랙·비아(사용자가 그린 것)는 남기고
     그것으로 이미 이어진 연결은 건너뛴다. fresh 면 기존 트랙·비아·GND 면을 모두 지우고 처음부터."""
@@ -974,12 +1027,19 @@ def route(pcb_path, gnd_pour=True, net_order=None, log=print, attempts=3, fresh=
     n_old, n_user = clear_auto(board, fresh)
     if n_old or n_user:
         log(f"지난 자동 배선 {n_old} 지움, 사용자 트랙·비아 {n_user} 남김")
-    r = Router(board, gnd_pour)
+    prefer = load_hints(pcb_path).get("prefer", {})
+    if prefer:
+        log(f"층 선호: {prefer}")
+    r = Router(board, gnd_pour, prefer=prefer)
+    if r.keep_n:
+        log(f"금지 영역 {r.keep_n}개")
+    if r.keep_pads_in:
+        log(f"경고: 금지 영역 안 패드 {len(r.keep_pads_in)}개 — 배선이 못 나올 수 있음: {', '.join(sorted(r.keep_pads_in)[:10])}")
     order = list(net_order) if net_order else default_order(r)
     best = None
     for k in range(attempts):
         if k:
-            r = Router(board, gnd_pour)
+            r = Router(board, gnd_pour, prefer=prefer)
         routed, failed = r.run(order, log)
         log(f"attempt {k + 1}: routed {len(routed)}, failed {len(failed)} {failed} ({time.time() - t0:.0f} s)")
         if best is None or len(failed) < len(best[1]):

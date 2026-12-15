@@ -31,7 +31,7 @@ def main():
             continue
         src, dst = out / f"{name}.kicad_pcb", out / f"{name}_routed.kicad_pcb"
         shutil.copy(src, dst)
-        for ext in ("kicad_pro", "kicad_dru"):          # 설계 규칙도 같은 이름으로 (열 방출 스포크 규칙)
+        for ext in ("kicad_pro", "kicad_dru", "route.json"):    # 설계 규칙·배선 힌트도 같은 이름으로 (열 방출 스포크 규칙, 층 선호)
             if (out / f"{name}.{ext}").exists():
                 shutil.copy(out / f"{name}.{ext}", out / f"{name}_routed.{ext}")
         res = router.route(dst, log=lambda s: print(f"  [{name}] {s}", flush=True))

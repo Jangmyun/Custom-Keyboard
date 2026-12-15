@@ -192,7 +192,17 @@ def signature(board):
     ds = board.GetDesignSettings()
     nc = ds.m_NetSettings.GetDefaultNetclass()
     h.update(f"{nc.GetClearance()},{nc.GetTrackWidth()},{nc.GetViaDiameter()},{ds.m_CopperEdgeClearance}".encode())
+    for z in keepout_zones(board):           # 금지 영역도 격자에 찍히므로 서명에
+        o = z.Outline()
+        h.update(f"|K{z.GetLayerSet().FmtHex()}{z.GetDoNotAllowTracks()}{z.GetDoNotAllowVias()}{o.FullPointCount()}"
+                 f"{[(o.CVertex(i).x, o.CVertex(i).y) for i in range(o.FullPointCount())]}".encode())
     return h.hexdigest()
+
+
+def keepout_zones(board):
+    """트랙·비아 금지 규칙 영역 (route.keepout 또는 KiCad 에서 그린 것)."""
+    return sorted((z for z in board.Zones() if z.GetIsRuleArea() and (z.GetDoNotAllowTracks() or z.GetDoNotAllowVias())),
+                  key=lambda z: z.GetZoneName())
 
 
 def mark_capsule(r, L, xa, ya, xb, yb, rad, val):
@@ -409,6 +419,9 @@ def state(pcb, timing=None):
             for L, lid in ((0, pcbnew.F_Cu), (1, pcbnew.B_Cu)):
                 if z.IsOnLayer(lid):
                     zones.append(dict(net=z.GetNetname(), layer=L, polys=_polyset(z.GetFilledPolysList(lid))))
+    keepouts = [dict(name=z.GetZoneName(), layers=[L for L, lid in ((0, pcbnew.F_Cu), (1, pcbnew.B_Cu)) if z.IsOnLayer(lid)],
+                     tracks=z.GetDoNotAllowTracks(), vias=z.GetDoNotAllowVias(), polys=_polyset(z.Outline()))
+                for z in keepout_zones(board)]
     ds = board.GetDesignSettings()
     ns = ds.m_NetSettings
     nets, widths = sorted({p.GetNetname() for p in all_pads(board) if p.GetNetname()}), {}
@@ -425,7 +438,7 @@ def state(pcb, timing=None):
     undo_n, redo_n = history(pcb)
     via_d = mm(nc.GetViaDiameter()) if nc.GetViaDiameter() > 0 else 0.6
     out = dict(name=Path(pcb).stem, outline=_polyset(ol), pads=pad_geometry(board, sig), tracks=tracks, vias=vias,
-               zones=zones, ratsnest=rn, unconnected=left, fps=fps, widths=widths, via_d=round(via_d, 3),
+               zones=zones, keepouts=keepouts, ratsnest=rn, unconnected=left, fps=fps, widths=widths, via_d=round(via_d, 3),
                undo=undo_n, redo=redo_n,
                counts=dict(tracks=len(tracks), vias=len(vias), user_tracks=sum(1 for t in tracks if not t[-1]),
                            user_vias=sum(1 for v in vias if not v[-1]), unconnected=left, ratsnest=len(rn)))
@@ -494,7 +507,8 @@ def check_path(r, n, w, pts):
         if La != Lb:
             iy, ix = r.cell(xa, ya)
             if not (0 <= iy < r.H and 0 <= ix < r.W) or bv[iy, ix]:
-                raise EditError("비아 자리가 다른 넷·가장자리·구멍에 너무 가까움", at=(xa, ya), seg=i)
+                raise EditError("비아 금지 영역" if 0 <= iy < r.H and 0 <= ix < r.W and r.KEEP_V[iy, ix] else "비아 자리가 다른 넷·가장자리·구멍에 너무 가까움",
+                                at=(xa, ya), seg=i)
             continue
         m = int(math.hypot(xb - xa, yb - ya) / (router.G * 0.4)) + 1
         for k in range(m + 1):
@@ -503,7 +517,7 @@ def check_path(r, n, w, pts):
             if not (0 <= iy < r.H and 0 <= ix < r.W):
                 raise EditError("기판 밖", at=(x, y), seg=i)
             if bt[La, iy, ix] and r.cop[La, iy, ix] != n:       # 자기 넷 구리 위는 지나도 된다 (라우터 시선 검사와 같은 규칙)
-                why = "가장자리·구멍" if r.cop[La, iy, ix] == router.BLOCK or r.edge_for(w)[iy, ix] else "다른 넷"
+                why = ("금지 영역" if r.KEEP_T[La, iy, ix] else "가장자리·구멍") if r.cop[La, iy, ix] == router.BLOCK or r.edge_for(w)[iy, ix]                     else "다른 넷"
                 raise EditError(f"간격 부족: {why}에 너무 가까움 ({'F' if La == 0 else 'B'}.Cu, 폭 {w} mm)", at=(round(x, 3), round(y, 3)), seg=i)
 
 

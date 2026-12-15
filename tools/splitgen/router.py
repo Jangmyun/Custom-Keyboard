@@ -11,6 +11,7 @@ import fnmatch
 import heapq
 import json
 import math
+import re
 import time
 import zlib
 
@@ -337,6 +338,8 @@ class Router:
 
     def mark_disk(self, layers, x, y, r, val, write=True):
         si, sj = self.cells_box(x - r, y - r, x + r, y + r)
+        if si.stop <= si.start or sj.stop <= sj.start:      # 격자(기판) 밖
+            return []
         m = (self.CX[si, sj] - x) ** 2 + (self.CY[si, sj] - y) ** 2 <= r * r
         return self.mark_mask(layers, si, sj, m, val, write)
 
@@ -346,6 +349,8 @@ class Router:
         bb = poly.BBox()
         si, sj = self.cells_box(pcbnew.ToMM(bb.GetLeft()), pcbnew.ToMM(bb.GetTop()),
                                 pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
+        if si.stop <= si.start or sj.stop <= sj.start:      # 격자(기판) 밖 패드 — 배선하지 않음 (DRC 가 기판 밖으로 잡음)
+            return []
         m = np.zeros((si.stop - si.start, sj.stop - sj.start), bool)
         for i in range(poly.OutlineCount()):
             m |= even_odd(poly_points(poly.Outline(i)), self.CX[si, sj], self.CY[si, sj])
@@ -609,9 +614,8 @@ class Router:
                 tree, rest = set(merged[0]), merged[1:]
         else:
             tree, rest = set(merged[0]), merged[1:]
-        side = next((s for pat, s in self.prefer.items() if fnmatch.fnmatchcase(name, pat)), None)
-        if side and "bias" not in kw:          # 사용자 층 선호 (route.prefer): 다른 층 칸 값 ×PREFER_COST
-            kw["bias"] = (1.0, PREFER_COST) if side == "F" else (PREFER_COST, 1.0)
+        if "bias" not in kw and self.bias_for(name):
+            kw["bias"] = self.bias_for(name)
         if DIR_BIAS and "bias" not in kw:      # 가로로 긴 넷은 앞면, 세로로 긴 넷은 뒷면 (행·열이 다른 층에서 엇갈려 비아가 준다)
             cs = [c for m in merged for c in m]
             sy = max(c[1] for c in cs) - min(c[1] for c in cs)
@@ -621,6 +625,11 @@ class Router:
             elif sy > 2 * sx:
                 kw["bias"] = (1.0 + DIR_BIAS, 1.0)
         return self.connect(name, tree, rest, **kw)
+
+    def bias_for(self, name):
+        """사용자 층 선호 (route.prefer, 첫 번째로 맞는 패턴): 다른 층 칸 값 ×PREFER_COST. 선호가 없으면 None."""
+        side = next((s for pat, s in self.prefer.items() if fnmatch.fnmatchcase(name, pat)), None)
+        return None if not side else (1.0, PREFER_COST) if side == "F" else (PREFER_COST, 1.0)
 
     def connect(self, name, tree, rest, via_cost=None, bias=None, margins=(WINDOW, 1e9), budget=None):
         """셀 집합 tree 에서 rest 의 각 셀 묶음까지 차례로 A* 로 잇는다. 하나라도 못 이으면 False.
@@ -929,9 +938,18 @@ def add_items(board, r, tracks, vias, auto=True):
 
 
 def user_items(pcb_path):
-    """PCB 의 사용자 트랙·비아 (그룹 autoroute 밖) → 다시 생성해도 옮겨 넣을 수 있는 값 목록."""
+    """PCB 의 사용자 트랙·비아 (그룹 autoroute 밖)와 KiCad 에서 그린 규칙 영역(생성기의 keepout_<n> 말고)
+    → 다시 생성해도 옮겨 넣을 수 있는 값 목록."""
     board = pcbnew.LoadBoard(str(pcb_path))
     out = []
+    for z in sorted(board.Zones(), key=lambda z: (z.GetZoneName(), z.m_Uuid.AsString())):
+        if not z.GetIsRuleArea() or re.fullmatch(r"keepout_\d+", z.GetZoneName()):
+            continue
+        o = z.Outline()
+        out.append(dict(area=True, name=z.GetZoneName(), layers=[L for L in (pcbnew.F_Cu, pcbnew.B_Cu) if z.IsOnLayer(L)],
+                        flags=[z.GetDoNotAllowTracks(), z.GetDoNotAllowVias(), z.GetDoNotAllowZoneFills(),
+                               z.GetDoNotAllowPads(), z.GetDoNotAllowFootprints()],
+                        pts=[(o.COutline(0).CPoint(i).x, o.COutline(0).CPoint(i).y) for i in range(o.COutline(0).PointCount())]))
     for t in sorted(board.GetTracks(), key=item_key):
         if is_auto(t) or not t.GetNetname():
             continue
@@ -963,8 +981,24 @@ def put_user_items(pcb_path, items, log=print):
     board = pcbnew.LoadBoard(str(pcb_path))
     pads = [p for f in board.GetFootprints() for p in f.Pads()]
     V = lambda xy: pcbnew.VECTOR2I(int(xy[0]), int(xy[1]))
-    added, dropped = [], 0
+    added, dropped, areas = [], 0, 0
     for it in items:
+        if it.get("area"):               # 규칙 영역은 그대로 (넷·패드와 상관없음)
+            z = pcbnew.ZONE(board)
+            z.SetIsRuleArea(True)
+            z.SetZoneName(it["name"])
+            for f, v in zip(("Tracks", "Vias", "ZoneFills", "Pads", "Footprints"), it["flags"]):
+                getattr(z, f"SetDoNotAllow{f}")(v)
+            ls = pcbnew.LSET()
+            for L in it["layers"]:
+                ls.AddLayer(L)
+            z.SetLayerSet(ls)
+            z.Outline().NewOutline()
+            for xy in it["pts"]:
+                z.Outline().Append(V(xy))
+            board.Add(z)
+            areas += 1
+            continue
         net = board.FindNet(it["net"])
         if net is None:
             dropped += 1
@@ -1002,7 +1036,8 @@ def put_user_items(pcb_path, items, log=print):
             added.remove(t)
         dropped += len(dead)
     board.Save(str(pcb_path))
-    log(f"사용자 트랙·비아 옮겨 넣음 {len(added)}, 버림 {dropped} (넷 없음·다른 넷 패드에 닿음·끝이 뜸)")
+    log(f"사용자 트랙·비아 옮겨 넣음 {len(added)}, 버림 {dropped} (넷 없음·다른 넷 패드에 닿음·끝이 뜸)"
+        + (f", 규칙 영역 {areas}" if areas else ""))
     return len(added), dropped
 
 

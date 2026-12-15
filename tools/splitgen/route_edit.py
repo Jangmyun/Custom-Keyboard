@@ -468,7 +468,8 @@ def connect(pcb, pad_a, pad_b):
     tree = set().union(*(item_cells(r, q) for q in ca))
     goal = set().union(*(item_cells(r, q) for q in cluster(c, b)))
     t1 = time.time()
-    ok = r.connect(net, tree, [goal])
+    r.prefer = router.load_hints(pcb).get("prefer", {})       # 넷별 층 선호 (<이름>.route.json)
+    ok = r.connect(net, tree, [goal], bias=r.bias_for(net))
     tm["astar"] = round(time.time() - t1, 3)
     if not ok or not r.tracks and not r.vias:
         raise EditError(f"{net}: 길을 못 찾음 ({a.GetParentFootprint().GetReference()}.{a.GetNumber()} → "

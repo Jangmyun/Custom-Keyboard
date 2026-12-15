@@ -866,6 +866,52 @@ const STEPS = [
 ];
 // done = 사용자가 확인하고 넘어간 단계 (1·2·3·5·7), last = 마지막 생성 결과, route = 마지막 배선 생성, okOnce = 이 보드로 PASS 가 한 번이라도
 const wz = { step: 1, done: new Set(), last: null, route: null, okOnce: false, epoch: 0 };
+// 펌웨어 빌드 (WSL, fw_build.py): of = 확인한 생성 결과(wz.last), kind = zmk|qmk, ready = 빌드 환경, files = 받은 펌웨어
+const fw = { of: null, kind: null, ready: undefined, files: [], busy: false, rc: null, err: null };
+async function fwCheck() {
+  if (!wz.last || fw.of === wz.last || fw.busy) return;
+  fw.of = wz.last; fw.ready = undefined; fw.err = null;
+  const r = await api("/api/firmware", { name: cfg.name, check: true });
+  if (fw.of !== wz.last) return;
+  if (r.error) { fw.ready = false; fw.err = r.error; } else Object.assign(fw, { kind: r.kind, ready: r.ready, files: r.files });
+  wzUpdate(true);
+}
+async function fwBuild() {
+  if (fw.busy || genBusy) return;
+  fw.busy = true; fw.rc = null; fw.err = null; wzUpdate(true);
+  try {
+    const r = await api("/api/firmware", { name: cfg.name });
+    if (!r.job) { fw.err = r.error || "빌드 요청 실패"; return; }
+    $("#log").textContent = "";
+    let n = 0, j;
+    for (;;) {
+      j = await (await fetch(`/api/job/${r.job}?since=${n}`)).json();
+      n = j.n; if (j.log.length) { $("#log").textContent += j.log.join("\n") + "\n"; $("#log").scrollTop = 1e9;
+        const pg = $("#wzProg"); if (pg) pg.textContent = j.log.filter(l => l.trim()).slice(-2).join("\n"); }
+      if (j.done) break;
+      await new Promise(res => setTimeout(res, 1000));
+    }
+    fw.rc = j.rc; fw.files = (j.result || {}).files || [];
+    status(j.rc === 0 ? `펌웨어 ${fw.files.length}개 빌드 (${j.seconds}s)` : "펌웨어 빌드 실패 — 결과 탭 로그", j.rc === 0 ? "ok" : "bad");
+  } catch (e) { fw.err = String(e); }
+  finally { fw.busy = false; wzUpdate(true); }
+}
+function fwHTML() {
+  if (!wz.last) return '<div class="mut">4단계에서 생성하면 여기서 빌드할 수 있어요.</div>';
+  if (fw.of !== wz.last && !fw.busy) { fw.ready = undefined; fw.files = []; fw.rc = null; setTimeout(fwCheck, 0); }   // 새 생성 결과 → 다시 확인
+  if (fw.ready === undefined) return '<div class="mut">빌드 환경 확인 중… (WSL)</div>';
+  if (!fw.ready) return `<div class="note warn">${fw.err || `WSL 에 ${(fw.kind || "").toUpperCase()} 빌드 환경이 없어요`}
+    — WSL 에서 <code>fw/${fw.kind || "zmk"}_setup.sh</code> 를 한 번 돌리면 돼요 (약 3 GB, sudo 없음).</div>`;
+  const names = { zmk: "ZMK .uf2 (왼손·오른손·설정 초기화)", qmk: "QMK .hex/.uf2/.bin" };
+  return `<div class="wzRow"><button id="wFwBuild" class="primary" ${fw.busy || genBusy ? "disabled" : ""}>${fw.busy ? "빌드 중…" : "펌웨어 빌드"}</button>
+      <span class="mut" style="font-size:12px">${names[fw.kind]} · ${fw.kind === "zmk" ? "대상마다 1분 안팎" : "수십 초"}</span></div>
+    ${fw.busy ? '<div id="wzProg" class="mut" style="font-size:12px;white-space:pre-wrap"></div>' : ""}
+    ${fw.err ? `<div class="note bad">${fw.err}</div>` : ""}
+    ${fw.rc !== null && fw.rc !== 0 ? '<div class="note bad">빌드 실패 — 결과 탭 로그를 보세요.</div>' : ""}
+    ${fw.files.length ? `<div class="wzRow">${fw.files.map(f => `<a href="/files/${f}" download>${f.split("/").pop()}</a>`).join(" · ")}</div>
+      <div class="mut" style="font-size:12px">${fw.kind === "zmk" ? "nice!nano 계열: 리셋 두 번 → USB 드라이브에 .uf2 복사 (왼손·오른손 각각). 안 맞으면 settings_reset 먼저."
+        : "Pro Micro(.hex): QMK Toolbox 로. RP2040(.uf2): BOOT 누른 채 연결 → 드라이브에 복사. 같은 PCB 양손은 처음 한 번 왼손·오른손을 각각 구워 손 정보(EE_HANDS)를 넣어요."}</div>` : ""}`;
+}
 let switchList = [];
 function cfgKey() { return JSON.stringify(cfg); }
 function wzReset(done) { wz.done = new Set(done); wz.last = null; wz.route = null; wz.okOnce = false; wz.epoch++; }
@@ -1010,7 +1056,8 @@ const STEP_HTML = {
     ${kinds.length ? `<div class="note">${kinds.join("<br>")}</div>` : ""}
     ${z ? `<div class="wzRow"><a id="wFw" href="/files/${z}" download><button class="primary">펌웨어 설정 zip 받기</button></a></div>` : ""}
     ${r && r.hash !== cfgKey() ? '<div class="note warn">그 뒤로 설정이 바뀌었어요 — 4단계에서 다시 생성하면 펌웨어도 새로 만들어져요.</div>' : ""}
-    <div class="mut" style="font-size:12px">ZMK: zip 을 풀어 GitHub 저장소로 올리면 Actions 가 .uf2 를 빌드해요. QMK: qmk/&lt;이름&gt; 을 qmk_firmware/keyboards 아래에 넣고 qmk compile.</div>`;
+    <h4>이 PC 에서 빌드 (WSL)</h4>${fwHTML()}
+    <div class="mut" style="font-size:12px">직접 빌드하려면 — ZMK: zip 을 풀어 GitHub 저장소로 올리면 Actions 가 .uf2 를 빌드해요. QMK: qmk/&lt;이름&gt; 을 qmk_firmware/keyboards 아래에 넣고 qmk compile.</div>`;
   },
 };
 function renderWiz(force) {
@@ -1096,7 +1143,8 @@ function wireWiz(n, st) {
     on("#wEdit", () => edOpen());
     wireHints($("#tWiz"));
   }
-  if (n === 7) { const a = $("#wFw"); if (a) a.onclick = () => { wz.done.add(7); setTimeout(() => wzUpdate(true), 0); }; }
+  if (n === 7) { const a = $("#wFw"); if (a) a.onclick = () => { wz.done.add(7); setTimeout(() => wzUpdate(true), 0); };
+    on("#wFwBuild", () => { wz.done.add(7); fwBuild(); }); }
 }
 function setMode(exp) {
   document.body.classList.toggle("expert", exp);

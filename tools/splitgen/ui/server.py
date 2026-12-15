@@ -7,6 +7,7 @@
 생성·자동 배선·거버는 splitgen.py 를 따로 띄워 돌리고, 진행 로그는 작업 번호로 가져간다.
 배선 편집기(/api/edit*)는 생성된 PCB 를 route_edit.py 로 이 프로세스에서 바로 고치고 (잇기·그리기·지우기·되돌리기),
 나머지 자동 배선·DRC/거버 다시는 router.py / route_edit.py check 를 작업으로 띄운다.
+펌웨어 빌드(/api/firmware)는 fw_build.py 를 작업으로 띄워 WSL 에서 .uf2/.hex 를 만든다 (GitHub Actions 없이).
 설정은 서버가 TOML ↔ JSON 을 맡는다 (브라우저는 JSON 만 고친다). TOML 주석은 다시 쓸 때 사라진다.
 작업 파일: ui/work/<이름>/ (설정 <이름>.toml, 생성 결과)
 """
@@ -33,6 +34,7 @@ sys.path.insert(0, str(ROOT))
 import pcbnew  # noqa: E402
 
 import holes  # noqa: E402
+import fw_build  # noqa: E402
 import kicad_pcb  # noqa: E402
 import tomlw  # noqa: E402
 import model  # noqa: E402
@@ -304,6 +306,50 @@ def run_edit_job(jid, name, kind, pcb):
         j["seconds"] = round(time.time() - j["t0"], 1)
 
 
+_fw_env = {}
+
+
+def fw_env(kind):
+    """WSL 에 그 종류(zmk|qmk) 빌드 환경이 있는지 (wsl 띄우기가 1초쯤 걸려 1분 캐시)."""
+    hit = _fw_env.get(kind)
+    if not hit or time.time() - hit[1] > 60:
+        try:
+            hit = (fw_build.have(kind), time.time())
+        except OSError:          # wsl 없음
+            hit = (False, time.time())
+        _fw_env[kind] = hit
+    return hit[0]
+
+
+def fw_files(gen):
+    """생성 폴더의 빌드한 펌웨어 파일 (ui/work 기준 경로)."""
+    d = gen / "firmware_bin"
+    return [f.relative_to(WORK).as_posix() for f in sorted(d.glob("*")) if f.suffix in fw_build.FW_EXT] if d.is_dir() else []
+
+
+def run_fw_job(jid, name, gen):
+    """펌웨어 빌드 작업 (fw_build.py). 같은 보드의 생성·배선과 겹치지 않게."""
+    j = JOBS[jid]
+    try:
+        with _name_locks.setdefault(safe_name(name), threading.Lock()):
+            args = [PY, "-u", str(ROOT / "fw_build.py"), str(gen)]
+            j["cmd"] = "fw_build.py " + gen.relative_to(WORK).as_posix()
+            p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                 errors="replace", cwd=ROOT)
+            for line in p.stdout:
+                j["log"].append(line.rstrip())
+            p.wait()
+            j["rc"] = p.returncode
+            j["result"] = dict(files=fw_files(gen))
+    except Exception as e:  # noqa: BLE001
+        j["log"].append(f"오류: {type(e).__name__}: {e}")
+        j["rc"] = -1
+        j["result"] = dict(files=[])
+    finally:
+        j["done"] = True
+        j["seconds"] = round(time.time() - j["t0"], 1)
+
+
 def new_job():
     now = time.time()
     for k in [k for k, j in JOBS.items() if j["done"] and now - j["t0"] > 3600]:     # 끝난 지 오래된 작업은 버린다
@@ -509,6 +555,21 @@ class H(BaseHTTPRequestHandler):
             finally:
                 lock.release()
             return self.send(200, res)
+        if path == "/api/firmware":      # 펌웨어 빌드 (WSL): check=True 면 빌드 환경·지난 결과만
+            gen = (WORK / safe_name(str(b.get("name", ""))) / "gen").resolve()
+            if WORK.resolve() not in gen.parents or not gen.is_dir():
+                return self.send(400, dict(error="생성된 보드가 없음 — 4단계에서 먼저 생성"))
+            kind = fw_build.kind_of(gen)
+            if not kind:
+                return self.send(400, dict(error="펌웨어 설정(zmk-config/ 또는 qmk/)이 없음"))
+            if b.get("check"):
+                return self.send(200, dict(kind=kind, ready=fw_env(kind), files=fw_files(gen)))
+            if not fw_env(kind):
+                return self.send(200, dict(kind=kind, ready=False, error=f"WSL 에 {kind.upper()} 빌드 환경이 없음 — "
+                                           f"WSL 에서 fw/{kind}_setup.sh 를 한 번 실행 (약 3 GB)"))
+            jid = new_job()
+            threading.Thread(target=run_fw_job, args=(jid, b["name"], gen), daemon=True).start()
+            return self.send(200, dict(job=jid, kind=kind))
         if path == "/api/edit/job":      # 나머지 자동 배선 / DRC·거버 다시 (작업 번호로 진행 가져감)
             pcb = edit_pcb(b["name"])
             if not pcb:

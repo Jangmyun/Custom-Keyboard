@@ -1,6 +1,7 @@
 #!/bin/bash
 # WSL 안에서 실행: zmk_build.sh <이름>  — ~/zmk-build/src/<이름>/{config,build.yaml} 의 대상마다 west build.
 # 줄마다 "OK|FAIL <이름> <board> <shield> <uf2 바이트|로그 경로>" 를 출력. 빌드 폴더는 지우고 실패 로그만 남긴다.
+# KEEP=1 이면 펌웨어를 ~/zmk-build/out/<이름>/<shield 또는 board>.uf2 로 남긴다 (fw_build.py 가 꺼냄).
 NAME=$1
 B=~/zmk-build; . $B/.venv/bin/activate
 export ZEPHYR_SDK_INSTALL_DIR=$B/zephyr-sdk-0.16.8
@@ -24,6 +25,7 @@ while read board shield; do
   if west build -p -s zmk/app -d $d -b $board -- -DZMK_CONFIG=$W/config ${shield:+-DSHIELD=$shield} > $d.log 2>&1 < /dev/null \
      && [ -f $d/zephyr/zmk.uf2 ]; then
     echo "OK $NAME $board $t $(stat -c %s $d/zephyr/zmk.uf2)"; rm -f $d.log
+    [ -n "$KEEP" ] && cp $d/zephyr/zmk.uf2 $O/$t.uf2
   else
     echo "FAIL $NAME $board $t $d.log"
   fi
